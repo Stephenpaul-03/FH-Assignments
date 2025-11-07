@@ -1,9 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-
 const dataFilePath = path.join(__dirname, '../src/data.json');
-
 
 export interface Item {
   id: string;
@@ -13,7 +11,6 @@ export interface Item {
   category: string;
   subcategory: string;
 }
-
 
 const checkFile = (): void => {
   if (!fs.existsSync(dataFilePath)) {
@@ -29,7 +26,6 @@ const checkFile = (): void => {
 const readData = (): { categories: Record<string, string[]>, items: Item[] } => {
   try {
     checkFile();
-
     const data = fs.readFileSync(dataFilePath, 'utf-8');
     return JSON.parse(data);
   } catch (error) {
@@ -46,6 +42,20 @@ const writeData = (data: { categories: Record<string, string[]>, items: Item[] }
   }
 };
 
+export const getAllItems = (): Item[] => {
+  const data = readData();
+  return data.items;
+};
+
+export const getItemsByCategory = (category: string): Item[] => {
+  const data = readData();
+  return data.items.filter(item => item.category === category);
+};
+
+export const getItemsBySubcategory = (category: string, subcategory: string): Item[] => {
+  const data = readData();
+  return data.items.filter(item => item.category === category && item.subcategory === subcategory);
+};
 
 export const getCategories = (): Record<string, string[]> => {
   const data = readData();
@@ -87,7 +97,7 @@ export const deleteItemById = (id: string): boolean => {
   if (itemIndex !== -1) {
     data.items.splice(itemIndex, 1);
     writeData(data);
-    return true; 
+    return true;
   }
   return false;
 };
@@ -95,12 +105,12 @@ export const deleteItemById = (id: string): boolean => {
 export const deleteCategory = (category: string): boolean => {
   const data = readData();
   if (data.categories[category]) {
-    delete data.categories[category]; 
+    delete data.categories[category];
     data.items = data.items.filter(item => item.category !== category);
     writeData(data);
     return true;
   }
-  return false; 
+  return false;
 };
 
 export const deleteSubcategory = (category: string, subcategory: string): boolean => {
@@ -108,10 +118,10 @@ export const deleteSubcategory = (category: string, subcategory: string): boolea
   if (data.categories[category]) {
     const subcategoryIndex = data.categories[category].indexOf(subcategory);
     if (subcategoryIndex !== -1) {
-      data.categories[category].splice(subcategoryIndex, 1); 
+      data.categories[category].splice(subcategoryIndex, 1);
       writeData(data);
-      return true; 
+      return true;
     }
   }
-  return false; 
+  return false;
 };
