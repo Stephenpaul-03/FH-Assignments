@@ -1,0 +1,30 @@
+{
+  "name": "crud-sim",
+  "version": "1.0.0",
+  "description": "A simple and interactive CRUD (Create, Read, Update, Delete) operations simulator built with Node.js.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Stephenpaul-03/CRUD-Sim.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Stephenpaul-03/CRUD-Sim/issues"
+  },
+  "homepage": "https://github.com/Stephenpaul-03/CRUD-Sim#readme",
+  "dependencies": {
+    "@types/node": "^24.10.0",
+    "inquirer": "^12.10.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/lowdb": "^1.0.15"
+  }
+}
