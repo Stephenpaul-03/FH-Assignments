@@ -1,5 +1,6 @@
 import inquirer from 'inquirer';
 import { promptCreateItem } from '../operations/createItem';
+import { promptDeleteMenu } from "../operations/deleteItem"
 
 const mainMenu = async (): Promise<void> => {
   try {
@@ -10,6 +11,7 @@ const mainMenu = async (): Promise<void> => {
         message: 'What would you like to do?',
         choices: [
           'Create a new item',
+          'Delete an item/category/subcategory',
           'Exit'
         ]
       }
@@ -18,6 +20,9 @@ const mainMenu = async (): Promise<void> => {
     switch (action) {
       case 'Create a new item':
         await promptCreateItem(); 
+        break;
+      case 'Delete an item/category/subcategory':
+        await promptDeleteMenu();
         break;
       case 'Exit':
         console.log('');

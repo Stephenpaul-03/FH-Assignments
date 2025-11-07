@@ -65,7 +65,6 @@ export const addCategory = (category: string): void => {
   writeData(data);
 };
 
-
 export const addSubcategory = (category: string, subcategory: string): void => {
   const data = readData();
   if (data.categories[category]) {
@@ -76,12 +75,43 @@ export const addSubcategory = (category: string, subcategory: string): void => {
   writeData(data);
 };
 
-
 export const addItem = (item: Item): void => {
   const data = readData();
   data.items.push(item);
   writeData(data);
 };
 
+export const deleteItemById = (id: string): boolean => {
+  const data = readData();
+  const itemIndex = data.items.findIndex(item => item.id === id);
+  if (itemIndex !== -1) {
+    data.items.splice(itemIndex, 1);
+    writeData(data);
+    return true; 
+  }
+  return false;
+};
 
+export const deleteCategory = (category: string): boolean => {
+  const data = readData();
+  if (data.categories[category]) {
+    delete data.categories[category]; 
+    data.items = data.items.filter(item => item.category !== category);
+    writeData(data);
+    return true;
+  }
+  return false; 
+};
 
+export const deleteSubcategory = (category: string, subcategory: string): boolean => {
+  const data = readData();
+  if (data.categories[category]) {
+    const subcategoryIndex = data.categories[category].indexOf(subcategory);
+    if (subcategoryIndex !== -1) {
+      data.categories[category].splice(subcategoryIndex, 1); 
+      writeData(data);
+      return true; 
+    }
+  }
+  return false; 
+};
