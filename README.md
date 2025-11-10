@@ -1,11 +1,13 @@
 # CRUD-Sim
 
-A simple command-line interface (CLI) application built with Node.js and TypeScript to manage items. It allows you to **create** and **delete** items, categories, and subcategories, with data stored in a `data.json` file.
+A simple command-line interface (CLI) application built with Node.js and TypeScript to manage items. It allows you to **create**,**read**, **update**, and **delete** items, categories, and subcategories, with data stored in a `data.json` file.
 
 ## Features
 
-- **Create**: Add new items to the list by providing an ID, name, description, cost, category, and subcategory.
-- **Delete**: Remove items by ID, or delete categories or subcategories.
+- **Create**: Add new items to the JSON file by specifying an ID, name, description, cost, category, and subcategory.
+- **Read**: Retrieve items from the JSON file by ID, view all items, or filter items by category.
+- **Update**: Modify existing items, including their details, category, or subcategory.
+- **Delete**: Remove items by ID, or delete entire categories or subcategories from the JSON file.
 - Data is stored in a local `data.json` file.
 
 ## Requirements
@@ -45,24 +47,18 @@ To run the CLI and manage items, execute the following command:
 npx ts-node src/cli.ts
 ````
 
-## Available Actions
-
-* **Create a new item**: You can add a new item by providing the required details (ID, name, description, cost, category, and subcategory).
-* **Delete an item**: Remove an item by providing its ID.
-* **Delete a category**: Remove an entire category.
-* **Delete an item from a subcategory**: Remove a specific item from a subcategory.
-* **Exit**: Close the application.
-
 ## File Structure
 
 ```
 ├── src/
-│   ├── utils.ts       # Functions for interacting with data (creating, deleting, reading items, categories)
+│   ├── utils.ts       # Functions for interacting with data (creating, reading, updating, deleting )
 │   ├── data.json      # Stores item data
 │   └── cli.ts         # Main CLI application
 ├── operations/
 │   ├── createItem.ts  # Logic for creating an item
 │   ├── deleteItem.ts  # Logic for deleting an item, category, or subcategory
+│   ├── readItem.ts    # Logic for reading an item
+│   ├── updateItem.ts  # Logic for updating an item, category, or subcategory
 ├── package.json       # Project dependencies and scripts
 └── tsconfig.json      # TypeScript configuration
 ```
