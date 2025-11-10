@@ -125,3 +125,60 @@ export const deleteSubcategory = (category: string, subcategory: string): boolea
   }
   return false;
 };
+
+export const updateItemById = (
+  id: string,
+  updatedFields: Partial<Item>
+): boolean => {
+  const data = readData();
+  const itemIndex = data.items.findIndex(item => item.id === id);
+
+  if (itemIndex === -1) return false;
+
+  data.items[itemIndex] = { ...data.items[itemIndex], ...updatedFields };
+  writeData(data);
+  return true;
+};
+
+export const updateCategoryName = (
+  oldCategory: string,
+  newCategory: string
+): boolean => {
+  const data = readData();
+
+  if (!data.categories[oldCategory]) return false;
+  if (data.categories[newCategory]) return false;
+
+  data.categories[newCategory] = data.categories[oldCategory];
+  delete data.categories[oldCategory];
+
+  data.items = data.items.map(item =>
+    item.category === oldCategory ? { ...item, category: newCategory } : item
+  );
+
+  writeData(data);
+  return true;
+};
+
+export const updateSubcategoryName = (
+  category: string,
+  oldSubcategory: string,
+  newSubcategory: string
+): boolean => {
+  const data = readData();
+
+  if (!data.categories[category]) return false;
+  const subIndex = data.categories[category].indexOf(oldSubcategory);
+  if (subIndex === -1) return false;
+
+  data.categories[category][subIndex] = newSubcategory;
+
+  data.items = data.items.map(item =>
+    item.category === category && item.subcategory === oldSubcategory
+      ? { ...item, subcategory: newSubcategory }
+      : item
+  );
+
+  writeData(data);
+  return true;
+};

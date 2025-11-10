@@ -2,6 +2,7 @@ import inquirer from 'inquirer';
 import { promptCreateItem } from '../operations/createItem';
 import { promptDeleteMenu } from "../operations/deleteItem";
 import { promptReadMenu } from "../operations/readItems";
+import { promptUpdateMenu } from "../operations/updateItem"
 
 const mainMenu = async (): Promise<void> => {
   try {
@@ -13,7 +14,8 @@ const mainMenu = async (): Promise<void> => {
         choices: [
           'Create a new item',
           'Delete an item/category/subcategory',
-          'Read Items',
+          'Read items',
+          'Update an item/category/subcategory',
           'Exit'
         ]
       }
@@ -26,8 +28,11 @@ const mainMenu = async (): Promise<void> => {
       case 'Delete an item/category/subcategory':
         await promptDeleteMenu();
         break;
-      case 'Read Items':
+      case 'Read items':
         await promptReadMenu();
+        break;
+        case 'Update an item/category/subcategory':
+        await promptUpdateMenu();
         break;
       case 'Exit':
         console.log('cya');
