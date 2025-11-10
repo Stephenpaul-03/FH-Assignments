@@ -4,8 +4,9 @@
   "description": "A simple and interactive CRUD (Create, Read, Update, Delete) operations simulator built with Node.js.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "db:push": "dotenv -e .env -- npx prisma db push",
+  "db:generate": "dotenv -e .env -- npx prisma generate"
+},
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Stephenpaul-03/CRUD-Sim.git"
@@ -19,12 +20,16 @@
   },
   "homepage": "https://github.com/Stephenpaul-03/CRUD-Sim#readme",
   "dependencies": {
+    "@prisma/client": "^6.19.0",
     "@types/node": "^24.10.0",
     "inquirer": "^12.10.0",
+    "mysql2": "^3.15.3",
+    "prisma": "^6.19.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "@types/lowdb": "^1.0.15"
+    "@types/lowdb": "^1.0.15",
+    "dotenv-cli": "^11.0.0"
   }
 }

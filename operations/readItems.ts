@@ -1,5 +1,13 @@
 import inquirer from 'inquirer';
-import { getAllItems, getItemsByCategory, getItemsBySubcategory, getItemById } from '../src/utils';
+import {
+  getAllItems,
+  getItemsByCategory,
+  getItemsBySubcategory,
+  getItemById,
+  getIngredients,
+  getAddons
+} from '../src/utils';
+
 
 export const promptViewItemById = async (): Promise<void> => {
   try {
@@ -22,7 +30,7 @@ export const promptViewItemById = async (): Promise<void> => {
 export const promptViewAllItems = async (): Promise<void> => {
   try {
     const items = getAllItems();
-    
+
     if (items.length === 0) {
       console.log('No items available.');
       return;
@@ -45,7 +53,8 @@ export const promptViewItemsByCategory = async (): Promise<void> => {
         type: 'list',
         name: 'category',
         message: 'Select the category to view items:',
-        choices: ['All', ...categories]
+        choices: ['All', ...categories],
+        loop: false
       }
     ]);
 
@@ -72,7 +81,8 @@ export const promptViewItemsByCategory = async (): Promise<void> => {
           type: 'list',
           name: 'subcategory',
           message: 'Select the subcategory to view items:',
-          choices: ['All', ...subcategories]
+          choices: ['All', ...subcategories],
+          loop: false
         }
       ]);
 
@@ -99,6 +109,82 @@ export const promptViewItemsByCategory = async (): Promise<void> => {
   }
 };
 
+export const promptViewItemsByIngredients = async (): Promise<void> => {
+  try {
+    const ingredients = getIngredients().sort((a, b) => a.localeCompare(b));
+
+    const { selectedIngredients } = await inquirer.prompt([
+      {
+        type: 'checkbox',
+        name: 'selectedIngredients',
+        message: 'Select ingredients to filter by:',
+        choices: ingredients,
+        pageSize: 10,
+        loop: false
+      }
+    ]);
+
+    if (selectedIngredients.length === 0) {
+      console.log('No ingredients selected.');
+      return;
+    }
+
+    const items = getAllItems().filter(item =>
+      selectedIngredients.every((ing: string) => item.ingredients.includes(ing))
+    );
+
+    if (items.length === 0) {
+      console.log('No items found with selected ingredients.');
+      return;
+    }
+
+    console.log('Filtered Items:');
+    items.forEach((item, index) => {
+      console.log(`${index + 1}. ${item.name} (ID: ${item.id})`);
+    });
+  } catch (error) {
+    console.error('Error filtering items by ingredients:', error);
+  }
+};
+
+export const promptViewItemsByAddons = async (): Promise<void> => {
+  try {
+    const addons = getAddons().sort((a, b) => a.localeCompare(b));
+
+    const { selectedAddons } = await inquirer.prompt([
+      {
+        type: 'checkbox',
+        name: 'selectedAddons',
+        message: 'Select addons to filter by:',
+        choices: addons,
+        pageSize: 10,
+        loop: false
+      }
+    ]);
+
+    if (selectedAddons.length === 0) {
+      console.log('No addons selected.');
+      return;
+    }
+
+    const items = getAllItems().filter(item =>
+      selectedAddons.every((addon: string) => item.addons.includes(addon))
+    );
+
+    if (items.length === 0) {
+      console.log('No items found with selected addons.');
+      return;
+    }
+
+    console.log('Filtered Items:');
+    items.forEach((item, index) => {
+      console.log(`${index + 1}. ${item.name} (ID: ${item.id})`);
+    });
+  } catch (error) {
+    console.error('Error filtering items by addons:', error);
+  }
+};
+
 export const promptReadMenu = async (): Promise<void> => {
   try {
     const { action } = await inquirer.prompt([
@@ -110,6 +196,8 @@ export const promptReadMenu = async (): Promise<void> => {
           'View an item by ID',
           'View all items',
           'View items by category',
+          'View items by ingredients',
+          'View items by addons',
           'Exit'
         ]
       }
@@ -125,19 +213,20 @@ export const promptReadMenu = async (): Promise<void> => {
       case 'View items by category':
         await promptViewItemsByCategory();
         break;
+      case 'View items by ingredients':
+        await promptViewItemsByIngredients();
+        break;
+      case 'View items by addons':
+        await promptViewItemsByAddons();
+        break;
       case 'Exit':
-        console.log('Goodbye!');
-        process.exit(0); 
+        console.log('returning to home');
         break;
       default:
         console.log('Invalid action');
         break;
     }
-
-    return;  
-
   } catch (error) {
     console.error('Error in read menu:', error);
   }
 };
-

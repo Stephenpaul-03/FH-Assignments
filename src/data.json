@@ -1,81 +1,34 @@
 {
   "categories": {
-    "Fruits": ["Citrus", "Berries", "Tropical"],
-    "Vegetables": ["Leafy Greens", "Root Vegetables", "Cruciferous"],
-    "Dairy": ["Cheese", "Milk", "Yogurt"]
+    "Test Category A": [
+      "Test SubCategory A"
+    ]
   },
   "items": [
     {
       "id": "1",
-      "name": "Apple",
-      "desc": "A juicy red apple.",
-      "cost": 1.2,
-      "category": "Fruits",
-      "subcategory": "Berries"
-    },
-    {
-      "id": "2",
-      "name": "Orange",
-      "desc": "A sweet and tangy citrus fruit.",
-      "cost": 1.0,
-      "category": "Fruits",
-      "subcategory": "Citrus"
-    },
-    {
-      "id": "3",
-      "name": "Banana",
-      "desc": "A sweet tropical fruit.",
-      "cost": 0.5,
-      "category": "Fruits",
-      "subcategory": "Tropical"
-    },
-    {
-      "id": "4",
-      "name": "Carrot",
-      "desc": "A crunchy root vegetable.",
-      "cost": 0.8,
-      "category": "Vegetables",
-      "subcategory": "Root Vegetables"
-    },
-    {
-      "id": "5",
-      "name": "Spinach",
-      "desc": "A healthy leafy green vegetable.",
-      "cost": 1.5,
-      "category": "Vegetables",
-      "subcategory": "Leafy Greens"
-    },
-    {
-      "id": "6",
-      "name": "Broccoli",
-      "desc": "A nutritious cruciferous vegetable.",
-      "cost": 2.0,
-      "category": "Vegetables",
-      "subcategory": "Cruciferous"
-    },
-    {
-      "id": "7",
-      "name": "Cheddar Cheese",
-      "desc": "A sharp, tangy cheese.",
-      "cost": 3.0,
-      "category": "Dairy",
-      "subcategory": "Cheese"
-    },
-    {
-      "id": "8",
-      "name": "Whole Milk",
-      "desc": "Fresh, full-fat milk.",
-      "cost": 1.8,
-      "category": "Dairy",
-      "subcategory": "Milk"
-    },
-    {
-      "id": "9",
-      "name": "Greek Yogurt",
-      "desc": "Creamy, high-protein yogurt.",
-      "cost": 2.5,
-      "category": "Dairy",
-      "subcategory": "Yogurt"
+      "name": "Test Item",
+      "desc": "Test Item Description",
+      "cost": 2,
+      "category": "Test Category A",
+      "subcategory": "Test SubCategory A",
+      "isVeg": true,
+      "ingredients": [
+        "Test ingredient 1",
+        "Test ingredient 2"
+      ],
+      "addons": [
+        "Test Addon 1",
+        "Test addon 2"
+      ]
     }
+  ],
+  "ingredients": [
+    "Test ingredient 1",
+    "Test ingredient 2"
+  ],
+  "addons": [
+    "Test Addon 1",
+    "Test addon 2"
   ]
 }

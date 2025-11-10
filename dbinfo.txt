@@ -1,0 +1,72 @@
+## **Database Name**
+
+**`crud_sim`**
+
+---
+
+## **Tables and Structure**
+
+1. **Categories**
+
+   * `id` INT AUTO_INCREMENT PRIMARY KEY
+   * `name` VARCHAR(255) NOT NULL
+
+2. **Subcategories**
+
+   * `id` INT AUTO_INCREMENT PRIMARY KEY
+   * `name` VARCHAR(255) NOT NULL
+   * `category_id` INT NOT NULL → FK to `Categories(id)`
+
+3. **Items**
+
+   * `id` INT AUTO_INCREMENT PRIMARY KEY
+   * `name` VARCHAR(255) NOT NULL
+   * `description` TEXT
+   * `cost` DECIMAL(10,2) NOT NULL
+   * `category_id` INT NOT NULL → FK to `Categories(id)`
+   * `subcategory_id` INT NOT NULL → FK to `Subcategories(id)`
+   * `is_veg` BOOLEAN DEFAULT TRUE
+
+4. **Ingredients**
+
+   * `id` INT AUTO_INCREMENT PRIMARY KEY
+   * `name` VARCHAR(255) NOT NULL
+
+5. **Item_Ingredients** (Many-to-Many relationship)
+
+   * `ingredient_id` INT → FK to `Ingredients(id)`
+   * `item_id` INT → FK to `Items(id)`
+   * PRIMARY KEY = `(ingredient_id, item_id)`
+
+6. **Addons**
+
+   * `addon_id` INT AUTO_INCREMENT PRIMARY KEY
+   * `item_id` INT → FK to `Items(id)`
+   * `name` VARCHAR(255) NOT NULL
+
+## **Relationships**
+
+| From Table    | To Table      | Type                       |
+| ------------- | ------------- | -------------------------- |
+| Categories    | Subcategories | 1:N                        |
+| Subcategories | Items         | 1:N                        |
+| Items         | Ingredients   | M:N (via Item_Ingredients) |
+| Items         | Addons        | 1:N                        |
+
+
+## **Sample Data*
+
+* **Categories:** Beverages, Snacks, Main Course
+* **Subcategories:** Hot Drinks, Cold Drinks, Chips, Meals
+* **Items:** Tea, Coffee, French Fries, Burger
+* **Ingredients:** Tea Leaves, Coffee Beans, Potatoes, Cheese, Beef Patty
+* **Item_Ingredients:** Linked each item to its ingredients
+* **Addons:** Honey, Milk, Extra Cheese
+
+**Outcome:**
+
+* Database is fully structured with **categories, subcategories, items, ingredients, and addons**.
+* Relationships are enforced with **foreign keys**.
+* Sample data is inserted, so queries like `SELECT * FROM Categories` return results.
+* Node.js + TypeScript code can now query **real database tables** instead of JSON (dbtest passed).
+

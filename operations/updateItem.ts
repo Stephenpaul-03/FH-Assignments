@@ -2,6 +2,8 @@ import inquirer from 'inquirer';
 import {
   getAllItems,
   getCategories,
+  getIngredients,
+  getAddons,
   updateItemById,
   updateCategoryName,
   updateSubcategoryName
@@ -24,7 +26,8 @@ export const promptUpdateItem = async (): Promise<void> => {
         choices: items.map(item => ({
           name: `${item.name} (ID: ${item.id})`,
           value: item.id
-        }))
+        })),
+        loop: false
       }
     ]);
 
@@ -46,7 +49,35 @@ export const promptUpdateItem = async (): Promise<void> => {
       { type: 'input', name: 'subcategory', message: 'New subcategory:', default: item.subcategory }
     ]);
 
-    const success = updateItemById(id, updated);
+    const ingredientsList = getIngredients().sort((a, b) => a.localeCompare(b));
+    const { ingredients } = await inquirer.prompt([
+      {
+        type: 'checkbox',
+        name: 'ingredients',
+        message: 'Select ingredients:',
+        choices: ingredientsList,
+        default: item.ingredients,
+        pageSize: 10,
+        loop: false
+      }
+    ]);
+
+    const addonsList = getAddons().sort((a, b) => a.localeCompare(b));
+    const { addons } = await inquirer.prompt([
+      {
+        type: 'checkbox',
+        name: 'addons',
+        message: 'Select addons:',
+        choices: addonsList,
+        default: item.addons,
+        pageSize: 10,
+        loop: false
+      }
+    ]);
+
+    const finalUpdate = { ...updated, ingredients, addons };
+
+    const success = updateItemById(id, finalUpdate);
     console.log(success ? 'Item updated successfully.' : 'Failed to update item.');
   } catch (error) {
     console.error('Error updating item:', error);
@@ -163,7 +194,7 @@ export const promptUpdateMenu = async (): Promise<void> => {
         await promptUpdateSubcategory();
         break;
       case 'Exit':
-        console.log('');
+        console.log('returning to home');
         break;
       default:
         console.log('Invalid option');

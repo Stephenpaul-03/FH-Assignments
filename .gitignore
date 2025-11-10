@@ -44,3 +44,5 @@ yarn.lock
 # Testing
 *.test.js
 *.spec.js
+
+/src/generated/prisma
