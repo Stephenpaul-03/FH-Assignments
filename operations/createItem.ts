@@ -1,4 +1,4 @@
-import inquirer from 'inquirer';
+import inquirer from "inquirer";
 import {
   addItem,
   Item,
@@ -10,134 +10,149 @@ import {
   addIngredient,
   getAddons,
   addAddon,
-} from '../src/utils';
+} from "../src/utils-db";
 
+// -------------------- PROMPTS --------------------
 
 export const promptCreateCategory = async (): Promise<string> => {
   const { category } = await inquirer.prompt([
-    { type: 'input', name: 'category', message: 'Enter new category name:' }
+    { type: "input", name: "category", message: "Enter new category name:" },
   ]);
-  addCategory(category);
+
+  await addCategory(category);
   console.log(`Category "${category}" created.`);
   return category;
 };
 
-export const promptCreateSubcategory = async (category?: string): Promise<string | undefined> => {
+export const promptCreateSubcategory = async (
+  category?: string
+): Promise<string | undefined> => {
   let selectedCategory = category;
-  const categories = getCategories();
+  const categories = await getCategories();
 
   if (!selectedCategory) {
-    const { chosenCategory } = await inquirer.prompt([
-      {
-        type: 'list',
-        name: 'chosenCategory',
-        message: 'Select category for subcategory:',
-        choices: Object.keys(categories),
-        loop: false
-      }
-    ]);
-    selectedCategory = chosenCategory;
+    if (Object.keys(categories).length === 0) {
+      console.log("No categories found. Please create one first.");
+      selectedCategory = await promptCreateCategory();
+    } else {
+      const { chosenCategory } = await inquirer.prompt([
+        {
+          type: "list",
+          name: "chosenCategory",
+          message: "Select category for subcategory:",
+          choices: Object.keys(categories),
+          loop: false,
+        },
+      ]);
+      selectedCategory = chosenCategory;
+    }
   }
 
   const { subcategory } = await inquirer.prompt([
-    { type: 'input', name: 'subcategory', message: 'Enter new subcategory name:' }
+    { type: "input", name: "subcategory", message: "Enter new subcategory name:" },
   ]);
-  addSubcategory(selectedCategory!, subcategory);
+
+  await addSubcategory(selectedCategory!, subcategory);
   console.log(`Subcategory "${subcategory}" added to "${selectedCategory}".`);
   return subcategory;
 };
 
 export const promptCreateAddon = async (): Promise<string> => {
   const { addon } = await inquirer.prompt([
-    { type: 'input', name: 'addon', message: 'Enter new addon name:' }
+    { type: "input", name: "addon", message: "Enter new addon name:" },
   ]);
-  addAddon(addon);
+
+  await addAddon(addon);
   console.log(`Addon "${addon}" created.`);
   return addon;
 };
 
+// -------------------- ITEM CREATION --------------------
+
 export const promptCreateItem = async (): Promise<void> => {
   try {
-    const categories = getCategories();
+    const categories = await getCategories();
 
     const answers = await inquirer.prompt([
-      { type: 'number', name: 'id', message: 'Enter Item ID (numbers only):' },
-      { type: 'input', name: 'name', message: 'Enter item name:' },
-      { type: 'input', name: 'desc', message: 'Enter description:' },
-      { type: 'number', name: 'cost', message: 'Enter cost:' },
+      { type: "number", name: "id", message: "Enter Item ID (numbers only):" },
+      { type: "input", name: "name", message: "Enter item name:" },
+      { type: "input", name: "desc", message: "Enter description:" },
+      { type: "number", name: "cost", message: "Enter cost:" },
       {
-        type: 'list',
-        name: 'category',
-        message: 'Select a category:',
-        choices: [...Object.keys(categories), 'Add a new category'],
-        loop: false
-      }
+        type: "list",
+        name: "category",
+        message: "Select a category:",
+        choices: [...Object.keys(categories), "Add a new category"],
+        loop: false,
+      },
     ]);
 
-    if (getItemById(String(answers.id))) {
-      console.log('Error: ID already exists!');
+    const existing = await getItemById(String(answers.id));
+    if (existing) {
+      console.log("Error: Item ID already exists!");
       return;
     }
 
     let selectedCategory = answers.category;
-    if (selectedCategory === 'Add a new category') {
+    if (selectedCategory === "Add a new category") {
       selectedCategory = await promptCreateCategory();
     }
 
-    const availableSubcategories = getCategories()[selectedCategory] || [];
+    const availableSubcategories = (await getCategories())[selectedCategory] || [];
     let subcategory: string | undefined;
 
     if (availableSubcategories.length > 0) {
       const { choice } = await inquirer.prompt([
         {
-          type: 'list',
-          name: 'choice',
-          message: 'Select a subcategory (or none):',
-          choices: ['None', ...availableSubcategories, 'Add a new subcategory'],
-          loop: false
-        }
+          type: "list",
+          name: "choice",
+          message: "Select a subcategory (or none):",
+          choices: ["None", ...availableSubcategories, "Add a new subcategory"],
+          loop: false,
+        },
       ]);
 
-      if (choice === 'Add a new subcategory') {
+      if (choice === "Add a new subcategory") {
         subcategory = await promptCreateSubcategory(selectedCategory);
-      } else if (choice !== 'None') {
+      } else if (choice !== "None") {
         subcategory = choice;
       }
     } else {
       const { sub } = await inquirer.prompt([
-        { type: 'input', name: 'sub', message: 'Enter subcategory (leave empty for none):' }
+        { type: "input", name: "sub", message: "Enter subcategory (leave empty for none):" },
       ]);
+
       if (sub.trim()) {
-        addSubcategory(selectedCategory, sub.trim());
+        await addSubcategory(selectedCategory, sub.trim());
         subcategory = sub.trim();
       }
     }
 
     const { isVeg } = await inquirer.prompt([
-      { type: 'confirm', name: 'isVeg', message: 'Is this a vegetarian item?', default: true }
+      { type: "confirm", name: "isVeg", message: "Is this a vegetarian item?", default: true },
     ]);
 
-    const ingredientsList = getIngredients();
-    let selectedIngredients: string[] = [];
-    let adding = true;
+    // -------------------- INGREDIENTS --------------------
+    const ingredientsList = await getIngredients();
+    const selectedIngredients: string[] = [];
 
-    while (adding) {
+    while (true) {
       const { ingredient } = await inquirer.prompt([
         {
-          type: 'list',
-          name: 'ingredient',
-          message: 'Select an ingredient (or Add new / Done):',
-          choices: [...ingredientsList, 'Add a new ingredient', 'Done'],
-          loop: false
-        }
+          type: "list",
+          name: "ingredient",
+          message: "Select an ingredient (or Add new / Done):",
+          choices: [...ingredientsList, "Add a new ingredient", "Done"],
+          loop: false,
+        },
       ]);
 
-      if (ingredient === 'Done') break;
-      if (ingredient === 'Add a new ingredient') {
+      if (ingredient === "Done") break;
+      if (ingredient === "Add a new ingredient") {
         const { newIngredient } = await inquirer.prompt([
-          { type: 'input', name: 'newIngredient', message: 'Enter new ingredient name:' }
+          { type: "input", name: "newIngredient", message: "Enter new ingredient name:" },
         ]);
-        addIngredient(newIngredient);
+        await addIngredient(newIngredient);
         ingredientsList.push(newIngredient);
         selectedIngredients.push(newIngredient);
       } else {
@@ -145,27 +160,27 @@ export const promptCreateItem = async (): Promise<void> => {
       }
     }
 
-    const addonsList = getAddons();
-    let selectedAddons: string[] = [];
-    adding = true;
+    // -------------------- ADDONS --------------------
+    const addonsList = await getAddons();
+    const selectedAddons: string[] = [];
 
-    while (adding) {
+    while (true) {
       const { addon } = await inquirer.prompt([
         {
-          type: 'list',
-          name: 'addon',
-          message: 'Select an addon (or Add new / Done):',
-          choices: [...addonsList, 'Add a new addon', 'Done'],
-          loop: false
-        }
+          type: "list",
+          name: "addon",
+          message: "Select an addon (or Add new / Done):",
+          choices: [...addonsList, "Add a new addon", "Done"],
+          loop: false,
+        },
       ]);
 
-      if (addon === 'Done') break;
-      if (addon === 'Add a new addon') {
+      if (addon === "Done") break;
+      if (addon === "Add a new addon") {
         const { newAddon } = await inquirer.prompt([
-          { type: 'input', name: 'newAddon', message: 'Enter new addon name:' }
+          { type: "input", name: "newAddon", message: "Enter new addon name:" },
         ]);
-        addAddon(newAddon);
+        await addAddon(newAddon);
         addonsList.push(newAddon);
         selectedAddons.push(newAddon);
       } else {
@@ -173,67 +188,62 @@ export const promptCreateItem = async (): Promise<void> => {
       }
     }
 
-
-    const newItem: Omit<Item, 'id'> & { id: string } = {
+    // -------------------- CREATE ITEM --------------------
+    const newItem: Item = {
       id: String(answers.id),
       name: answers.name,
       desc: answers.desc,
       cost: answers.cost,
       category: selectedCategory,
-      ...(subcategory ? { subcategory } : {}),
+      subcategory,
       isVeg,
       ingredients: selectedIngredients,
       addons: selectedAddons,
-    } as any;
+    };
 
-    addItem(newItem);
-    console.log('Item added successfully:', newItem);
+    await addItem(newItem);
+    console.log(`Item "${newItem.name}" added successfully!`);
 
   } catch (error) {
-    console.error('Error creating item:', error);
+    console.error("Error creating item:", error);
   }
 };
 
-export const promptCreateMenu = async (): Promise<void> => {
-  try{
-    const { action } = await inquirer.prompt([
-    {
-      type: 'list',
-      name: 'action',
-      message: 'What would you like to create?',
-      choices: [
-        'Item',
-        'Category',
-        'Subcategory',
-        'Addon',
-        'Exit'
-      ],
-      loop: false
-    }
-  ]);
+// -------------------- CREATE MENU --------------------
 
-  switch (action) {
-    case 'Item':
-      await promptCreateItem();
-      break;
-    case 'Category':
-      await promptCreateCategory();
-      break;
-    case 'Subcategory':
-      await promptCreateSubcategory();
-      break;
-    case 'Addon':
-      await promptCreateAddon();
-      break;
-    case 'Exit':
-      console.log("returning to home");
-      break;
-    default:
-      console.log('invalid option');
-      break;
-  }
-  }
-  catch (error){
-    console.log("Error in create menu:",error)
+export const promptCreateMenu = async (): Promise<void> => {
+  try {
+    const { action } = await inquirer.prompt([
+      {
+        type: "list",
+        name: "action",
+        message: "What would you like to create?",
+        choices: ["Item", "Category", "Subcategory", "Addon", "Exit"],
+        loop: false,
+      },
+    ]);
+
+    switch (action) {
+      case "Item":
+        await promptCreateItem();
+        break;
+      case "Category":
+        await promptCreateCategory();
+        break;
+      case "Subcategory":
+        await promptCreateSubcategory();
+        break;
+      case "Addon":
+        await promptCreateAddon();
+        break;
+      case "Exit":
+        console.log("Returning to home menu...");
+        break;
+      default:
+        console.log("Invalid option.");
+        break;
+    }
+  } catch (error) {
+    console.log("Error in create menu:", error);
   }
 };

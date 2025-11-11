@@ -1,61 +1,65 @@
-generator client {
-  provider = "prisma-client-js"
-}
-
 datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
-model Categories {
-  id           Int             @id @default(autoincrement())
-  name         String           @unique
-  subcategories Subcategories[]
-  items        Items[]
+generator client {
+  provider = "prisma-client-js"
+}
+model Category {
+  id            Int            @id @default(autoincrement())
+  name          String          @unique
+  subcategories Subcategory[]
+  items         Item[]
 }
 
-model Subcategories {
+model Subcategory {
   id          Int        @id @default(autoincrement())
   name        String
-  category    Categories @relation(fields: [categoryId], references: [id])
+  category    Category   @relation(fields: [categoryId], references: [id])
   categoryId  Int
-  items       Items[]
-
+  items       Item[]
   @@unique([name, categoryId])
 }
 
-model Items {
-  id             Int             @id
-  name           String
-  description    String?
-  cost           Decimal          @db.Decimal(10, 2)
-  category       Categories       @relation(fields: [categoryId], references: [id])
-  categoryId     Int
-  subcategory    Subcategories    @relation(fields: [subcategoryId], references: [id])
-  subcategoryId  Int
-  isVeg          Boolean          @default(true)
-  ingredients    Item_Ingredients[]
-  addons         Addons[]
+model Ingredient {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  items       ItemIngredient[]
 }
 
-model Ingredients {
-  id              Int               @id @default(autoincrement())
-  name            String            @unique
-  itemIngredients Item_Ingredients[]
+model Addon {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  items       ItemAddon[]
 }
 
-model Item_Ingredients {
-  ingredient   Ingredients @relation(fields: [ingredientId], references: [id])
-  ingredientId Int
-  item         Items       @relation(fields: [itemId], references: [id])
+model Item {
+  id            Int              @id @default(autoincrement())
+  name          String
+  description   String?
+  cost          Float
+  isVeg         Boolean           @default(true)
+  category      Category?         @relation(fields: [categoryId], references: [id])
+  categoryId    Int?
+  subcategory   Subcategory?      @relation(fields: [subcategoryId], references: [id])
+  subcategoryId Int?
+  ingredients   ItemIngredient[]
+  addons        ItemAddon[]
+}
+
+model ItemIngredient {
   itemId       Int
-
-  @@id([ingredientId, itemId])
+  ingredientId Int
+  item         Item       @relation(fields: [itemId], references: [id])
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  @@id([itemId, ingredientId])
 }
 
-model Addons {
-  addon_id Int   @id @default(autoincrement())
-  item     Items @relation(fields: [itemId], references: [id])
-  itemId   Int
-  name     String
+model ItemAddon {
+  itemId  Int
+  addonId Int
+  item    Item   @relation(fields: [itemId], references: [id])
+  addon   Addon  @relation(fields: [addonId], references: [id])
+  @@id([itemId, addonId])
 }
