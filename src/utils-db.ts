@@ -268,16 +268,41 @@ export const deleteSubcategory = async (
 };
 
 export const deleteItemById = async (id: string): Promise<boolean> => {
-  await prisma.item.delete({ where: { id: Number(id) } });
-  return true;
+  const itemId = Number(id);
+
+  const existing = await prisma.item.findUnique({ where: { id: itemId } });
+  if (!existing) return false;
+
+  try {
+    await prisma.$transaction([
+      prisma.itemIngredient.deleteMany({ where: { itemId } }),
+      prisma.itemAddon.deleteMany({ where: { itemId } }),
+      prisma.item.delete({ where: { id: itemId } }),
+    ]);
+    return true;
+  } catch (err) {
+    console.error("deleteItemById failed:", err);
+    throw err;
+  }
 };
+
 
 export const deleteAddon = async (addon: string): Promise<boolean> => {
   const existing = await prisma.addon.findUnique({ where: { name: addon } });
   if (!existing) return false;
-  await prisma.addon.delete({ where: { id: existing.id } });
-  return true;
+
+  try {
+    await prisma.$transaction([
+      prisma.itemAddon.deleteMany({ where: { addonId: existing.id } }),
+      prisma.addon.delete({ where: { id: existing.id } }),
+    ]);
+    return true;
+  } catch (err) {
+    console.error("deleteAddon failed:", err);
+    throw err;
+  }
 };
+
 
 // -------------------- UPDATE FUNCTIONS --------------------
 
