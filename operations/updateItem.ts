@@ -7,11 +7,12 @@ import {
   updateItemById,
   updateCategoryName,
   updateSubcategoryName
-} from '../src/utils';
+} from '../src/utils-db';
 
+// -------------------- UPDATE ITEM --------------------
 export const promptUpdateItem = async (): Promise<void> => {
   try {
-    const items = getAllItems();
+    const items = await getAllItems();
 
     if (items.length === 0) {
       console.log('No items available to update.');
@@ -32,7 +33,10 @@ export const promptUpdateItem = async (): Promise<void> => {
     ]);
 
     const item = items.find(i => i.id === id);
-    if (!item) return console.log('Item not found.');
+    if (!item) {
+      console.log('Item not found.');
+      return;
+    }
 
     const updated = await inquirer.prompt([
       { type: 'input', name: 'name', message: 'New name:', default: item.name },
@@ -49,26 +53,26 @@ export const promptUpdateItem = async (): Promise<void> => {
       { type: 'input', name: 'subcategory', message: 'New subcategory:', default: item.subcategory }
     ]);
 
-    const ingredientsList = getIngredients().sort((a, b) => a.localeCompare(b));
+    const ingredientsList = await getIngredients();
     const { ingredients } = await inquirer.prompt([
       {
         type: 'checkbox',
         name: 'ingredients',
         message: 'Select ingredients:',
-        choices: ingredientsList,
+        choices: ingredientsList.sort((a, b) => a.localeCompare(b)),
         default: item.ingredients,
         pageSize: 10,
         loop: false
       }
     ]);
 
-    const addonsList = getAddons().sort((a, b) => a.localeCompare(b));
+    const addonsList = await getAddons();
     const { addons } = await inquirer.prompt([
       {
         type: 'checkbox',
         name: 'addons',
         message: 'Select addons:',
-        choices: addonsList,
+        choices: addonsList.sort((a, b) => a.localeCompare(b)),
         default: item.addons,
         pageSize: 10,
         loop: false
@@ -76,17 +80,17 @@ export const promptUpdateItem = async (): Promise<void> => {
     ]);
 
     const finalUpdate = { ...updated, ingredients, addons };
-
-    const success = updateItemById(id, finalUpdate);
+    const success = await updateItemById(id, finalUpdate);
     console.log(success ? 'Item updated successfully.' : 'Failed to update item.');
   } catch (error) {
     console.error('Error updating item:', error);
   }
 };
 
+// -------------------- UPDATE CATEGORY --------------------
 export const promptUpdateCategory = async (): Promise<void> => {
   try {
-    const categories = getCategories();
+    const categories = await getCategories();
     const categoryNames = Object.keys(categories);
 
     if (categoryNames.length === 0) {
@@ -99,7 +103,8 @@ export const promptUpdateCategory = async (): Promise<void> => {
         type: 'list',
         name: 'oldCategory',
         message: 'Select category to rename:',
-        choices: categoryNames
+        choices: categoryNames,
+        loop: false
       }
     ]);
 
@@ -111,16 +116,17 @@ export const promptUpdateCategory = async (): Promise<void> => {
       }
     ]);
 
-    const success = updateCategoryName(oldCategory, newCategory);
+    const success = await updateCategoryName(oldCategory, newCategory);
     console.log(success ? 'Category renamed successfully.' : 'Failed to rename category.');
   } catch (error) {
     console.error('Error updating category:', error);
   }
 };
 
+// -------------------- UPDATE SUBCATEGORY --------------------
 export const promptUpdateSubcategory = async (): Promise<void> => {
   try {
-    const categories = getCategories();
+    const categories = await getCategories();
     const categoryNames = Object.keys(categories);
 
     if (categoryNames.length === 0) {
@@ -133,7 +139,8 @@ export const promptUpdateSubcategory = async (): Promise<void> => {
         type: 'list',
         name: 'category',
         message: 'Select category:',
-        choices: categoryNames
+        choices: categoryNames,
+        loop: false
       }
     ]);
 
@@ -148,7 +155,8 @@ export const promptUpdateSubcategory = async (): Promise<void> => {
         type: 'list',
         name: 'oldSubcategory',
         message: 'Select subcategory to rename:',
-        choices: subcategories
+        choices: subcategories,
+        loop: false
       }
     ]);
 
@@ -160,13 +168,14 @@ export const promptUpdateSubcategory = async (): Promise<void> => {
       }
     ]);
 
-    const success = updateSubcategoryName(category, oldSubcategory, newSubcategory);
+    const success = await updateSubcategoryName(category, oldSubcategory, newSubcategory);
     console.log(success ? 'Subcategory renamed successfully.' : 'Failed to rename subcategory.');
   } catch (error) {
     console.error('Error updating subcategory:', error);
   }
 };
 
+// -------------------- UPDATE MENU --------------------
 export const promptUpdateMenu = async (): Promise<void> => {
   try {
     const { action } = await inquirer.prompt([
@@ -179,7 +188,8 @@ export const promptUpdateMenu = async (): Promise<void> => {
           'Update a category name',
           'Update a subcategory name',
           'Exit'
-        ]
+        ],
+        loop: false
       }
     ]);
 
@@ -194,10 +204,10 @@ export const promptUpdateMenu = async (): Promise<void> => {
         await promptUpdateSubcategory();
         break;
       case 'Exit':
-        console.log('returning to home');
+        console.log('Returning to home.');
         break;
       default:
-        console.log('Invalid option');
+        console.log('Invalid option.');
         break;
     }
   } catch (error) {
