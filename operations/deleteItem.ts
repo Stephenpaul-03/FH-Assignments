@@ -9,6 +9,8 @@ import {
   deleteAddon,
   updateItemCategory,
   updateItemSubcategory,
+  getIngredients,
+  deleteIngredient,
 } from "../src/utils-db";
 
 // -------------------- DELETE ITEM --------------------
@@ -253,6 +255,38 @@ export const promptDeleteAddon = async (): Promise<void> => {
   }
 };
 
+export const promptDeleteIngredient = async (): Promise<void> => {
+  try {
+    const ingredients = await getIngredients();
+
+    if (ingredients.length === 0) {
+      console.log("No ingredients available to delete.");
+      return;
+    }
+
+    const { ingredient } = await inquirer.prompt([
+      {
+        type: "list",
+        name: "ingredient",
+        message: "Select an ingredient to delete:",
+        choices: ingredients,
+        loop: false,
+      },
+    ]);
+
+    const isDeleted = await deleteIngredient(ingredient);
+
+    if (isDeleted) {
+      console.log(`Ingredient "${ingredient}" has been deleted.`);
+    } else {
+      console.log(`Ingredient "${ingredient}" not found.`);
+    }
+  } catch (error) {
+    console.error("Error deleting ingredient:", error);
+  }
+};
+
+
 // -------------------- MAIN DELETE MENU --------------------
 
 export const promptDeleteMenu = async (): Promise<void> => {
@@ -267,6 +301,7 @@ export const promptDeleteMenu = async (): Promise<void> => {
           "Delete a category",
           "Delete a subcategory",
           "Delete an addon",
+          "Delete an ingredient",
           "Exit",
         ],
         loop: false,
@@ -285,6 +320,9 @@ export const promptDeleteMenu = async (): Promise<void> => {
         break;
       case "Delete an addon":
         await promptDeleteAddon();
+        break;
+      case "Delete an ingredient":
+        await promptDeleteIngredient();
         break;
       case "Exit":
         console.log("Returning to home menu...");

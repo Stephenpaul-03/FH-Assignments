@@ -303,6 +303,23 @@ export const deleteAddon = async (addon: string): Promise<boolean> => {
   }
 };
 
+export const deleteIngredient = async (ingredient: string): Promise<boolean> => {
+  const existing = await prisma.ingredient.findUnique({
+    where: { name: ingredient },
+  });
+  if (!existing) return false;
+
+  try {
+    await prisma.$transaction([
+      prisma.itemIngredient.deleteMany({ where: { ingredientId: existing.id } }),
+      prisma.ingredient.delete({ where: { id: existing.id } }),
+    ]);
+    return true;
+  } catch (err) {
+    console.error("deleteIngredient failed:", err);
+    throw err;
+  }
+};
 
 // -------------------- UPDATE FUNCTIONS --------------------
 
@@ -392,5 +409,35 @@ export const updateItemSubcategory = async (
     data: { subcategoryId: subcat.id },
   });
 
+  return true;
+};
+
+export const updateIngredientName = async (
+  oldName: string,
+  newName: string
+): Promise<boolean> => {
+  const ingredient = await prisma.ingredient.findUnique({
+    where: { name: oldName },
+  });
+  if (!ingredient) return false;
+
+  await prisma.ingredient.update({
+    where: { id: ingredient.id },
+    data: { name: newName },
+  });
+  return true;
+};
+
+export const updateAddonName = async (
+  oldName: string,
+  newName: string
+): Promise<boolean> => {
+  const addon = await prisma.addon.findUnique({ where: { name: oldName } });
+  if (!addon) return false;
+
+  await prisma.addon.update({
+    where: { id: addon.id },
+    data: { name: newName },
+  });
   return true;
 };
