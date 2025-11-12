@@ -1,4 +1,5 @@
 import { deleteItemsCompletely, ensureCategory, prisma } from "./dbUtils";
+import { dbLogger } from "../utils/logger";
 
 export const addCategory = async (category: string): Promise<void> => {
   try {
@@ -7,8 +8,9 @@ export const addCategory = async (category: string): Promise<void> => {
     }
 
     await ensureCategory(category);
+    dbLogger.info(`Category added successfully: ${category}`);
   } catch (err) {
-    console.error(`Error adding category "${category}":`, err);
+    dbLogger.error(`Error adding category "${category}":`, { error: err });
     throw new Error("Failed to add category");
   }
 };
@@ -28,7 +30,7 @@ export const deleteCategory = async (
     });
 
     if (!cat) {
-      console.warn(`Category "${category}" not found`);
+      dbLogger.warn(`Category "${category}" not found`);
       return false;
     }
 
@@ -40,6 +42,7 @@ export const deleteCategory = async (
         await tx.subcategory.deleteMany({ where: { categoryId: cat.id } });
         await tx.category.delete({ where: { id: cat.id } });
       });
+      dbLogger.info(`Category "${category}" deleted with cascade`);
       return true;
     }
 
@@ -48,6 +51,7 @@ export const deleteCategory = async (
         await tx.subcategory.deleteMany({ where: { categoryId: cat.id } });
         await tx.category.delete({ where: { id: cat.id } });
       });
+      dbLogger.info(`Category "${category}" deleted (no items, had subcategories)`);
       return true;
     }
 
@@ -58,9 +62,10 @@ export const deleteCategory = async (
     }
 
     await prisma.category.delete({ where: { id: cat.id } });
+    dbLogger.info(`Category "${category}" deleted successfully`);
     return true;
   } catch (err) {
-    console.error(`Error deleting category "${category}":`, err);
+    dbLogger.error(`Error deleting category "${category}":`, { error: err });
     return false;
   }
 };
@@ -71,6 +76,7 @@ export const getCategories = async () => {
       include: { subcategories: true },
     });
 
+    dbLogger.debug(`Fetched ${categories.length} categories`);
     return categories.map((c) => ({
       id: c.id,
       name: c.name,
@@ -80,7 +86,7 @@ export const getCategories = async () => {
       })),
     }));
   } catch (err) {
-    console.error("Error fetching categories:", err);
+    dbLogger.error("Error fetching categories:", { error: err });
     return [];
   }
 };
@@ -115,11 +121,12 @@ export const updateCategoryName = async (
       data: { name: newCategory },
     });
 
+    dbLogger.info(`Category name updated from "${oldCategory}" to "${newCategory}"`);
     return true;
   } catch (err) {
-    console.error(
+    dbLogger.error(
       `Error updating category name from "${oldCategory}" to "${newCategory}":`,
-      err
+      { error: err }
     );
     return false;
   }

@@ -1,10 +1,15 @@
 import inquirer from "inquirer";
-import {getAllItems,deleteItemById,updateItemCategory,updateItemSubcategory} from "../db/item.services"
-import {getAddons,deleteAddon} from "../db/addon.services"
-import {getCategories, deleteCategory}from "../db/categories.services"
-import {getIngredients,deleteIngredient} from "../db/ingredients.services"
-import {deleteSubcategory} from "../db/subcategory.services"
-
+import {
+  getAllItems,
+  deleteItemById,
+  updateItemCategory,
+  updateItemSubcategory,
+} from "../db/item.services";
+import { getAddons, deleteAddon } from "../db/addon.services";
+import { getCategories, deleteCategory } from "../db/categories.services";
+import { getIngredients, deleteIngredient } from "../db/ingredients.services";
+import { deleteSubcategory } from "../db/subcategory.services";
+import { cliLogger } from "../utils/logger";
 
 // -------------------- DELETE ITEM --------------------
 
@@ -33,11 +38,14 @@ export const promptDeleteItem = async (): Promise<void> => {
     const isDeleted = await deleteItemById(id);
 
     if (isDeleted) {
+      cliLogger.info(`CLI: Deleted item with ID ${id}`);
       console.log(`Item with ID ${id} has been deleted.`);
     } else {
+      cliLogger.warn(`CLI: Tried to delete nonexistent item ID ${id}`);
       console.log(`Item with ID ${id} not found.`);
     }
   } catch (error) {
+    cliLogger.error("Error deleting item:", { error });
     console.error("Error deleting item:", error);
   }
 };
@@ -106,6 +114,9 @@ export const promptDeleteCategory = async (): Promise<void> => {
           await updateItemCategory(item.id, targetCategory);
         }
 
+        cliLogger.info(
+          `CLI: Moved ${itemsInCategory.length} items from category "${categoryName}" to "${targetCategory}"`
+        );
         console.log(
           `Moved ${itemsInCategory.length} items to category "${targetCategory}".`
         );
@@ -113,6 +124,10 @@ export const promptDeleteCategory = async (): Promise<void> => {
         for (const item of itemsInCategory) {
           await deleteItemById(item.id);
         }
+
+        cliLogger.info(
+          `CLI: Deleted ${itemsInCategory.length} items from category "${categoryName}"`
+        );
         console.log(
           `Deleted ${itemsInCategory.length} items in category "${categoryName}".`
         );
@@ -121,11 +136,14 @@ export const promptDeleteCategory = async (): Promise<void> => {
 
     const isDeleted = await deleteCategory(categoryName);
     if (isDeleted) {
+      cliLogger.info(`CLI: Deleted category "${categoryName}"`);
       console.log(`Category "${categoryName}" has been deleted.`);
     } else {
+      cliLogger.warn(`CLI: Tried to delete nonexistent category "${categoryName}"`);
       console.log(`Category "${categoryName}" not found.`);
     }
   } catch (error) {
+    cliLogger.error("Error deleting category:", { error });
     console.error("Error deleting category:", error);
   }
 };
@@ -212,6 +230,9 @@ export const promptDeleteSubcategory = async (): Promise<void> => {
           await updateItemSubcategory(item.id, targetSubcategory);
         }
 
+        cliLogger.info(
+          `CLI: Moved ${itemsInSubcategory.length} items from subcategory "${subcategoryName}" to "${targetSubcategory}" under category "${categoryName}"`
+        );
         console.log(
           `Moved ${itemsInSubcategory.length} items to subcategory "${targetSubcategory}".`
         );
@@ -220,6 +241,9 @@ export const promptDeleteSubcategory = async (): Promise<void> => {
           await deleteItemById(item.id);
         }
 
+        cliLogger.info(
+          `CLI: Deleted ${itemsInSubcategory.length} items in subcategory "${subcategoryName}" under "${categoryName}"`
+        );
         console.log(
           `Deleted ${itemsInSubcategory.length} items in subcategory "${subcategoryName}".`
         );
@@ -228,11 +252,18 @@ export const promptDeleteSubcategory = async (): Promise<void> => {
 
     const isDeleted = await deleteSubcategory(categoryName, subcategoryName);
     if (isDeleted) {
+      cliLogger.info(
+        `CLI: Deleted subcategory "${subcategoryName}" under "${categoryName}"`
+      );
       console.log(`Subcategory "${subcategoryName}" has been deleted.`);
     } else {
+      cliLogger.warn(
+        `CLI: Tried to delete nonexistent subcategory "${subcategoryName}" under "${categoryName}"`
+      );
       console.log(`Subcategory "${subcategoryName}" not found.`);
     }
   } catch (error) {
+    cliLogger.error("Error deleting subcategory:", { error });
     console.error("Error deleting subcategory:", error);
   }
 };
@@ -261,11 +292,14 @@ export const promptDeleteAddon = async (): Promise<void> => {
     const isDeleted = await deleteAddon(addon);
 
     if (isDeleted) {
+      cliLogger.info(`CLI: Deleted addon "${addon}"`);
       console.log(`Addon "${addon}" has been deleted.`);
     } else {
+      cliLogger.warn(`CLI: Tried to delete nonexistent addon "${addon}"`);
       console.log(`Addon "${addon}" not found.`);
     }
   } catch (error) {
+    cliLogger.error("Error deleting addon:", { error });
     console.error("Error deleting addon:", error);
   }
 };
@@ -294,11 +328,14 @@ export const promptDeleteIngredient = async (): Promise<void> => {
     const isDeleted = await deleteIngredient(ingredient);
 
     if (isDeleted) {
+      cliLogger.info(`CLI: Deleted ingredient "${ingredient}"`);
       console.log(`Ingredient "${ingredient}" has been deleted.`);
     } else {
+      cliLogger.warn(`CLI: Tried to delete nonexistent ingredient "${ingredient}"`);
       console.log(`Ingredient "${ingredient}" not found.`);
     }
   } catch (error) {
+    cliLogger.error("Error deleting ingredient:", { error });
     console.error("Error deleting ingredient:", error);
   }
 };
@@ -341,13 +378,16 @@ export const promptDeleteMenu = async (): Promise<void> => {
         await promptDeleteIngredient();
         break;
       case "Exit":
+        cliLogger.info("CLI: Exited delete menu");
         console.log("Returning to home menu...");
         break;
       default:
+        cliLogger.warn("CLI: Invalid option selected in delete menu");
         console.log("Invalid option.");
         break;
     }
   } catch (error) {
+    cliLogger.error("Error in delete menu:", { error });
     console.error("Error in delete menu:", error);
   }
 };

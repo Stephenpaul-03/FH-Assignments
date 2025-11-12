@@ -1,6 +1,7 @@
 // -------------------- PRISMA CLIENT --------------------
 
 import { PrismaClient } from "@prisma/client";
+import { dbLogger } from "../utils/logger";
 
 export const prisma = new PrismaClient();
 
@@ -24,6 +25,7 @@ export type Item = {
 };
 
 export type NewItem = Omit<Item, "id">;
+
 // -------------------- HELPERS --------------------
 
 export const ensureCategory = async (category: string) => {
@@ -32,13 +34,16 @@ export const ensureCategory = async (category: string) => {
       throw new Error("Invalid category name provided");
     }
 
-    return await prisma.category.upsert({
+    const result = await prisma.category.upsert({
       where: { name: category },
       update: {},
       create: { name: category },
     });
+
+    dbLogger.debug(`Ensured category: ${category}`);
+    return result;
   } catch (err) {
-    console.error(`Error ensuring category "${category}":`, err);
+    dbLogger.error(`Error ensuring category "${category}":`, { error: err });
     throw new Error("Failed to ensure category");
   }
 };
@@ -49,13 +54,16 @@ export const ensureSubcategory = async (categoryId: number, subcategory: string)
       throw new Error("Invalid subcategory or categoryId provided");
     }
 
-    return await prisma.subcategory.upsert({
+    const result = await prisma.subcategory.upsert({
       where: { name_categoryId: { name: subcategory, categoryId } },
       update: {},
       create: { name: subcategory, categoryId },
     });
+
+    dbLogger.debug(`Ensured subcategory "${subcategory}" under category ID ${categoryId}`);
+    return result;
   } catch (err) {
-    console.error(`Error ensuring subcategory "${subcategory}":`, err);
+    dbLogger.error(`Error ensuring subcategory "${subcategory}":`, { error: err });
     throw new Error("Failed to ensure subcategory");
   }
 };
@@ -66,21 +74,25 @@ export const ensureEntity = async (type: "ingredient" | "addon", name: string) =
       throw new Error("Invalid entity name provided");
     }
 
+    let result;
     if (type === "ingredient") {
-      return await prisma.ingredient.upsert({
+      result = await prisma.ingredient.upsert({
         where: { name },
         update: {},
         create: { name },
       });
     } else {
-      return await prisma.addon.upsert({
+      result = await prisma.addon.upsert({
         where: { name },
         update: {},
         create: { name },
       });
     }
+
+    dbLogger.debug(`Ensured ${type}: ${name}`);
+    return result;
   } catch (err) {
-    console.error(`Error ensuring ${type} "${name}":`, err);
+    dbLogger.error(`Error ensuring ${type} "${name}":`, { error: err });
     throw new Error(`Failed to ensure ${type}`);
   }
 };
@@ -96,7 +108,7 @@ export const linkIngredientsToItem = async (
     }
 
     for (const ing of ingredients) {
-      if (!ing) continue; // skip invalid
+      if (!ing) continue;
       const ingredient = await tx.ingredient.upsert({
         where: { name: ing },
         update: {},
@@ -106,8 +118,10 @@ export const linkIngredientsToItem = async (
         data: { itemId, ingredientId: ingredient.id },
       });
     }
+
+    dbLogger.debug(`Linked ${ingredients.length} ingredients to item ID ${itemId}`);
   } catch (err) {
-    console.error(`Error linking ingredients to item ID ${itemId}:`, err);
+    dbLogger.error(`Error linking ingredients to item ID ${itemId}:`, { error: err });
     throw new Error("Failed to link ingredients to item");
   }
 };
@@ -123,7 +137,7 @@ export const linkAddonsToItem = async (
     }
 
     for (const addon of addons) {
-      if (!addon) continue; // skip invalid
+      if (!addon) continue;
       const addonRec = await tx.addon.upsert({
         where: { name: addon },
         update: {},
@@ -133,8 +147,10 @@ export const linkAddonsToItem = async (
         data: { itemId, addonId: addonRec.id },
       });
     }
+
+    dbLogger.debug(`Linked ${addons.length} addons to item ID ${itemId}`);
   } catch (err) {
-    console.error(`Error linking addons to item ID ${itemId}:`, err);
+    dbLogger.error(`Error linking addons to item ID ${itemId}:`, { error: err });
     throw new Error("Failed to link addons to item");
   }
 };
@@ -145,7 +161,7 @@ export const mapItemRecord = (item: any): Item => {
       throw new Error("Invalid item record");
     }
 
-    return {
+    const mapped = {
       id: item.id?.toString() ?? "",
       name: item.name ?? "",
       desc: item.description ?? "",
@@ -160,8 +176,11 @@ export const mapItemRecord = (item: any): Item => {
         ? item.addons.map((a: any) => a.addon?.name ?? "")
         : [],
     };
+
+    dbLogger.debug(`Mapped item record: ${mapped.name}`);
+    return mapped;
   } catch (err) {
-    console.error("Error mapping item record:", err);
+    dbLogger.error("Error mapping item record:", { error: err });
     throw new Error("Failed to map item record");
   }
 };
@@ -172,8 +191,10 @@ export const deleteItemRelations = async (tx: PrismaTx, itemIds: number[]) => {
 
     await tx.itemIngredient.deleteMany({ where: { itemId: { in: itemIds } } });
     await tx.itemAddon.deleteMany({ where: { itemId: { in: itemIds } } });
+
+    dbLogger.debug(`Deleted item relations for IDs: ${itemIds.join(", ")}`);
   } catch (err) {
-    console.error("Error deleting item relations:", err);
+    dbLogger.error("Error deleting item relations:", { error: err });
     throw new Error("Failed to delete item relations");
   }
 };
@@ -184,8 +205,10 @@ export const deleteItemsCompletely = async (tx: PrismaTx, itemIds: number[]) => 
 
     await deleteItemRelations(tx, itemIds);
     await tx.item.deleteMany({ where: { id: { in: itemIds } } });
+
+    dbLogger.info(`Deleted items completely for IDs: ${itemIds.join(", ")}`);
   } catch (err) {
-    console.error("Error deleting items completely:", err);
+    dbLogger.error("Error deleting items completely:", { error: err });
     throw new Error("Failed to delete items completely");
   }
 };

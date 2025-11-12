@@ -5,64 +5,85 @@ import { addCategory, getCategories } from "../db/categories.services";
 import { addSubcategory } from "../db/subcategory.services";
 import { addIngredient, getIngredients } from "../db/ingredients.services";
 import { addAddon, getAddons } from "../db/addon.services";
+import { cliLogger } from "../utils/logger";
 
 // -------------------- PROMPTS --------------------
 
 export const promptCreateCategory = async (): Promise<string> => {
-  const { category } = await inquirer.prompt([
-    { type: "input", name: "category", message: "Enter new category name:" },
-  ]);
+  try {
+    const { category } = await inquirer.prompt([
+      { type: "input", name: "category", message: "Enter new category name:" },
+    ]);
 
-  await addCategory(category);
-  console.log(`Category "${category}" created.`);
-  return category;
+    await addCategory(category);
+    cliLogger.info(`CLI: Created category "${category}"`);
+    console.log(`Category "${category}" created.`);
+    return category;
+  } catch (err) {
+    cliLogger.error("Error creating category:", { error: err });
+    throw err;
+  }
 };
 
 export const promptCreateSubcategory = async (
   category?: string
 ): Promise<string | undefined> => {
-  let selectedCategory = category;
-  const categories = await getCategories();
+  try {
+    let selectedCategory = category;
+    const categories = await getCategories();
 
-  if (!selectedCategory) {
-    if (categories.length === 0) {
-      console.log("No categories found. Please create one first.");
-      selectedCategory = await promptCreateCategory();
-    } else {
-      const { chosenCategory } = await inquirer.prompt([
-        {
-          type: "list",
-          name: "chosenCategory",
-          message: "Select category for subcategory:",
-          choices: categories.map((c) => c.name),
-          loop: false,
-        },
-      ]);
-      selectedCategory = chosenCategory;
+    if (!selectedCategory) {
+      if (categories.length === 0) {
+        console.log("No categories found. Please create one first.");
+        selectedCategory = await promptCreateCategory();
+      } else {
+        const { chosenCategory } = await inquirer.prompt([
+          {
+            type: "list",
+            name: "chosenCategory",
+            message: "Select category for subcategory:",
+            choices: categories.map((c) => c.name),
+            loop: false,
+          },
+        ]);
+        selectedCategory = chosenCategory;
+      }
     }
+
+    const { subcategory } = await inquirer.prompt([
+      {
+        type: "input",
+        name: "subcategory",
+        message: "Enter new subcategory name:",
+      },
+    ]);
+
+    await addSubcategory(selectedCategory!, subcategory);
+    cliLogger.info(
+      `CLI: Added subcategory "${subcategory}" to category "${selectedCategory}"`
+    );
+    console.log(`Subcategory "${subcategory}" added to "${selectedCategory}".`);
+    return subcategory;
+  } catch (err) {
+    cliLogger.error("Error creating subcategory:", { error: err });
+    throw err;
   }
-
-  const { subcategory } = await inquirer.prompt([
-    {
-      type: "input",
-      name: "subcategory",
-      message: "Enter new subcategory name:",
-    },
-  ]);
-
-  await addSubcategory(selectedCategory!, subcategory);
-  console.log(`Subcategory "${subcategory}" added to "${selectedCategory}".`);
-  return subcategory;
 };
 
 export const promptCreateAddon = async (): Promise<string> => {
-  const { addon } = await inquirer.prompt([
-    { type: "input", name: "addon", message: "Enter new addon name:" },
-  ]);
+  try {
+    const { addon } = await inquirer.prompt([
+      { type: "input", name: "addon", message: "Enter new addon name:" },
+    ]);
 
-  await addAddon(addon);
-  console.log(`Addon "${addon}" created.`);
-  return addon;
+    await addAddon(addon);
+    cliLogger.info(`CLI: Created addon "${addon}"`);
+    console.log(`Addon "${addon}" created.`);
+    return addon;
+  } catch (err) {
+    cliLogger.error("Error creating addon:", { error: err });
+    throw err;
+  }
 };
 
 // -------------------- ITEM CREATION --------------------
@@ -89,7 +110,6 @@ export const promptCreateItem = async (): Promise<void> => {
       selectedCategory = await promptCreateCategory();
     }
 
-    // find subcategories for this category
     const categoryObj = categories.find((c) => c.name === selectedCategory);
     const availableSubcategories =
       categoryObj?.subcategories?.map((s) => s.name) || [];
@@ -209,8 +229,10 @@ export const promptCreateItem = async (): Promise<void> => {
     };
 
     await addItem(newItem);
+    cliLogger.info(`CLI: Created item "${newItem.name}"`);
     console.log(`Item "${newItem.name}" added successfully!`);
   } catch (error) {
+    cliLogger.error("Error creating item:", { error });
     console.error("Error creating item:", error);
   }
 };
@@ -243,13 +265,16 @@ export const promptCreateMenu = async (): Promise<void> => {
         await promptCreateAddon();
         break;
       case "Exit":
+        cliLogger.info("CLI: User exited create menu");
         console.log("Returning to home menu...");
         break;
       default:
+        cliLogger.warn("CLI: Invalid option selected in create menu");
         console.log("Invalid option.");
         break;
     }
   } catch (error) {
+    cliLogger.error("Error in create menu:", { error });
     console.log("Error in create menu:", error);
   }
 };

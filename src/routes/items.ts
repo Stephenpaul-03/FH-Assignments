@@ -14,12 +14,6 @@ import {
 const router = express.Router();
 
 /**
- * ===============================
- * ITEM ROUTES (FULL CRUD)
- * ===============================
- */
-
-/**
  * GET /api/items
  * Fetch all items
  */
@@ -137,7 +131,6 @@ router.post("/", async (req: Request, res: Response) => {
     }
 
     await addItem({
-      id: "",
       name: String(body.name).trim(),
       desc: body.desc || "",
       cost: Number(body.cost),

@@ -1,4 +1,5 @@
 import { ensureEntity, prisma } from "./dbUtils";
+import { dbLogger } from "../utils/logger";
 
 export const addIngredient = async (ingredient: string): Promise<void> => {
   try {
@@ -7,8 +8,9 @@ export const addIngredient = async (ingredient: string): Promise<void> => {
     }
 
     await ensureEntity("ingredient", ingredient);
+    dbLogger.info(`Ingredient added successfully: ${ingredient}`);
   } catch (err) {
-    console.error(`Error adding ingredient "${ingredient}":`, err);
+    dbLogger.error(`Error adding ingredient "${ingredient}":`, { error: err });
     throw new Error("Failed to add ingredient");
   }
 };
@@ -24,7 +26,7 @@ export const deleteIngredient = async (ingredient: string): Promise<boolean> => 
     });
 
     if (!existing) {
-      console.warn(`Ingredient "${ingredient}" not found`);
+      dbLogger.warn(`Ingredient "${ingredient}" not found`);
       return false;
     }
 
@@ -37,9 +39,10 @@ export const deleteIngredient = async (ingredient: string): Promise<boolean> => 
       });
     });
 
+    dbLogger.info(`Ingredient deleted successfully: ${ingredient}`);
     return true;
   } catch (err) {
-    console.error(`Error deleting ingredient "${ingredient}":`, err);
+    dbLogger.error(`Error deleting ingredient "${ingredient}":`, { error: err });
     return false;
   }
 };
@@ -47,9 +50,10 @@ export const deleteIngredient = async (ingredient: string): Promise<boolean> => 
 export const getIngredients = async (): Promise<string[]> => {
   try {
     const ingredients = await prisma.ingredient.findMany();
+    dbLogger.debug(`Fetched ${ingredients.length} ingredients`);
     return ingredients.map((i) => i.name);
   } catch (err) {
-    console.error("Error fetching ingredients:", err);
+    dbLogger.error("Error fetching ingredients:", { error: err });
     return [];
   }
 };
@@ -68,7 +72,7 @@ export const updateIngredientName = async (
     });
 
     if (!ingredient) {
-      console.warn(`Ingredient "${oldName}" not found`);
+      dbLogger.warn(`Ingredient "${oldName}" not found`);
       return false;
     }
 
@@ -77,11 +81,14 @@ export const updateIngredientName = async (
       data: { name: newName },
     });
 
+    dbLogger.info(
+      `Ingredient name updated from "${oldName}" to "${newName}"`
+    );
     return true;
   } catch (err) {
-    console.error(
+    dbLogger.error(
       `Error updating ingredient name from "${oldName}" to "${newName}":`,
-      err
+      { error: err }
     );
     return false;
   }

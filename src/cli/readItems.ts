@@ -7,6 +7,7 @@ import {
 } from "../db/item.services";
 import { getIngredients } from "../db/ingredients.services";
 import { getAddons } from "../db/addon.services";
+import { cliLogger } from "../utils/logger";
 
 // -------------------- VIEW SINGLE ITEM --------------------
 
@@ -19,12 +20,15 @@ export const promptViewItemById = async (): Promise<void> => {
     const item = await getItemById(id);
 
     if (item) {
+      cliLogger.info(`CLI: Viewed item by ID ${id}`);
       console.log("\nItem found:");
       console.table(item);
     } else {
+      cliLogger.warn(`CLI: Item with ID ${id} not found`);
       console.log(`\nItem with ID ${id} not found.`);
     }
   } catch (error) {
+    cliLogger.error("Error viewing item by ID:", { error });
     console.error("Error viewing item:", error);
   }
 };
@@ -36,15 +40,18 @@ export const promptViewAllItems = async (): Promise<void> => {
     const items = await getAllItems();
 
     if (items.length === 0) {
+      cliLogger.info("CLI: No items found when viewing all items");
       console.log("\nNo items available.");
       return;
     }
 
+    cliLogger.info(`CLI: Viewed all items (${items.length} total)`);
     console.log("\nAll Items:");
     items.forEach((item, index) => {
       console.log(`${index + 1}. ${item.name} (ID: ${item.id})`);
     });
   } catch (error) {
+    cliLogger.error("Error viewing all items:", { error });
     console.error("Error viewing all items:", error);
   }
 };
@@ -59,6 +66,7 @@ export const promptViewItemsByCategory = async (): Promise<void> => {
     );
 
     if (categories.length === 0) {
+      cliLogger.warn("CLI: No categories found when filtering by category");
       console.log("\nNo categories found.");
       return;
     }
@@ -74,6 +82,7 @@ export const promptViewItemsByCategory = async (): Promise<void> => {
     ]);
 
     if (category === "All") {
+      cliLogger.info("CLI: Viewing all items via category filter");
       await promptViewAllItems();
       return;
     }
@@ -90,6 +99,7 @@ export const promptViewItemsByCategory = async (): Promise<void> => {
     const items = await getItemsByCategory(category);
 
     if (items.length === 0) {
+      cliLogger.warn(`CLI: No items found in category "${category}"`);
       console.log(`\nNo items found in category "${category}".`);
       return;
     }
@@ -100,6 +110,9 @@ export const promptViewItemsByCategory = async (): Promise<void> => {
       );
 
       if (subcategories.length === 0) {
+        cliLogger.warn(
+          `CLI: No subcategories found under category "${category}"`
+        );
         console.log(`\nNo subcategories found under category "${category}".`);
         return;
       }
@@ -115,6 +128,7 @@ export const promptViewItemsByCategory = async (): Promise<void> => {
       ]);
 
       if (subcategory === "All") {
+        cliLogger.info(`CLI: Viewed all items under category "${category}"`);
         console.log(`\nAll items in category "${category}":`);
         items.forEach((item, index) =>
           console.log(`${index + 1}. ${item.name} (ID: ${item.id})`)
@@ -125,22 +139,30 @@ export const promptViewItemsByCategory = async (): Promise<void> => {
           subcategory
         );
         if (filteredItems.length === 0) {
+          cliLogger.warn(
+            `CLI: No items found in subcategory "${subcategory}" under "${category}"`
+          );
           console.log(`\nNo items found in subcategory "${subcategory}".`);
           return;
         }
 
+        cliLogger.info(
+          `CLI: Viewed ${filteredItems.length} items in subcategory "${subcategory}" under "${category}"`
+        );
         console.log(`\nItems in subcategory "${subcategory}":`);
         filteredItems.forEach((item, index) =>
           console.log(`${index + 1}. ${item.name} (ID: ${item.id})`)
         );
       }
     } else {
+      cliLogger.info(`CLI: Viewed items in category "${category}"`);
       console.log(`\nItems in category "${category}":`);
       items.forEach((item, index) =>
         console.log(`${index + 1}. ${item.name} (ID: ${item.id})`)
       );
     }
   } catch (error) {
+    cliLogger.error("Error viewing items by category:", { error });
     console.error("Error viewing items by category:", error);
   }
 };
@@ -154,6 +176,7 @@ export const promptViewItemsByIngredients = async (): Promise<void> => {
     );
 
     if (ingredients.length === 0) {
+      cliLogger.warn("CLI: No ingredients found to filter items by");
       console.log("\nNo ingredients found.");
       return;
     }
@@ -170,6 +193,7 @@ export const promptViewItemsByIngredients = async (): Promise<void> => {
     ]);
 
     if (selectedIngredients.length === 0) {
+      cliLogger.info("CLI: No ingredients selected for filter");
       console.log("\nNo ingredients selected.");
       return;
     }
@@ -180,15 +204,22 @@ export const promptViewItemsByIngredients = async (): Promise<void> => {
     );
 
     if (filtered.length === 0) {
+      cliLogger.info(
+        `CLI: No items matched ingredients filter: ${selectedIngredients.join(", ")}`
+      );
       console.log("\nNo items found with those ingredients.");
       return;
     }
 
+    cliLogger.info(
+      `CLI: Filtered ${filtered.length} items by ingredients: ${selectedIngredients.join(", ")}`
+    );
     console.log("\nFiltered Items:");
     filtered.forEach((item, index) =>
       console.log(`${index + 1}. ${item.name} (ID: ${item.id})`)
     );
   } catch (error) {
+    cliLogger.error("Error filtering items by ingredients:", { error });
     console.error("Error filtering items by ingredients:", error);
   }
 };
@@ -200,6 +231,7 @@ export const promptViewItemsByAddons = async (): Promise<void> => {
     const addons = (await getAddons()).sort((a, b) => a.localeCompare(b));
 
     if (addons.length === 0) {
+      cliLogger.warn("CLI: No addons found to filter items by");
       console.log("\nNo addons found.");
       return;
     }
@@ -216,6 +248,7 @@ export const promptViewItemsByAddons = async (): Promise<void> => {
     ]);
 
     if (selectedAddons.length === 0) {
+      cliLogger.info("CLI: No addons selected for filter");
       console.log("\nNo addons selected.");
       return;
     }
@@ -226,15 +259,22 @@ export const promptViewItemsByAddons = async (): Promise<void> => {
     );
 
     if (filtered.length === 0) {
+      cliLogger.info(
+        `CLI: No items matched addons filter: ${selectedAddons.join(", ")}`
+      );
       console.log("\nNo items found with those addons.");
       return;
     }
 
+    cliLogger.info(
+      `CLI: Filtered ${filtered.length} items by addons: ${selectedAddons.join(", ")}`
+    );
     console.log("\nFiltered Items:");
     filtered.forEach((item, index) =>
       console.log(`${index + 1}. ${item.name} (ID: ${item.id})`)
     );
   } catch (error) {
+    cliLogger.error("Error filtering items by addons:", { error });
     console.error("Error filtering items by addons:", error);
   }
 };
@@ -276,13 +316,16 @@ export const promptReadMenu = async (): Promise<void> => {
         await promptViewItemsByAddons();
         break;
       case "Exit":
+        cliLogger.info("CLI: Exited read menu");
         console.log("\nReturning to home...");
         break;
       default:
+        cliLogger.warn("CLI: Invalid option selected in read menu");
         console.log("\nInvalid action.");
         break;
     }
   } catch (error) {
+    cliLogger.error("Error in read menu:", { error });
     console.error("Error in read menu:", error);
   }
 };

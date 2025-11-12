@@ -4,6 +4,7 @@ import {
   ensureSubcategory,
   prisma,
 } from "./dbUtils";
+import { dbLogger } from "../utils/logger"; // adjust path if needed
 
 export const addSubcategory = async (
   category: string,
@@ -16,8 +17,15 @@ export const addSubcategory = async (
 
     const cat = await ensureCategory(category);
     await ensureSubcategory(cat.id, subcategory);
+
+    dbLogger.info(
+      `Subcategory "${subcategory}" added successfully under category "${category}"`
+    );
   } catch (err) {
-    console.error(`Error adding subcategory "${subcategory}" under "${category}":`, err);
+    dbLogger.error(
+      `Error adding subcategory "${subcategory}" under "${category}":`,
+      { error: err }
+    );
     throw new Error("Failed to add subcategory");
   }
 };
@@ -34,7 +42,7 @@ export const deleteSubcategory = async (
 
     const cat = await prisma.category.findUnique({ where: { name: category } });
     if (!cat) {
-      console.warn(`Category "${category}" not found`);
+      dbLogger.warn(`Category "${category}" not found`);
       return false;
     }
 
@@ -42,7 +50,9 @@ export const deleteSubcategory = async (
       where: { name_categoryId: { name: subcategory, categoryId: cat.id } },
     });
     if (!sub) {
-      console.warn(`Subcategory "${subcategory}" not found under category "${category}"`);
+      dbLogger.warn(
+        `Subcategory "${subcategory}" not found under category "${category}"`
+      );
       return false;
     }
 
@@ -64,11 +74,16 @@ export const deleteSubcategory = async (
       await tx.subcategory.delete({ where: { id: sub.id } });
     });
 
+    dbLogger.info(
+      `Subcategory "${subcategory}" deleted under category "${category}"${
+        cascade ? " with cascade" : ""
+      }`
+    );
     return true;
   } catch (err) {
-    console.error(
+    dbLogger.error(
       `Error deleting subcategory "${subcategory}" under "${category}":`,
-      err
+      { error: err }
     );
     return false;
   }
@@ -88,7 +103,7 @@ export const updateSubcategoryName = async (
 
     const cat = await prisma.category.findUnique({ where: { name: category } });
     if (!cat) {
-      console.warn(`Category "${category}" not found`);
+      dbLogger.warn(`Category "${category}" not found`);
       return false;
     }
 
@@ -96,7 +111,7 @@ export const updateSubcategoryName = async (
       where: { name_categoryId: { name: oldSubcategory, categoryId: cat.id } },
     });
     if (!sub) {
-      console.warn(
+      dbLogger.warn(
         `Subcategory "${oldSubcategory}" not found under category "${category}"`
       );
       return false;
@@ -107,11 +122,14 @@ export const updateSubcategoryName = async (
       data: { name: newSubcategory },
     });
 
+    dbLogger.info(
+      `Subcategory "${oldSubcategory}" renamed to "${newSubcategory}" under category "${category}"`
+    );
     return true;
   } catch (err) {
-    console.error(
+    dbLogger.error(
       `Error updating subcategory "${oldSubcategory}" to "${newSubcategory}" under "${category}":`,
-      err
+      { error: err }
     );
     return false;
   }

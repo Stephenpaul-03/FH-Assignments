@@ -10,6 +10,7 @@ import {
   updateSubcategoryName,
   deleteSubcategory,
 } from "../db/subcategory.services";
+import { apiLogger } from "../utils/logger";
 
 const router = express.Router();
 
@@ -28,9 +29,10 @@ router.get("/", async (req: Request, res: Response) => {
         : [],
     }));
 
+    apiLogger.info(`Fetched ${result.length} categories with subcategories`);
     res.status(200).json({ success: true, data: result });
   } catch (err) {
-    console.error("Error fetching subcategories:", err);
+    apiLogger.error("Error fetching subcategories:", { error: err });
     res.status(500).json({
       success: false,
       error: "Failed to fetch subcategories",
@@ -60,12 +62,13 @@ router.post("/", async (req: Request, res: Response) => {
     }
 
     await addSubcategory(category.trim(), name.trim());
+    apiLogger.info(`Subcategory "${name.trim()}" added under "${category.trim()}"`);
     res.status(201).json({
       success: true,
       message: `Subcategory "${name}" added to category "${category}"`,
     });
   } catch (err) {
-    console.error("Error adding subcategory:", err);
+    apiLogger.error("Error adding subcategory:", { error: err });
     res.status(500).json({
       success: false,
       error: "Failed to add subcategory",
@@ -103,17 +106,23 @@ router.put("/", async (req: Request, res: Response) => {
     );
 
     if (!success) {
+      apiLogger.warn(
+        `Subcategory "${oldName}" not found under category "${category}"`
+      );
       return res
         .status(404)
         .json({ success: false, error: "Subcategory not found" });
     }
 
+    apiLogger.info(
+      `Renamed subcategory "${oldName}" → "${newName}" under "${category}"`
+    );
     res.status(200).json({
       success: true,
       message: `Subcategory "${oldName}" renamed to "${newName}" under "${category}"`,
     });
   } catch (err) {
-    console.error("Error renaming subcategory:", err);
+    apiLogger.error("Error renaming subcategory:", { error: err });
     res.status(500).json({
       success: false,
       error: "Failed to rename subcategory",
@@ -153,6 +162,9 @@ router.delete(
 
       if (items.length > 0) {
         if (!action) {
+          apiLogger.warn(
+            `Subcategory "${name}" under "${category}" has ${items.length} items but no action specified`
+          );
           return res.status(400).json({
             success: false,
             error: `Subcategory "${name}" has ${items.length} items. Use ?action=move&targetSubcategory=<name> or ?action=cascade`,
@@ -173,6 +185,9 @@ router.delete(
           }
 
           await deleteSubcategory(category.trim(), name.trim());
+          apiLogger.info(
+            `Moved ${items.length} items from "${name}" to "${targetSubcategory}" under "${category}" and deleted old subcategory`
+          );
           return res.status(200).json({
             success: true,
             message: `Moved ${items.length} items to "${targetSubcategory}" and deleted subcategory "${name}"`,
@@ -186,6 +201,9 @@ router.delete(
           }
 
           await deleteSubcategory(category.trim(), name.trim());
+          apiLogger.info(
+            `Subcategory "${name}" and its ${items.length} items deleted (cascade)`
+          );
           return res.status(200).json({
             success: true,
             message: `Subcategory "${name}" and all its ${items.length} items deleted (cascade)`,
@@ -200,17 +218,23 @@ router.delete(
       // DELETE EMPTY SUBCATEGORY
       const success = await deleteSubcategory(category.trim(), name.trim());
       if (!success) {
+        apiLogger.warn(
+          `Attempted to delete non-existent subcategory "${name}" under "${category}"`
+        );
         return res
           .status(404)
           .json({ success: false, error: "Subcategory not found" });
       }
 
+      apiLogger.info(
+        `Deleted empty subcategory "${name}" under category "${category}"`
+      );
       res.status(200).json({
         success: true,
         message: `Subcategory "${name}" under "${category}" deleted successfully`,
       });
     } catch (err) {
-      console.error("Error deleting subcategory:", err);
+      apiLogger.error("Error deleting subcategory:", { error: err });
       res.status(500).json({
         success: false,
         error: "Failed to delete subcategory",
@@ -224,7 +248,7 @@ router.delete(
  * Local error handler for subcategory router
  */
 router.use((err: any, req: Request, res: Response, next: NextFunction) => {
-  console.error("Unhandled error in /api/subcategories route:", err);
+  apiLogger.error("Unhandled error in /api/subcategories route:", { error: err });
   res.status(500).json({
     success: false,
     error: "Internal server error in subcategories route",

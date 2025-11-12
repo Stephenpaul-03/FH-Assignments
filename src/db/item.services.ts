@@ -10,6 +10,7 @@ import {
   mapItemRecord,
   NewItem,
 } from "./dbUtils";
+import { dbLogger } from "../utils/logger"; // adjust path if needed
 
 export const addItem = async (item: NewItem): Promise<void> => {
   try {
@@ -41,8 +42,10 @@ export const addItem = async (item: NewItem): Promise<void> => {
         await linkAddonsToItem(tx, newItem.id, item.addons);
       }
     });
+
+    dbLogger.info(`Item added successfully: ${item.name}`);
   } catch (err) {
-    console.error(`Error adding item "${item?.name}":`, err);
+    dbLogger.error(`Error adding item "${item?.name}":`, { error: err });
     throw new Error("Failed to add item");
   }
 };
@@ -53,16 +56,20 @@ export const deleteItemById = async (id: string): Promise<boolean> => {
     if (isNaN(itemId)) throw new Error("Invalid item ID");
 
     const existing = await prisma.item.findUnique({ where: { id: itemId } });
-    if (!existing) return false;
+    if (!existing) {
+      dbLogger.warn(`Attempted to delete non-existent item ID: ${id}`);
+      return false;
+    }
 
     await prisma.$transaction(async (tx) => {
       await deleteItemRelations(tx, [itemId]);
       await tx.item.delete({ where: { id: itemId } });
     });
 
+    dbLogger.info(`Item deleted successfully (ID: ${id})`);
     return true;
   } catch (err) {
-    console.error(`Error deleting item ID ${id}:`, err);
+    dbLogger.error(`Error deleting item ID ${id}:`, { error: err });
     return false;
   }
 };
@@ -70,9 +77,10 @@ export const deleteItemById = async (id: string): Promise<boolean> => {
 export const getAllItems = async (): Promise<Item[]> => {
   try {
     const items = await prisma.item.findMany({ include: fullItemInclude });
+    dbLogger.debug(`Fetched ${items.length} items from database`);
     return items.map(mapItemRecord);
   } catch (err) {
-    console.error("Error fetching all items:", err);
+    dbLogger.error("Error fetching all items:", { error: err });
     return [];
   }
 };
@@ -87,9 +95,15 @@ export const getItemById = async (id: string): Promise<Item | undefined> => {
       include: fullItemInclude,
     });
 
+    if (!item) {
+      dbLogger.warn(`Item with ID ${id} not found`);
+    } else {
+      dbLogger.debug(`Fetched item by ID: ${id}`);
+    }
+
     return item ? mapItemRecord(item) : undefined;
   } catch (err) {
-    console.error(`Error fetching item by ID ${id}:`, err);
+    dbLogger.error(`Error fetching item by ID ${id}:`, { error: err });
     return undefined;
   }
 };
@@ -99,16 +113,24 @@ export const getItemsByCategory = async (category: string): Promise<Item[]> => {
     if (!category) throw new Error("Category name is required");
 
     const cat = await prisma.category.findUnique({ where: { name: category } });
-    if (!cat) return [];
+    if (!cat) {
+      dbLogger.warn(`Category "${category}" not found while fetching items`);
+      return [];
+    }
 
     const items = await prisma.item.findMany({
       where: { categoryId: cat.id },
       include: fullItemInclude,
     });
 
+    dbLogger.debug(
+      `Fetched ${items.length} items for category "${category}"`
+    );
     return items.map(mapItemRecord);
   } catch (err) {
-    console.error(`Error fetching items for category "${category}":`, err);
+    dbLogger.error(`Error fetching items for category "${category}":`, {
+      error: err,
+    });
     return [];
   }
 };
@@ -123,23 +145,34 @@ export const getItemsBySubcategory = async (
     }
 
     const cat = await prisma.category.findUnique({ where: { name: category } });
-    if (!cat) return [];
+    if (!cat) {
+      dbLogger.warn(`Category "${category}" not found for subcategory fetch`);
+      return [];
+    }
 
     const sub = await prisma.subcategory.findUnique({
       where: { name_categoryId: { name: subcategory, categoryId: cat.id } },
     });
-    if (!sub) return [];
+    if (!sub) {
+      dbLogger.warn(
+        `Subcategory "${subcategory}" not found under category "${category}"`
+      );
+      return [];
+    }
 
     const items = await prisma.item.findMany({
       where: { subcategoryId: sub.id },
       include: fullItemInclude,
     });
 
+    dbLogger.debug(
+      `Fetched ${items.length} items for category "${category}" and subcategory "${subcategory}"`
+    );
     return items.map(mapItemRecord);
   } catch (err) {
-    console.error(
+    dbLogger.error(
       `Error fetching items for category "${category}" and subcategory "${subcategory}":`,
-      err
+      { error: err }
     );
     return [];
   }
@@ -154,7 +187,10 @@ export const updateItemById = async (
     if (isNaN(itemId)) throw new Error("Invalid item ID");
 
     const existing = await prisma.item.findUnique({ where: { id: itemId } });
-    if (!existing) return false;
+    if (!existing) {
+      dbLogger.warn(`Attempted to update non-existent item ID: ${id}`);
+      return false;
+    }
 
     await prisma.$transaction(async (tx) => {
       await tx.item.update({
@@ -185,9 +221,10 @@ export const updateItemById = async (
       }
     });
 
+    dbLogger.info(`Item ID ${id} updated successfully`);
     return true;
   } catch (err) {
-    console.error(`Error updating item ID ${id}:`, err);
+    dbLogger.error(`Error updating item ID ${id}:`, { error: err });
     return false;
   }
 };
@@ -205,9 +242,14 @@ export const updateItemCategory = async (
       where: { id: itemId },
       data: { categoryId: cat.id },
     });
+
+    dbLogger.info(`Updated item ID ${id} category to "${newCategory}"`);
     return true;
   } catch (err) {
-    console.error(`Error updating item ${id} category to "${newCategory}":`, err);
+    dbLogger.error(
+      `Error updating item ${id} category to "${newCategory}":`,
+      { error: err }
+    );
     return false;
   }
 };
@@ -224,7 +266,10 @@ export const updateItemSubcategory = async (
       where: { id: itemId },
       include: { category: true },
     });
-    if (!item || !item.category) return false;
+    if (!item || !item.category) {
+      dbLogger.warn(`Item ID ${id} not found for subcategory update`);
+      return false;
+    }
 
     const subcat = await ensureSubcategory(item.category.id, newSubcategory);
     await prisma.item.update({
@@ -232,11 +277,14 @@ export const updateItemSubcategory = async (
       data: { subcategoryId: subcat.id },
     });
 
+    dbLogger.info(
+      `Updated item ID ${id} subcategory to "${newSubcategory}"`
+    );
     return true;
   } catch (err) {
-    console.error(
+    dbLogger.error(
       `Error updating subcategory for item ${id} to "${newSubcategory}":`,
-      err
+      { error: err }
     );
     return false;
   }

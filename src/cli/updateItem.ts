@@ -1,9 +1,13 @@
 import inquirer from "inquirer";
-import { getIngredients,updateIngredientName } from "../db/ingredients.services";
-import { getAddons,updateAddonName } from "../db/addon.services";
-import { getCategories,updateCategoryName} from "../db/categories.services";
+import {
+  getIngredients,
+  updateIngredientName,
+} from "../db/ingredients.services";
+import { getAddons, updateAddonName } from "../db/addon.services";
+import { getCategories, updateCategoryName } from "../db/categories.services";
 import { updateSubcategoryName } from "../db/subcategory.services";
-import { getAllItems,updateItemById } from "../db/item.services";
+import { getAllItems, updateItemById } from "../db/item.services";
+import { cliLogger } from "../utils/logger";
 
 // -------------------- UPDATE ITEM --------------------
 export const promptUpdateItem = async (): Promise<void> => {
@@ -12,6 +16,7 @@ export const promptUpdateItem = async (): Promise<void> => {
 
     if (items.length === 0) {
       console.log("No items available to update.");
+      cliLogger.info("CLI: No items found for update");
       return;
     }
 
@@ -30,6 +35,7 @@ export const promptUpdateItem = async (): Promise<void> => {
 
     const item = items.find((i) => i.id === id);
     if (!item) {
+      cliLogger.warn(`CLI: Tried updating non-existent item ID ${id}`);
       console.log("Item not found.");
       return;
     }
@@ -92,10 +98,16 @@ export const promptUpdateItem = async (): Promise<void> => {
 
     const finalUpdate = { ...updated, ingredients, addons };
     const success = await updateItemById(id, finalUpdate);
-    console.log(
-      success ? "Item updated successfully." : "Failed to update item."
-    );
+
+    if (success) {
+      cliLogger.info(`CLI: Updated item "${item.name}" (ID: ${id})`);
+      console.log("Item updated successfully.");
+    } else {
+      cliLogger.warn(`CLI: Failed to update item ID ${id}`);
+      console.log("Failed to update item.");
+    }
   } catch (error) {
+    cliLogger.error("Error updating item:", { error });
     console.error("Error updating item:", error);
   }
 };
@@ -107,6 +119,7 @@ export const promptUpdateCategory = async (): Promise<void> => {
 
     if (categories.length === 0) {
       console.log("No categories available to update.");
+      cliLogger.info("CLI: No categories available for update");
       return;
     }
 
@@ -129,10 +142,19 @@ export const promptUpdateCategory = async (): Promise<void> => {
     ]);
 
     const success = await updateCategoryName(oldCategory, newCategory);
-    console.log(
-      success ? "Category renamed successfully." : "Failed to rename category."
-    );
+    if (success) {
+      cliLogger.info(
+        `CLI: Renamed category "${oldCategory}" → "${newCategory}"`
+      );
+      console.log("Category renamed successfully.");
+    } else {
+      cliLogger.warn(
+        `CLI: Failed to rename category "${oldCategory}" → "${newCategory}"`
+      );
+      console.log("Failed to rename category.");
+    }
   } catch (error) {
+    cliLogger.error("Error updating category:", { error });
     console.error("Error updating category:", error);
   }
 };
@@ -144,6 +166,7 @@ export const promptUpdateSubcategory = async (): Promise<void> => {
 
     if (categories.length === 0) {
       console.log("No categories available.");
+      cliLogger.info("CLI: No categories available for subcategory update");
       return;
     }
 
@@ -160,6 +183,7 @@ export const promptUpdateSubcategory = async (): Promise<void> => {
     const selectedCategory = categories.find((c) => c.name === categoryName);
 
     if (!selectedCategory || selectedCategory.subcategories.length === 0) {
+      cliLogger.warn(`CLI: No subcategories under category "${categoryName}"`);
       console.log(`Category "${categoryName}" has no subcategories.`);
       return;
     }
@@ -187,12 +211,19 @@ export const promptUpdateSubcategory = async (): Promise<void> => {
       oldSubcategory,
       newSubcategory
     );
-    console.log(
-      success
-        ? "Subcategory renamed successfully."
-        : "Failed to rename subcategory."
-    );
+    if (success) {
+      cliLogger.info(
+        `CLI: Renamed subcategory "${oldSubcategory}" → "${newSubcategory}" under category "${categoryName}"`
+      );
+      console.log("Subcategory renamed successfully.");
+    } else {
+      cliLogger.warn(
+        `CLI: Failed to rename subcategory "${oldSubcategory}" → "${newSubcategory}" under category "${categoryName}"`
+      );
+      console.log("Failed to rename subcategory.");
+    }
   } catch (error) {
+    cliLogger.error("Error updating subcategory:", { error });
     console.error("Error updating subcategory:", error);
   }
 };
@@ -203,6 +234,7 @@ export const promptUpdateIngredient = async (): Promise<void> => {
     const ingredients = await getIngredients();
 
     if (ingredients.length === 0) {
+      cliLogger.info("CLI: No ingredients available for update");
       console.log("No ingredients available to update.");
       return;
     }
@@ -226,12 +258,19 @@ export const promptUpdateIngredient = async (): Promise<void> => {
     ]);
 
     const success = await updateIngredientName(oldIngredient, newIngredient);
-    console.log(
-      success
-        ? "Ingredient renamed successfully."
-        : "Failed to rename ingredient."
-    );
+    if (success) {
+      cliLogger.info(
+        `CLI: Renamed ingredient "${oldIngredient}" → "${newIngredient}"`
+      );
+      console.log("Ingredient renamed successfully.");
+    } else {
+      cliLogger.warn(
+        `CLI: Failed to rename ingredient "${oldIngredient}" → "${newIngredient}"`
+      );
+      console.log("Failed to rename ingredient.");
+    }
   } catch (error) {
+    cliLogger.error("Error updating ingredient:", { error });
     console.error("Error updating ingredient:", error);
   }
 };
@@ -242,6 +281,7 @@ export const promptUpdateAddon = async (): Promise<void> => {
     const addons = await getAddons();
 
     if (addons.length === 0) {
+      cliLogger.info("CLI: No addons available for update");
       console.log("No addons available to update.");
       return;
     }
@@ -265,10 +305,17 @@ export const promptUpdateAddon = async (): Promise<void> => {
     ]);
 
     const success = await updateAddonName(oldAddon, newAddon);
-    console.log(
-      success ? "Addon renamed successfully." : "Failed to rename addon."
-    );
+    if (success) {
+      cliLogger.info(`CLI: Renamed addon "${oldAddon}" → "${newAddon}"`);
+      console.log("Addon renamed successfully.");
+    } else {
+      cliLogger.warn(
+        `CLI: Failed to rename addon "${oldAddon}" → "${newAddon}"`
+      );
+      console.log("Failed to rename addon.");
+    }
   } catch (error) {
+    cliLogger.error("Error updating addon:", { error });
     console.error("Error updating addon:", error);
   }
 };
@@ -310,13 +357,16 @@ export const promptUpdateMenu = async (): Promise<void> => {
         await promptUpdateAddon();
         break;
       case "Exit":
+        cliLogger.info("CLI: Exited update menu");
         console.log("Returning to home.");
         break;
       default:
+        cliLogger.warn("CLI: Invalid option selected in update menu");
         console.log("Invalid option.");
         break;
     }
   } catch (error) {
+    cliLogger.error("Error in update menu:", { error });
     console.error("Error in update menu:", error);
   }
 };
