@@ -3,6 +3,8 @@
 A simple **command-line interface (CLI)** application built with **Node.js**, **TypeScript**, and **Prisma ORM**, for managing menu-like data such as **Items**, **Categories**, **Subcategories**, **Ingredients**, and **Addons**.
 It supports full **Create, Read, Update, and Delete (CRUD)** operations through an interactive CLI powered by **Inquirer.js**, with data stored in a **MySQL database**.
 
+The project also includes a **REST API version**, built using **Node.js + Express**, allowing the same operations to be performed through HTTP requests (perfect for testing via Postman).
+
 ## Features
 
 * ### **Create**
@@ -31,12 +33,19 @@ It supports full **Create, Read, Update, and Delete (CRUD)** operations through 
   * All data is persisted in a MySQL database through Prisma ORM.
   * Prisma schema and migrations make it easy to sync the database structure.
 
+* ### **API-ready**
+
+  * The project can also be run as a REST API with Express.
+  * Every Prisma function from `utils-db.ts` maps directly to an HTTP route.
+  * Includes a **Postman collection** for automated endpoint testing.
+
 ## Tech Stack
 
 | Layer         | Tool        |
 | ------------- | ----------- |
 | Language      | TypeScript  |
 | CLI Framework | Inquirer.js |
+| Web Framework | Express     |
 | ORM           | Prisma      |
 | Database      | MySQL       |
 | Runtime       | Node.js     |
@@ -49,6 +58,8 @@ It supports full **Create, Read, Update, and Delete (CRUD)** operations through 
 git clone https://github.com/Stephenpaul-03/CRUD-Sim.git
 cd CRUD-Sim
 ```
+
+---
 
 ### 2. Install dependencies
 
@@ -77,17 +88,20 @@ Then create a `.env` file in the project root:
 touch .env
 ```
 
-Add your MySQL connection string inside `.env`:
+Add your MySQL connection string:
 
 ```env
 DATABASE_URL="mysql://<username>:<password>@localhost:3306/crud_sim"
 ```
 
-> Example:
-> `DATABASE_URL="mysql://root:password@localhost:3306/crud_sim"`
+Example:
+
+```env
+DATABASE_URL="mysql://root:password@localhost:3306/crud_sim"
+```
 
 
-### 4. Set up Prisma
+### 4. Initialize Prisma
 
 Generate the Prisma client:
 
@@ -95,35 +109,35 @@ Generate the Prisma client:
 npx prisma generate
 ```
 
-Apply the schema and create database tables:
+Apply the schema to the database:
 
 ```bash
 npx prisma migrate deploy
 ```
 
-> If setting up for the first time:
->
-> ```bash
-> npx prisma migrate dev --name init
-> ```
+If this is your first migration:
+
+```bash
+npx prisma migrate dev --name init
+```
 
 This will create all necessary tables like:
 `Category`, `Subcategory`, `Item`, `Ingredient`, `Addon`, `ItemIngredient`, and `ItemAddon`.
 
 
-### 5. (Optional) Populate sample data
+### 5. (Optional) Seed the Database
 
-You can use the provided SQL dataset for testing:
+You can populate the database with sample data using the provided **dataset.sql** file (in the parent directory):
 
 ```bash
-mysql -u root -p crud_sim < dataset.sql
+mysql -u root -p crud_sim < ../dataset.sql
 ```
 
-Or manually insert test records using your CLI once it’s running.
+This seeds your tables with categories, items, subcategories, and relations for testing.
 
-### 6. Run the CLI
+### 6. Start the CLI Version
 
-Start the app using:
+If you want to use the CLI-based app:
 
 ```bash
 npx ts-node src/cli.ts
@@ -131,34 +145,95 @@ npx ts-node src/cli.ts
 
 You’ll get an interactive menu to:
 
-* Create / Read / Update / Delete Items, Categories, Subcategories, Ingredients, and Addons.
+* Create, Read, Update, and Delete Items, Categories, Subcategories, Ingredients, and Addons.
+
+
+### 7. Run the API Server
+
+To use the Express REST API version:
+
+```bash
+npx ts-node src/server.ts
+```
+
+This starts the API at:
+
+```
+http://localhost:3000
+```
+
+### 8. Test the API with Postman
+
+A **Postman collection file** is included in the **parent directory** (`../CRUD-Sim.postman_collection.json`).
+
+#### Steps to test:
+
+1. Open **Postman**.
+2. Go to **File → Import**.
+3. Select the file:
+   `../CRUD-Sim.postman_collection.json`
+4. Once imported, you’ll see requests grouped by modules:
+
+   * **Items**
+   * **Categories**
+   * **Subcategories**
+   * **Ingredients**
+   * **Addons**
+5. Make sure your server is running (`npm run dev` or `npx ts-node src/server.ts`).
+6. Test endpoints like:
+
+   * `GET /api/items`
+   * `POST /api/categories`
+   * `PUT /api/ingredients`
+   * `DELETE /api/subcategories/:category/:name?action=cascade`
+
+Each route is mapped 1:1 to the Prisma utility functions in `utils-db.ts`.
+
+
+### 9. (Optional) Reset and Reseed the Database
+
+If you want to completely wipe your database and reload everything cleanly:
+
+```bash
+mysql -u root -p -e "DROP DATABASE crud_sim; CREATE DATABASE crud_sim;"
+npx prisma migrate deploy
+mysql -u root -p crud_sim < ../dataset.sql
+```
 
 
 ## File Structure
 
 ```
 ├── prisma/
-│   ├── schema.prisma       # Prisma schema definition for the DB
-│   ├── migrations/         # Prisma migrations folder
+│   ├── schema.prisma        # Prisma schema definition
+│   ├── migrations/          # Prisma migrations folder
 │
 ├── src/
-│   ├── utils-db.ts         # Database interaction logic (CRUD using Prisma)
-│   ├── cli.ts              # Main CLI entry point
+│   ├── utils-db.ts          # All Prisma-based DB operations (CRUD)
+│   ├── cli.ts               # CLI entry point (Inquirer-based)
+│   ├── server.ts            # Express API server
+│   └── routes/              # REST routes for all modules
+│       ├── items.ts
+│       ├── categories.ts
+│       ├── subcategories.ts
+│       ├── ingredients.ts
+│       └── addons.ts
 │
-├── operations/
-│   ├── createItem.ts       # Logic for creating new records
-│   ├── readItem.ts         # Logic for viewing items
-│   ├── updateItem.ts       # Logic for updating records
-│   ├── deleteItem.ts       # Logic for deleting records
+├── operations/              # CLI logic
+│   ├── createItem.ts
+│   ├── readItem.ts
+│   ├── updateItem.ts
+│   └── deleteItem.ts
 │
-├── dataset.sql             # Optional sample dataset to seed the DB
-├── package.json            # Project dependencies and scripts
-├── tsconfig.json           # TypeScript configuration
-├── .env                    # Database URL
-└── README.md               # Project documentation
+├── ../dataset.sql           # SQL dataset to seed the DB
+├── ../CRUD-Sim.postman_collection.json  # Postman API test collection
+├── package.json             # Dependencies and scripts
+├── tsconfig.json            # TypeScript configuration
+├── .env                     # MySQL connection string
+└── README.md
 ```
 
 ## License
 
 This project is licensed under the **MIT License**.
-See the [LICENSE](./LICENSE) file for more information.
+See the [LICENSE](./LICENSE) file for details.

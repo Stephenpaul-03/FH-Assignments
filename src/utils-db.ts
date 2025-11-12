@@ -15,15 +15,29 @@ export type Item = {
   addons: string[];
 };
 
+// -------------------- ERROR HANDLER --------------------
+
+export const handlePrismaError = (err: any): string => {
+  if (err.code === "P2002") return `Duplicate record: ${err.meta?.target}`;
+  if (err.code === "P2025") return `Record not found`;
+  if (err.message) return err.message;
+  return "Unknown error occurred";
+};
+
 // -------------------- GET FUNCTIONS --------------------
 
-export const getCategories = async (): Promise<Record<string, string[]>> => {
+export const getCategories = async () => {
   const categories = await prisma.category.findMany({
     include: { subcategories: true },
   });
-  return Object.fromEntries(
-    categories.map((c) => [c.name, c.subcategories.map((s) => s.name)])
-  );
+  return categories.map((c) => ({
+    id: c.id,
+    name: c.name,
+    subcategories: c.subcategories.map((s) => ({
+      id: s.id,
+      name: s.name,
+    })),
+  }));
 };
 
 export const getAllItems = async (): Promise<Item[]> => {
@@ -76,13 +90,10 @@ export const getItemById = async (id: string): Promise<Item | undefined> => {
   };
 };
 
-export const getItemsByCategory = async (
-  category: string
-): Promise<Item[]> => {
-  const cat = await prisma.category.findUnique({
-    where: { name: category },
-  });
+export const getItemsByCategory = async (category: string): Promise<Item[]> => {
+  const cat = await prisma.category.findUnique({ where: { name: category } });
   if (!cat) return [];
+
   const items = await prisma.item.findMany({
     where: { categoryId: cat.id },
     include: {
@@ -110,9 +121,7 @@ export const getItemsBySubcategory = async (
   category: string,
   subcategory: string
 ): Promise<Item[]> => {
-  const cat = await prisma.category.findUnique({
-    where: { name: category },
-  });
+  const cat = await prisma.category.findUnique({ where: { name: category } });
   if (!cat) return [];
 
   const sub = await prisma.subcategory.findUnique({
@@ -246,61 +255,98 @@ export const addAddon = async (addon: string): Promise<void> => {
 
 // -------------------- DELETE FUNCTIONS --------------------
 
-export const deleteCategory = async (category: string): Promise<boolean> => {
-  const cat = await prisma.category.findUnique({ where: { name: category } });
+export const deleteCategory = async (category: string, cascade = false): Promise<boolean> => {
+  const cat = await prisma.category.findUnique({
+    where: { name: category },
+    include: { subcategories: true, items: true },
+  });
+
   if (!cat) return false;
+
+  if (cascade) {
+    await prisma.$transaction(async (tx) => {
+      const items = await tx.item.findMany({ where: { categoryId: cat.id } });
+      const itemIds = items.map((i) => i.id);
+
+      await tx.itemIngredient.deleteMany({ where: { itemId: { in: itemIds } } });
+      await tx.itemAddon.deleteMany({ where: { itemId: { in: itemIds } } });
+      await tx.item.deleteMany({ where: { id: { in: itemIds } } });
+      await tx.subcategory.deleteMany({ where: { categoryId: cat.id } });
+      await tx.category.delete({ where: { id: cat.id } });
+    });
+    return true;
+  }
+
+  if (cat.items.length === 0 && cat.subcategories.length > 0) {
+    await prisma.$transaction(async (tx) => {
+      await tx.subcategory.deleteMany({ where: { categoryId: cat.id } });
+      await tx.category.delete({ where: { id: cat.id } });
+    });
+    return true;
+  }
+
+  if (cat.items.length > 0 || cat.subcategories.length > 0) {
+    throw new Error(
+      `Category "${category}" still has ${cat.items.length} items and ${cat.subcategories.length} subcategories. Use ?action=cascade or move them.`
+    );
+  }
+
   await prisma.category.delete({ where: { id: cat.id } });
   return true;
 };
 
+
 export const deleteSubcategory = async (
   category: string,
-  subcategory: string
+  subcategory: string,
+  cascade = false
 ): Promise<boolean> => {
   const cat = await prisma.category.findUnique({ where: { name: category } });
   if (!cat) return false;
+
   const sub = await prisma.subcategory.findUnique({
     where: { name_categoryId: { name: subcategory, categoryId: cat.id } },
   });
   if (!sub) return false;
-  await prisma.subcategory.delete({ where: { id: sub.id } });
+
+  const items = await prisma.item.findMany({ where: { subcategoryId: sub.id } });
+  if (items.length > 0 && !cascade)
+    throw new Error(`Subcategory "${subcategory}" has ${items.length} items. Use cascade=true to delete them.`);
+
+  await prisma.$transaction(async (tx) => {
+    if (cascade) {
+      const itemIds = items.map((i) => i.id);
+      await tx.itemIngredient.deleteMany({ where: { itemId: { in: itemIds } } });
+      await tx.itemAddon.deleteMany({ where: { itemId: { in: itemIds } } });
+      await tx.item.deleteMany({ where: { subcategoryId: sub.id } });
+    }
+    await tx.subcategory.delete({ where: { id: sub.id } });
+  });
   return true;
 };
 
 export const deleteItemById = async (id: string): Promise<boolean> => {
   const itemId = Number(id);
-
   const existing = await prisma.item.findUnique({ where: { id: itemId } });
   if (!existing) return false;
 
-  try {
-    await prisma.$transaction([
-      prisma.itemIngredient.deleteMany({ where: { itemId } }),
-      prisma.itemAddon.deleteMany({ where: { itemId } }),
-      prisma.item.delete({ where: { id: itemId } }),
-    ]);
-    return true;
-  } catch (err) {
-    console.error("deleteItemById failed:", err);
-    throw err;
-  }
+  await prisma.$transaction([
+    prisma.itemIngredient.deleteMany({ where: { itemId } }),
+    prisma.itemAddon.deleteMany({ where: { itemId } }),
+    prisma.item.delete({ where: { id: itemId } }),
+  ]);
+  return true;
 };
-
 
 export const deleteAddon = async (addon: string): Promise<boolean> => {
   const existing = await prisma.addon.findUnique({ where: { name: addon } });
   if (!existing) return false;
 
-  try {
-    await prisma.$transaction([
-      prisma.itemAddon.deleteMany({ where: { addonId: existing.id } }),
-      prisma.addon.delete({ where: { id: existing.id } }),
-    ]);
-    return true;
-  } catch (err) {
-    console.error("deleteAddon failed:", err);
-    throw err;
-  }
+  await prisma.$transaction([
+    prisma.itemAddon.deleteMany({ where: { addonId: existing.id } }),
+    prisma.addon.delete({ where: { id: existing.id } }),
+  ]);
+  return true;
 };
 
 export const deleteIngredient = async (ingredient: string): Promise<boolean> => {
@@ -309,16 +355,11 @@ export const deleteIngredient = async (ingredient: string): Promise<boolean> => 
   });
   if (!existing) return false;
 
-  try {
-    await prisma.$transaction([
-      prisma.itemIngredient.deleteMany({ where: { ingredientId: existing.id } }),
-      prisma.ingredient.delete({ where: { id: existing.id } }),
-    ]);
-    return true;
-  } catch (err) {
-    console.error("deleteIngredient failed:", err);
-    throw err;
-  }
+  await prisma.$transaction([
+    prisma.itemIngredient.deleteMany({ where: { ingredientId: existing.id } }),
+    prisma.ingredient.delete({ where: { id: existing.id } }),
+  ]);
+  return true;
 };
 
 // -------------------- UPDATE FUNCTIONS --------------------
@@ -327,28 +368,59 @@ export const updateItemById = async (
   id: string,
   updatedFields: Partial<Item>
 ): Promise<boolean> => {
-  await prisma.item.update({
-    where: { id: Number(id) },
-    data: {
-      name: updatedFields.name,
-      description: updatedFields.desc,
-      cost: updatedFields.cost,
-      isVeg: updatedFields.isVeg,
-    },
+  const itemId = Number(id);
+  const existing = await prisma.item.findUnique({ where: { id: itemId } });
+  if (!existing) return false;
+
+  await prisma.$transaction(async (tx) => {
+    await tx.item.update({
+      where: { id: itemId },
+      data: {
+        name: updatedFields.name,
+        description: updatedFields.desc,
+        cost: updatedFields.cost,
+        isVeg: updatedFields.isVeg,
+      },
+    });
+
+    if (updatedFields.ingredients) {
+      await tx.itemIngredient.deleteMany({ where: { itemId } });
+      for (const ing of updatedFields.ingredients) {
+        const ingredient = await tx.ingredient.upsert({
+          where: { name: ing },
+          update: {},
+          create: { name: ing },
+        });
+        await tx.itemIngredient.create({
+          data: { itemId, ingredientId: ingredient.id },
+        });
+      }
+    }
+
+    if (updatedFields.addons) {
+      await tx.itemAddon.deleteMany({ where: { itemId } });
+      for (const addon of updatedFields.addons) {
+        const addonRec = await tx.addon.upsert({
+          where: { name: addon },
+          update: {},
+          create: { name: addon },
+        });
+        await tx.itemAddon.create({
+          data: { itemId, addonId: addonRec.id },
+        });
+      }
+    }
   });
+
   return true;
 };
 
-export const updateCategoryName = async (
-  oldCategory: string,
-  newCategory: string
-): Promise<boolean> => {
+export const updateCategoryName = async (oldCategory: string, newCategory: string) => {
+  const existing = await prisma.category.findUnique({ where: { name: newCategory } });
+  if (existing) throw new Error(`Category "${newCategory}" already exists.`);
   const cat = await prisma.category.findUnique({ where: { name: oldCategory } });
-  if (!cat) return false;
-  await prisma.category.update({
-    where: { id: cat.id },
-    data: { name: newCategory },
-  });
+  if (!cat) throw new Error(`Category "${oldCategory}" not found.`);
+  await prisma.category.update({ where: { id: cat.id }, data: { name: newCategory } });
   return true;
 };
 

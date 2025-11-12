@@ -31,7 +31,7 @@ export const promptCreateSubcategory = async (
   const categories = await getCategories();
 
   if (!selectedCategory) {
-    if (Object.keys(categories).length === 0) {
+    if (categories.length === 0) {
       console.log("No categories found. Please create one first.");
       selectedCategory = await promptCreateCategory();
     } else {
@@ -40,7 +40,7 @@ export const promptCreateSubcategory = async (
           type: "list",
           name: "chosenCategory",
           message: "Select category for subcategory:",
-          choices: Object.keys(categories),
+          choices: categories.map((c) => c.name),
           loop: false,
         },
       ]);
@@ -82,7 +82,7 @@ export const promptCreateItem = async (): Promise<void> => {
         type: "list",
         name: "category",
         message: "Select a category:",
-        choices: [...Object.keys(categories), "Add a new category"],
+        choices: [...categories.map((c) => c.name), "Add a new category"],
         loop: false,
       },
     ]);
@@ -98,7 +98,10 @@ export const promptCreateItem = async (): Promise<void> => {
       selectedCategory = await promptCreateCategory();
     }
 
-    const availableSubcategories = (await getCategories())[selectedCategory] || [];
+    // find subcategories for this category
+    const categoryObj = categories.find((c) => c.name === selectedCategory);
+    const availableSubcategories = categoryObj?.subcategories?.map((s) => s.name) || [];
+
     let subcategory: string | undefined;
 
     if (availableSubcategories.length > 0) {
@@ -203,7 +206,6 @@ export const promptCreateItem = async (): Promise<void> => {
 
     await addItem(newItem);
     console.log(`Item "${newItem.name}" added successfully!`);
-
   } catch (error) {
     console.error("Error creating item:", error);
   }

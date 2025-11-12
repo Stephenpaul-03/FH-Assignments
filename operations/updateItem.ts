@@ -93,9 +93,8 @@ export const promptUpdateItem = async (): Promise<void> => {
 export const promptUpdateCategory = async (): Promise<void> => {
   try {
     const categories = await getCategories();
-    const categoryNames = Object.keys(categories);
 
-    if (categoryNames.length === 0) {
+    if (categories.length === 0) {
       console.log("No categories available to update.");
       return;
     }
@@ -105,7 +104,7 @@ export const promptUpdateCategory = async (): Promise<void> => {
         type: "list",
         name: "oldCategory",
         message: "Select category to rename:",
-        choices: categoryNames,
+        choices: categories.map((c) => c.name),
         loop: false,
       },
     ]);
@@ -129,26 +128,26 @@ export const promptUpdateCategory = async (): Promise<void> => {
 export const promptUpdateSubcategory = async (): Promise<void> => {
   try {
     const categories = await getCategories();
-    const categoryNames = Object.keys(categories);
 
-    if (categoryNames.length === 0) {
+    if (categories.length === 0) {
       console.log("No categories available.");
       return;
     }
 
-    const { category } = await inquirer.prompt([
+    const { categoryName } = await inquirer.prompt([
       {
         type: "list",
-        name: "category",
+        name: "categoryName",
         message: "Select category:",
-        choices: categoryNames,
+        choices: categories.map((c) => c.name),
         loop: false,
       },
     ]);
 
-    const subcategories = categories[category];
-    if (!subcategories || subcategories.length === 0) {
-      console.log("No subcategories in this category.");
+    const selectedCategory = categories.find((c) => c.name === categoryName);
+
+    if (!selectedCategory || selectedCategory.subcategories.length === 0) {
+      console.log(`Category "${categoryName}" has no subcategories.`);
       return;
     }
 
@@ -157,7 +156,7 @@ export const promptUpdateSubcategory = async (): Promise<void> => {
         type: "list",
         name: "oldSubcategory",
         message: "Select subcategory to rename:",
-        choices: subcategories,
+        choices: selectedCategory.subcategories.map((s) => s.name),
         loop: false,
       },
     ]);
@@ -170,7 +169,7 @@ export const promptUpdateSubcategory = async (): Promise<void> => {
       },
     ]);
 
-    const success = await updateSubcategoryName(category, oldSubcategory, newSubcategory);
+    const success = await updateSubcategoryName(categoryName, oldSubcategory, newSubcategory);
     console.log(success ? "Subcategory renamed successfully." : "Failed to rename subcategory.");
   } catch (error) {
     console.error("Error updating subcategory:", error);

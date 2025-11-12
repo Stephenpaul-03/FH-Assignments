@@ -1,0 +1,279 @@
+{
+  "info": {
+    "name": "CRUD-Sim API (Full Coverage)",
+    "_postman_id": "c93e4adf-10b1-49f5-8a8e-123456789abc",
+    "description": "Full Postman test suite for CRUD-Sim Node+Express+Prisma API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "🟦 CATEGORIES",
+      "item": [
+        {
+          "name": "GET All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/categories"
+          }
+        },
+        {
+          "name": "POST Add Category",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Starters\"\n}"
+            },
+            "url": "{{baseUrl}}/api/categories"
+          }
+        },
+        {
+          "name": "PUT Rename Category",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oldName\": \"Starters\",\n  \"newName\": \"Appetizers\"\n}"
+            },
+            "url": "{{baseUrl}}/api/categories"
+          }
+        },
+        {
+          "name": "DELETE Category - Cascade",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/Appetizers?action=cascade",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories", "Appetizers"],
+              "query": [{ "key": "action", "value": "cascade" }]
+            }
+          }
+        },
+        {
+          "name": "DELETE Category - Move Items",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories/Appetizers?action=move&targetCategory=Mains",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories", "Appetizers"],
+              "query": [
+                { "key": "action", "value": "move" },
+                { "key": "targetCategory", "value": "Mains" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🟩 SUBCATEGORIES",
+      "item": [
+        {
+          "name": "GET All Subcategories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/subcategories"
+          }
+        },
+        {
+          "name": "POST Add Subcategory",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Appetizers\",\n  \"name\": \"Veg Starters\"\n}"
+            },
+            "url": "{{baseUrl}}/api/subcategories"
+          }
+        },
+        {
+          "name": "PUT Rename Subcategory",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Appetizers\",\n  \"oldName\": \"Veg Starters\",\n  \"newName\": \"Hot Veg Starters\"\n}"
+            },
+            "url": "{{baseUrl}}/api/subcategories"
+          }
+        },
+        {
+          "name": "DELETE Subcategory - Cascade",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/subcategories/Appetizers/Hot%20Veg%20Starters?action=cascade"
+          }
+        },
+        {
+          "name": "DELETE Subcategory - Move Items",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/subcategories/Appetizers/Hot%20Veg%20Starters?action=move&targetSubcategory=Cold%20Veg%20Starters"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🟧 ITEMS",
+      "item": [
+        {
+          "name": "GET All Items",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/items"
+          }
+        },
+        {
+          "name": "GET Item by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/items/1"
+          }
+        },
+        {
+          "name": "GET Items by Category",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/items/by-category/Appetizers"
+          }
+        },
+        {
+          "name": "GET Items by Subcategory",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/items/by-subcategory/Appetizers/Hot%20Veg%20Starters"
+          }
+        },
+        {
+          "name": "POST Create Item",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Paneer Tikka\",\n  \"desc\": \"Spicy grilled paneer\",\n  \"cost\": 220,\n  \"category\": \"Appetizers\",\n  \"subcategory\": \"Hot Veg Starters\",\n  \"isVeg\": true,\n  \"ingredients\": [\"Paneer\", \"Spices\", \"Yogurt\"],\n  \"addons\": [\"Extra Cheese\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/items"
+          }
+        },
+        {
+          "name": "PUT Update Item",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Paneer Tikka Masala\",\n  \"cost\": 240,\n  \"isVeg\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/items/1"
+          }
+        },
+        {
+          "name": "DELETE Item",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/items/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🟨 INGREDIENTS",
+      "item": [
+        {
+          "name": "GET All Ingredients",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ingredients"
+          }
+        },
+        {
+          "name": "POST Add Ingredient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mozzarella\"\n}"
+            },
+            "url": "{{baseUrl}}/api/ingredients"
+          }
+        },
+        {
+          "name": "PUT Rename Ingredient",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oldName\": \"Mozzarella\",\n  \"newName\": \"Fresh Mozzarella\"\n}"
+            },
+            "url": "{{baseUrl}}/api/ingredients"
+          }
+        },
+        {
+          "name": "DELETE Ingredient",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/ingredients/Fresh%20Mozzarella"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🟥 ADDONS",
+      "item": [
+        {
+          "name": "GET All Addons",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/addons"
+          }
+        },
+        {
+          "name": "POST Add Addon",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Extra Cheese\"\n}"
+            },
+            "url": "{{baseUrl}}/api/addons"
+          }
+        },
+        {
+          "name": "PUT Rename Addon",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oldName\": \"Extra Cheese\",\n  \"newName\": \"Double Cheese\"\n}"
+            },
+            "url": "{{baseUrl}}/api/addons"
+          }
+        },
+        {
+          "name": "DELETE Addon",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/addons/Double%20Cheese"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" }
+  ]
+}

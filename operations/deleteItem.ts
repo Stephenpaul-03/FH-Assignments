@@ -51,39 +51,38 @@ export const promptDeleteItem = async (): Promise<void> => {
 export const promptDeleteCategory = async (): Promise<void> => {
   try {
     const categories = await getCategories();
-    const categoryNames = Object.keys(categories);
 
-    if (categoryNames.length === 0) {
+    if (categories.length === 0) {
       console.log("No categories available to delete.");
       return;
     }
 
-    const { category } = await inquirer.prompt([
+    const { categoryName } = await inquirer.prompt([
       {
         type: "list",
-        name: "category",
+        name: "categoryName",
         message: "Select the category to delete:",
-        choices: categoryNames,
+        choices: categories.map((c) => c.name),
         loop: false,
       },
     ]);
 
     const items = await getItems();
-    const itemsInCategory = items.filter((item) => item.category === category);
+    const itemsInCategory = items.filter((item) => item.category === categoryName);
 
     if (itemsInCategory.length > 0) {
       const { action } = await inquirer.prompt([
         {
           type: "list",
           name: "action",
-          message: `Category "${category}" has ${itemsInCategory.length} items. What would you like to do with them?`,
+          message: `Category "${categoryName}" has ${itemsInCategory.length} items. What would you like to do with them?`,
           choices: ["Delete all items in this category", "Move items to another category"],
           loop: false,
         },
       ]);
 
       if (action === "Move items to another category") {
-        const otherCategories = categoryNames.filter((cat) => cat !== category);
+        const otherCategories = categories.filter((c) => c.name !== categoryName);
 
         if (otherCategories.length === 0) {
           console.log("No other categories available to move items to.");
@@ -95,7 +94,7 @@ export const promptDeleteCategory = async (): Promise<void> => {
             type: "list",
             name: "targetCategory",
             message: "Select the category to move items to:",
-            choices: otherCategories,
+            choices: otherCategories.map((c) => c.name),
             loop: false,
           },
         ]);
@@ -103,20 +102,21 @@ export const promptDeleteCategory = async (): Promise<void> => {
         for (const item of itemsInCategory) {
           await updateItemCategory(item.id, targetCategory);
         }
+
         console.log(`Moved ${itemsInCategory.length} items to category "${targetCategory}".`);
       } else {
         for (const item of itemsInCategory) {
           await deleteItemById(item.id);
         }
-        console.log(`Deleted ${itemsInCategory.length} items in category "${category}".`);
+        console.log(`Deleted ${itemsInCategory.length} items in category "${categoryName}".`);
       }
     }
 
-    const isDeleted = await deleteCategory(category);
+    const isDeleted = await deleteCategory(categoryName);
     if (isDeleted) {
-      console.log(`Category "${category}" has been deleted.`);
+      console.log(`Category "${categoryName}" has been deleted.`);
     } else {
-      console.log(`Category "${category}" not found.`);
+      console.log(`Category "${categoryName}" not found.`);
     }
   } catch (error) {
     console.error("Error deleting category:", error);
@@ -128,43 +128,42 @@ export const promptDeleteCategory = async (): Promise<void> => {
 export const promptDeleteSubcategory = async (): Promise<void> => {
   try {
     const categories = await getCategories();
-    const categoryNames = Object.keys(categories);
 
-    if (categoryNames.length === 0) {
+    if (categories.length === 0) {
       console.log("No categories found. Please create one first.");
       return;
     }
 
-    const { category } = await inquirer.prompt([
+    const { categoryName } = await inquirer.prompt([
       {
         type: "list",
-        name: "category",
+        name: "categoryName",
         message: "Select the category:",
-        choices: categoryNames,
+        choices: categories.map((c) => c.name),
         loop: false,
       },
     ]);
 
-    const subcategories = categories[category] || [];
+    const selectedCategory = categories.find((c) => c.name === categoryName);
 
-    if (subcategories.length === 0) {
-      console.log(`Category "${category}" has no subcategories.`);
+    if (!selectedCategory || selectedCategory.subcategories.length === 0) {
+      console.log(`Category "${categoryName}" has no subcategories.`);
       return;
     }
 
-    const { subcategory } = await inquirer.prompt([
+    const { subcategoryName } = await inquirer.prompt([
       {
         type: "list",
-        name: "subcategory",
+        name: "subcategoryName",
         message: "Select the subcategory to delete:",
-        choices: subcategories,
+        choices: selectedCategory.subcategories.map((s) => s.name),
         loop: false,
       },
     ]);
 
     const items = await getItems();
     const itemsInSubcategory = items.filter(
-      (item) => item.category === category && item.subcategory === subcategory
+      (item) => item.category === categoryName && item.subcategory === subcategoryName
     );
 
     if (itemsInSubcategory.length > 0) {
@@ -172,14 +171,15 @@ export const promptDeleteSubcategory = async (): Promise<void> => {
         {
           type: "list",
           name: "action",
-          message: `Subcategory "${subcategory}" has ${itemsInSubcategory.length} items. What would you like to do with them?`,
+          message: `Subcategory "${subcategoryName}" has ${itemsInSubcategory.length} items. What would you like to do with them?`,
           choices: ["Delete all items in this subcategory", "Move items to another subcategory"],
           loop: false,
         },
       ]);
 
       if (action === "Move items to another subcategory") {
-        const otherSubs = subcategories.filter((s) => s !== subcategory);
+        const otherSubs = selectedCategory.subcategories.filter((s) => s.name !== subcategoryName);
+
         if (otherSubs.length === 0) {
           console.log("No other subcategories available to move items to.");
           return;
@@ -190,7 +190,7 @@ export const promptDeleteSubcategory = async (): Promise<void> => {
             type: "list",
             name: "targetSubcategory",
             message: "Select the subcategory to move items to:",
-            choices: otherSubs,
+            choices: otherSubs.map((s) => s.name),
             loop: false,
           },
         ]);
@@ -207,15 +207,15 @@ export const promptDeleteSubcategory = async (): Promise<void> => {
           await deleteItemById(item.id);
         }
 
-        console.log(`Deleted ${itemsInSubcategory.length} items in subcategory "${subcategory}".`);
+        console.log(`Deleted ${itemsInSubcategory.length} items in subcategory "${subcategoryName}".`);
       }
     }
 
-    const isDeleted = await deleteSubcategory(category, subcategory);
+    const isDeleted = await deleteSubcategory(categoryName, subcategoryName);
     if (isDeleted) {
-      console.log(`Subcategory "${subcategory}" has been deleted.`);
+      console.log(`Subcategory "${subcategoryName}" has been deleted.`);
     } else {
-      console.log(`Subcategory "${subcategory}" not found.`);
+      console.log(`Subcategory "${subcategoryName}" not found.`);
     }
   } catch (error) {
     console.error("Error deleting subcategory:", error);
@@ -255,6 +255,8 @@ export const promptDeleteAddon = async (): Promise<void> => {
   }
 };
 
+// -------------------- DELETE INGREDIENT --------------------
+
 export const promptDeleteIngredient = async (): Promise<void> => {
   try {
     const ingredients = await getIngredients();
@@ -285,7 +287,6 @@ export const promptDeleteIngredient = async (): Promise<void> => {
     console.error("Error deleting ingredient:", error);
   }
 };
-
 
 // -------------------- MAIN DELETE MENU --------------------
 
