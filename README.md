@@ -59,8 +59,6 @@ git clone https://github.com/Stephenpaul-03/CRUD-Sim.git
 cd CRUD-Sim
 ```
 
----
-
 ### 2. Install dependencies
 
 ```bash
@@ -140,7 +138,7 @@ This seeds your tables with categories, items, subcategories, and relations for 
 If you want to use the CLI-based app:
 
 ```bash
-npx ts-node src/cli.ts
+npx ts-node src/index.ts
 ```
 
 You’ll get an interactive menu to:
@@ -187,8 +185,7 @@ A **Postman collection file** is included in the **parent directory** (`../CRUD-
    * `PUT /api/ingredients`
    * `DELETE /api/subcategories/:category/:name?action=cascade`
 
-Each route is mapped 1:1 to the Prisma utility functions in `utils-db.ts`.
-
+Each route is mapped 1:1 to the Prisma utility functions.
 
 ### 9. (Optional) Reset and Reseed the Database
 
@@ -204,33 +201,40 @@ mysql -u root -p crud_sim < ../dataset.sql
 ## File Structure
 
 ```
-├── prisma/
-│   ├── schema.prisma        # Prisma schema definition
-│   ├── migrations/          # Prisma migrations folder
-│
-├── src/
-│   ├── utils-db.ts          # All Prisma-based DB operations (CRUD)
-│   ├── cli.ts               # CLI entry point (Inquirer-based)
-│   ├── server.ts            # Express API server
-│   └── routes/              # REST routes for all modules
-│       ├── items.ts
-│       ├── categories.ts
-│       ├── subcategories.ts
-│       ├── ingredients.ts
-│       └── addons.ts
-│
-├── operations/              # CLI logic
-│   ├── createItem.ts
-│   ├── readItem.ts
-│   ├── updateItem.ts
-│   └── deleteItem.ts
-│
-├── ../dataset.sql           # SQL dataset to seed the DB
-├── ../CRUD-Sim.postman_collection.json  # Postman API test collection
-├── package.json             # Dependencies and scripts
-├── tsconfig.json            # TypeScript configuration
-├── .env                     # MySQL connection string
-└── README.md
+.
+├── CRUD-Sim.postman_collection.json
+├── dataset.sql
+├── LICENSE
+├── package.json
+├── package-lock.json
+├── prisma
+│   ├── migrations
+│   └── schema.prisma
+├── prisma.config.ts
+├── README.md
+├── src
+│   ├── cli
+│   │   ├── createItem.ts
+│   │   ├── deleteItem.ts
+│   │   ├── readItems.ts
+│   │   └── updateItem.ts
+│   ├── db
+│   │   ├── addon.services.ts
+│   │   ├── categories.services.ts
+│   │   ├── dbUtils.ts
+│   │   ├── ingredients.services.ts
+│   │   ├── item.services.ts
+│   │   └── subcategory.services.ts
+│   ├── routes
+│   │   ├── addons.ts
+│   │   ├── categories.ts
+│   │   ├── ingredients.ts
+│   │   ├── items.ts
+│   │   └── subcategories.ts
+│   ├── index.ts
+│   └── server.ts
+├── tsconfig.json
+
 ```
 
 ## License

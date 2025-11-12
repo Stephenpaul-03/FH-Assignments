@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "CRUD-Sim API (Full Coverage)",
-    "_postman_id": "c93e4adf-10b1-49f5-8a8e-123456789abc",
-    "description": "Full Postman test suite for CRUD-Sim Node+Express+Prisma API",
+    "name": "CRUD-Sim API (v2.0 Robust Tests)",
+    "_postman_id": "b8129fa3-99af-4f23-88e1-abcdef123456",
+    "description": "Complete, error-handled test suite for CRUD-Sim Node+Express+Prisma API (v2.0)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -11,21 +11,23 @@
       "item": [
         {
           "name": "GET All Categories",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/categories"
-          }
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/categories" }
         },
         {
           "name": "POST Add Category",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Starters\"\n}"
-            },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Appetizers\"\n}" },
+            "url": "{{baseUrl}}/api/categories"
+          }
+        },
+        {
+          "name": "POST Invalid Category (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"\"\n}" },
             "url": "{{baseUrl}}/api/categories"
           }
         },
@@ -36,7 +38,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"oldName\": \"Starters\",\n  \"newName\": \"Appetizers\"\n}"
+              "raw": "{\n  \"oldName\": \"Appetizers\",\n  \"newName\": \"Starters\"\n}"
             },
             "url": "{{baseUrl}}/api/categories"
           }
@@ -45,29 +47,14 @@
           "name": "DELETE Category - Cascade",
           "request": {
             "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/categories/Appetizers?action=cascade",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "categories", "Appetizers"],
-              "query": [{ "key": "action", "value": "cascade" }]
-            }
+            "url": "{{baseUrl}}/api/categories/Starters?action=cascade"
           }
         },
         {
           "name": "DELETE Category - Move Items",
           "request": {
             "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/categories/Appetizers?action=move&targetCategory=Mains",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "categories", "Appetizers"],
-              "query": [
-                { "key": "action", "value": "move" },
-                { "key": "targetCategory", "value": "Mains" }
-              ]
-            }
+            "url": "{{baseUrl}}/api/categories/Starters?action=move&targetCategory=Mains"
           }
         }
       ]
@@ -77,10 +64,7 @@
       "item": [
         {
           "name": "GET All Subcategories",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/subcategories"
-          }
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/subcategories" }
         },
         {
           "name": "POST Add Subcategory",
@@ -127,17 +111,15 @@
       "item": [
         {
           "name": "GET All Items",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/items"
-          }
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/items" }
         },
         {
-          "name": "GET Item by ID",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/items/1"
-          }
+          "name": "GET Item by ID (Valid)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/items/1" }
+        },
+        {
+          "name": "GET Item by ID (Invalid 404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/items/9999" }
         },
         {
           "name": "GET Items by Category",
@@ -178,11 +160,32 @@
           }
         },
         {
-          "name": "DELETE Item",
+          "name": "PATCH Update Item Category",
           "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/items/1"
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newCategory\": \"Mains\"\n}"
+            },
+            "url": "{{baseUrl}}/api/items/1/category"
           }
+        },
+        {
+          "name": "PATCH Update Item Subcategory",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newSubcategory\": \"Cold Veg Starters\"\n}"
+            },
+            "url": "{{baseUrl}}/api/items/1/subcategory"
+          }
+        },
+        {
+          "name": "DELETE Item",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/items/1" }
         }
       ]
     },
@@ -191,20 +194,14 @@
       "item": [
         {
           "name": "GET All Ingredients",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/ingredients"
-          }
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/ingredients" }
         },
         {
           "name": "POST Add Ingredient",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Mozzarella\"\n}"
-            },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Mozzarella\"\n}" },
             "url": "{{baseUrl}}/api/ingredients"
           }
         },
@@ -234,20 +231,14 @@
       "item": [
         {
           "name": "GET All Addons",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/addons"
-          }
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/addons" }
         },
         {
           "name": "POST Add Addon",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Extra Cheese\"\n}"
-            },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Extra Cheese\"\n}" },
             "url": "{{baseUrl}}/api/addons"
           }
         },
@@ -273,7 +264,5 @@
       ]
     }
   ],
-  "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000" }
-  ]
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3000" }]
 }

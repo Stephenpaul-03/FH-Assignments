@@ -4,9 +4,9 @@ import {
   getItemsByCategory,
   getItemsBySubcategory,
   getItemById,
-  getIngredients,
-  getAddons,
-} from "../src/utils-db";
+} from "../db/item.services";
+import { getIngredients } from "../db/ingredients.services";
+import { getAddons } from "../db/addon.services";
 
 // -------------------- VIEW SINGLE ITEM --------------------
 
@@ -54,7 +54,9 @@ export const promptViewAllItems = async (): Promise<void> => {
 export const promptViewItemsByCategory = async (): Promise<void> => {
   try {
     const allItems = await getAllItems();
-    const categories = Array.from(new Set(allItems.map((item) => item.category)));
+    const categories = Array.from(
+      new Set(allItems.map((item) => item.category))
+    );
 
     if (categories.length === 0) {
       console.log("\nNo categories found.");
@@ -118,7 +120,10 @@ export const promptViewItemsByCategory = async (): Promise<void> => {
           console.log(`${index + 1}. ${item.name} (ID: ${item.id})`)
         );
       } else {
-        const filteredItems = await getItemsBySubcategory(category, subcategory);
+        const filteredItems = await getItemsBySubcategory(
+          category,
+          subcategory
+        );
         if (filteredItems.length === 0) {
           console.log(`\nNo items found in subcategory "${subcategory}".`);
           return;
@@ -144,7 +149,9 @@ export const promptViewItemsByCategory = async (): Promise<void> => {
 
 export const promptViewItemsByIngredients = async (): Promise<void> => {
   try {
-    const ingredients = (await getIngredients()).sort((a, b) => a.localeCompare(b));
+    const ingredients = (await getIngredients()).sort((a, b) =>
+      a.localeCompare(b)
+    );
 
     if (ingredients.length === 0) {
       console.log("\nNo ingredients found.");

@@ -1,15 +1,9 @@
 import inquirer from "inquirer";
-import {
-  getAllItems,
-  getCategories,
-  getIngredients,
-  getAddons,
-  updateItemById,
-  updateCategoryName,
-  updateSubcategoryName,
-  updateIngredientName,
-  updateAddonName
-} from "../src/utils-db";
+import { getIngredients,updateIngredientName } from "../db/ingredients.services";
+import { getAddons,updateAddonName } from "../db/addon.services";
+import { getCategories,updateCategoryName} from "../db/categories.services";
+import { updateSubcategoryName } from "../db/subcategory.services";
+import { getAllItems,updateItemById } from "../db/item.services";
 
 // -------------------- UPDATE ITEM --------------------
 export const promptUpdateItem = async (): Promise<void> => {
@@ -42,7 +36,12 @@ export const promptUpdateItem = async (): Promise<void> => {
 
     const updated = await inquirer.prompt([
       { type: "input", name: "name", message: "New name:", default: item.name },
-      { type: "input", name: "desc", message: "New description:", default: item.desc },
+      {
+        type: "input",
+        name: "desc",
+        message: "New description:",
+        default: item.desc,
+      },
       {
         type: "number",
         name: "cost",
@@ -51,8 +50,18 @@ export const promptUpdateItem = async (): Promise<void> => {
         validate: (value: any) =>
           !isNaN(value) && value >= 0 ? true : "Enter a valid number.",
       },
-      { type: "input", name: "category", message: "New category:", default: item.category },
-      { type: "input", name: "subcategory", message: "New subcategory:", default: item.subcategory },
+      {
+        type: "input",
+        name: "category",
+        message: "New category:",
+        default: item.category,
+      },
+      {
+        type: "input",
+        name: "subcategory",
+        message: "New subcategory:",
+        default: item.subcategory,
+      },
     ]);
 
     const ingredientsList = await getIngredients();
@@ -83,7 +92,9 @@ export const promptUpdateItem = async (): Promise<void> => {
 
     const finalUpdate = { ...updated, ingredients, addons };
     const success = await updateItemById(id, finalUpdate);
-    console.log(success ? "Item updated successfully." : "Failed to update item.");
+    console.log(
+      success ? "Item updated successfully." : "Failed to update item."
+    );
   } catch (error) {
     console.error("Error updating item:", error);
   }
@@ -118,7 +129,9 @@ export const promptUpdateCategory = async (): Promise<void> => {
     ]);
 
     const success = await updateCategoryName(oldCategory, newCategory);
-    console.log(success ? "Category renamed successfully." : "Failed to rename category.");
+    console.log(
+      success ? "Category renamed successfully." : "Failed to rename category."
+    );
   } catch (error) {
     console.error("Error updating category:", error);
   }
@@ -169,8 +182,16 @@ export const promptUpdateSubcategory = async (): Promise<void> => {
       },
     ]);
 
-    const success = await updateSubcategoryName(categoryName, oldSubcategory, newSubcategory);
-    console.log(success ? "Subcategory renamed successfully." : "Failed to rename subcategory.");
+    const success = await updateSubcategoryName(
+      categoryName,
+      oldSubcategory,
+      newSubcategory
+    );
+    console.log(
+      success
+        ? "Subcategory renamed successfully."
+        : "Failed to rename subcategory."
+    );
   } catch (error) {
     console.error("Error updating subcategory:", error);
   }
@@ -205,7 +226,11 @@ export const promptUpdateIngredient = async (): Promise<void> => {
     ]);
 
     const success = await updateIngredientName(oldIngredient, newIngredient);
-    console.log(success ? "Ingredient renamed successfully." : "Failed to rename ingredient.");
+    console.log(
+      success
+        ? "Ingredient renamed successfully."
+        : "Failed to rename ingredient."
+    );
   } catch (error) {
     console.error("Error updating ingredient:", error);
   }
@@ -240,7 +265,9 @@ export const promptUpdateAddon = async (): Promise<void> => {
     ]);
 
     const success = await updateAddonName(oldAddon, newAddon);
-    console.log(success ? "Addon renamed successfully." : "Failed to rename addon.");
+    console.log(
+      success ? "Addon renamed successfully." : "Failed to rename addon."
+    );
   } catch (error) {
     console.error("Error updating addon:", error);
   }

@@ -4,7 +4,7 @@ import {
   addAddon,
   deleteAddon,
   updateAddonName,
-} from "../utils-db";
+} from "../db/addon.services";
 
 const router = express.Router();
 
@@ -15,9 +15,14 @@ const router = express.Router();
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const addons = await getAddons();
-    res.status(200).json(addons);
+    res.status(200).json({ success: true, data: addons });
   } catch (err) {
-    next(err);
+    console.error("Error fetching addons:", err);
+    res.status(500).json({
+      success: false,
+      error: "Failed to fetch addons",
+      details: (err as Error).message,
+    });
   }
 });
 
@@ -28,12 +33,25 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
 router.post("/", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { name } = req.body;
-    if (!name) return res.status(400).json({ error: "Addon name is required" });
 
-    await addAddon(name);
-    res.status(201).json({ message: `Addon "${name}" created successfully` });
+    if (!name || typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({
+        success: false,
+        error: "Addon name is required and must be a valid string",
+      });
+    }
+
+    await addAddon(name.trim());
+    res
+      .status(201)
+      .json({ success: true, message: `Addon "${name}" created successfully` });
   } catch (err) {
-    next(err);
+    console.error("Error creating addon:", err);
+    res.status(500).json({
+      success: false,
+      error: "Failed to create addon",
+      details: (err as Error).message,
+    });
   }
 });
 
@@ -45,34 +63,80 @@ router.put("/", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { oldName, newName } = req.body;
 
-    if (!oldName || !newName)
-      return res.status(400).json({ error: "Both oldName and newName are required" });
+    if (
+      !oldName ||
+      !newName ||
+      typeof oldName !== "string" ||
+      typeof newName !== "string"
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Both oldName and newName must be valid strings",
+      });
+    }
 
-    const success = await updateAddonName(oldName, newName);
-    if (!success) return res.status(404).json({ error: "Addon not found" });
+    const success = await updateAddonName(oldName.trim(), newName.trim());
+    if (!success) {
+      return res
+        .status(404)
+        .json({ success: false, error: `Addon "${oldName}" not found` });
+    }
 
-    res.status(200).json({ message: `Addon "${oldName}" renamed to "${newName}"` });
+    res.status(200).json({
+      success: true,
+      message: `Addon "${oldName}" renamed to "${newName}"`,
+    });
   } catch (err) {
-    next(err);
+    console.error("Error updating addon name:", err);
+    res.status(500).json({
+      success: false,
+      error: "Failed to rename addon",
+      details: (err as Error).message,
+    });
   }
 });
 
 /**
  * DELETE /api/addons/:name
- * Delete an addon
- * Removes related item-addon entries before deleting addon
+ * Delete an addon and clean related item-addon entries
  */
 router.delete("/:name", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const name = req.params.name;
-    const success = await deleteAddon(name);
+    if (!name || typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({
+        success: false,
+        error: "Addon name is required and must be a valid string",
+      });
+    }
 
-    if (!success) return res.status(404).json({ error: "Addon not found" });
+    const success = await deleteAddon(name.trim());
+    if (!success) {
+      return res
+        .status(404)
+        .json({ success: false, error: `Addon "${name}" not found` });
+    }
 
-    res.status(200).json({ message: `Addon "${name}" deleted successfully` });
+    res
+      .status(200)
+      .json({ success: true, message: `Addon "${name}" deleted successfully` });
   } catch (err) {
-    next(err);
+    console.error("Error deleting addon:", err);
+    res.status(500).json({
+      success: false,
+      error: "Failed to delete addon",
+      details: (err as Error).message,
+    });
   }
+});
+
+router.use((err: any, req: Request, res: Response, next: NextFunction) => {
+  console.error("Unhandled addon route error:", err);
+  res.status(500).json({
+    success: false,
+    error: "Internal server error in addon route",
+    details: (err as Error).message,
+  });
 });
 
 export default router;

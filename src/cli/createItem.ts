@@ -1,16 +1,10 @@
 import inquirer from "inquirer";
-import {
-  addItem,
-  Item,
-  getItemById,
-  getCategories,
-  addCategory,
-  addSubcategory,
-  getIngredients,
-  addIngredient,
-  getAddons,
-  addAddon,
-} from "../src/utils-db";
+import { Item, NewItem } from "../db/dbUtils";
+import { addItem, getItemById } from "../db/item.services";
+import { addCategory, getCategories } from "../db/categories.services";
+import { addSubcategory } from "../db/subcategory.services";
+import { addIngredient, getIngredients } from "../db/ingredients.services";
+import { addAddon, getAddons } from "../db/addon.services";
 
 // -------------------- PROMPTS --------------------
 
@@ -49,7 +43,11 @@ export const promptCreateSubcategory = async (
   }
 
   const { subcategory } = await inquirer.prompt([
-    { type: "input", name: "subcategory", message: "Enter new subcategory name:" },
+    {
+      type: "input",
+      name: "subcategory",
+      message: "Enter new subcategory name:",
+    },
   ]);
 
   await addSubcategory(selectedCategory!, subcategory);
@@ -74,7 +72,6 @@ export const promptCreateItem = async (): Promise<void> => {
     const categories = await getCategories();
 
     const answers = await inquirer.prompt([
-      { type: "number", name: "id", message: "Enter Item ID (numbers only):" },
       { type: "input", name: "name", message: "Enter item name:" },
       { type: "input", name: "desc", message: "Enter description:" },
       { type: "number", name: "cost", message: "Enter cost:" },
@@ -87,12 +84,6 @@ export const promptCreateItem = async (): Promise<void> => {
       },
     ]);
 
-    const existing = await getItemById(String(answers.id));
-    if (existing) {
-      console.log("Error: Item ID already exists!");
-      return;
-    }
-
     let selectedCategory = answers.category;
     if (selectedCategory === "Add a new category") {
       selectedCategory = await promptCreateCategory();
@@ -100,7 +91,8 @@ export const promptCreateItem = async (): Promise<void> => {
 
     // find subcategories for this category
     const categoryObj = categories.find((c) => c.name === selectedCategory);
-    const availableSubcategories = categoryObj?.subcategories?.map((s) => s.name) || [];
+    const availableSubcategories =
+      categoryObj?.subcategories?.map((s) => s.name) || [];
 
     let subcategory: string | undefined;
 
@@ -122,7 +114,11 @@ export const promptCreateItem = async (): Promise<void> => {
       }
     } else {
       const { sub } = await inquirer.prompt([
-        { type: "input", name: "sub", message: "Enter subcategory (leave empty for none):" },
+        {
+          type: "input",
+          name: "sub",
+          message: "Enter subcategory (leave empty for none):",
+        },
       ]);
 
       if (sub.trim()) {
@@ -132,7 +128,12 @@ export const promptCreateItem = async (): Promise<void> => {
     }
 
     const { isVeg } = await inquirer.prompt([
-      { type: "confirm", name: "isVeg", message: "Is this a vegetarian item?", default: true },
+      {
+        type: "confirm",
+        name: "isVeg",
+        message: "Is this a vegetarian item?",
+        default: true,
+      },
     ]);
 
     // -------------------- INGREDIENTS --------------------
@@ -153,7 +154,11 @@ export const promptCreateItem = async (): Promise<void> => {
       if (ingredient === "Done") break;
       if (ingredient === "Add a new ingredient") {
         const { newIngredient } = await inquirer.prompt([
-          { type: "input", name: "newIngredient", message: "Enter new ingredient name:" },
+          {
+            type: "input",
+            name: "newIngredient",
+            message: "Enter new ingredient name:",
+          },
         ]);
         await addIngredient(newIngredient);
         ingredientsList.push(newIngredient);
@@ -192,8 +197,7 @@ export const promptCreateItem = async (): Promise<void> => {
     }
 
     // -------------------- CREATE ITEM --------------------
-    const newItem: Item = {
-      id: String(answers.id),
+    const newItem: NewItem = {
       name: answers.name,
       desc: answers.desc,
       cost: answers.cost,
