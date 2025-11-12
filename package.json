@@ -6,10 +6,10 @@
   "scripts": {
     "db:push": "dotenv -e .env -- npx prisma db push",
     "db:generate": "dotenv -e .env -- npx prisma generate",
-    "dev:server": "ts-node-dev --respawn --transpile-only src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js",
-    "reset:db": "mysql -u root -p -e 'DROP DATABASE crud_sim; CREATE DATABASE crud_sim;' && npx dotenv -e .env -- npx prisma migrate deploy && mysql -u root -p crud_sim < dataset.sql"
+    "db:studio": "dotenv -e .env -- npx prisma studio",
+    "db:reset": "mysql -u root -p -e 'DROP DATABASE crud_sim; CREATE DATABASE crud_sim;' && npx dotenv -e .env -- npx prisma migrate deploy && mysql -u root -p crud_sim < dataset.sql",
+    "dev:server": "ts-node src/server.ts",
+    "dev:cli": "ts-node src/index.ts"
   },
   "repository": {
     "type": "git",
