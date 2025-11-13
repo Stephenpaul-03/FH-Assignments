@@ -1,30 +1,43 @@
 import inquirer from "inquirer";
-import { Item, NewItem } from "../db/dbUtils";
-import { addItem, getItemById } from "../db/item.services";
+import { NewItem } from "../db/dbUtils";
+
+import { addItem } from "../db/item.services";
 import { addCategory, getCategories } from "../db/categories.services";
 import { addSubcategory } from "../db/subcategory.services";
+
 import { addIngredient, getIngredients } from "../db/ingredients.services";
 import { addAddon, getAddons } from "../db/addon.services";
+
 import { cliLogger } from "../utils/logger";
 
-// -------------------- PROMPTS --------------------
+import { cliCreateItemSchema } from "../zod/cli/cli.item.schema";
 
+import { nonEmptyStringSchema } from "../zod/cli/cli.common.schema";
+
+// CATEGORY
 export const promptCreateCategory = async (): Promise<string> => {
   try {
     const { category } = await inquirer.prompt([
       { type: "input", name: "category", message: "Enter new category name:" },
     ]);
 
-    await addCategory(category);
-    cliLogger.info(`CLI: Created category "${category}"`);
-    console.log(`Category "${category}" created.`);
-    return category;
+    const parsed = nonEmptyStringSchema.safeParse(category);
+    if (!parsed.success) {
+      console.log("Invalid category name.");
+      return "";
+    }
+
+    await addCategory(parsed.data);
+    cliLogger.info(`CLI: Created category "${parsed.data}"`);
+    console.log(`Category "${parsed.data}" created.`);
+    return parsed.data;
   } catch (err) {
     cliLogger.error("Error creating category:", { error: err });
     throw err;
   }
 };
 
+// SUBCATEGORY
 export const promptCreateSubcategory = async (
   category?: string
 ): Promise<string | undefined> => {
@@ -34,14 +47,14 @@ export const promptCreateSubcategory = async (
 
     if (!selectedCategory) {
       if (categories.length === 0) {
-        console.log("No categories found. Please create one first.");
+        console.log("No categories found. Creating one.");
         selectedCategory = await promptCreateCategory();
       } else {
         const { chosenCategory } = await inquirer.prompt([
           {
             type: "list",
             name: "chosenCategory",
-            message: "Select category for subcategory:",
+            message: "Pick category:",
             choices: categories.map((c) => c.name),
             loop: false,
           },
@@ -58,36 +71,52 @@ export const promptCreateSubcategory = async (
       },
     ]);
 
-    await addSubcategory(selectedCategory!, subcategory);
+    const parsed = nonEmptyStringSchema.safeParse(subcategory);
+    if (!parsed.success) {
+      console.log("Invalid subcategory name.");
+      return undefined;
+    }
+
+    await addSubcategory(selectedCategory!, parsed.data);
     cliLogger.info(
-      `CLI: Added subcategory "${subcategory}" to category "${selectedCategory}"`
+      `CLI: Added subcategory "${parsed.data}" under "${selectedCategory}"`
     );
-    console.log(`Subcategory "${subcategory}" added to "${selectedCategory}".`);
-    return subcategory;
+    console.log(
+      `Subcategory "${parsed.data}" added under "${selectedCategory}".`
+    );
+
+    return parsed.data;
   } catch (err) {
     cliLogger.error("Error creating subcategory:", { error: err });
     throw err;
   }
 };
 
+// ADDON
 export const promptCreateAddon = async (): Promise<string> => {
   try {
     const { addon } = await inquirer.prompt([
       { type: "input", name: "addon", message: "Enter new addon name:" },
     ]);
 
-    await addAddon(addon);
-    cliLogger.info(`CLI: Created addon "${addon}"`);
-    console.log(`Addon "${addon}" created.`);
-    return addon;
+    const parsed = nonEmptyStringSchema.safeParse(addon);
+    if (!parsed.success) {
+      console.log("Invalid addon name.");
+      return "";
+    }
+
+    await addAddon(parsed.data);
+    cliLogger.info(`CLI: Created addon "${parsed.data}"`);
+    console.log(`Addon "${parsed.data}" created.`);
+
+    return parsed.data;
   } catch (err) {
     cliLogger.error("Error creating addon:", { error: err });
     throw err;
   }
 };
 
-// -------------------- ITEM CREATION --------------------
-
+// ITEM CREATION
 export const promptCreateItem = async (): Promise<void> => {
   try {
     const categories = await getCategories();
@@ -99,30 +128,30 @@ export const promptCreateItem = async (): Promise<void> => {
       {
         type: "list",
         name: "category",
-        message: "Select a category:",
+        message: "Pick a category:",
         choices: [...categories.map((c) => c.name), "Add a new category"],
         loop: false,
       },
     ]);
 
     let selectedCategory = answers.category;
+
     if (selectedCategory === "Add a new category") {
       selectedCategory = await promptCreateCategory();
     }
 
     const categoryObj = categories.find((c) => c.name === selectedCategory);
-    const availableSubcategories =
-      categoryObj?.subcategories?.map((s) => s.name) || [];
 
-    let subcategory: string | undefined;
+    const subChoices = categoryObj?.subcategories?.map((s) => s.name) || [];
+    let subcategory: string | null | undefined = null;
 
-    if (availableSubcategories.length > 0) {
+    if (subChoices.length > 0) {
       const { choice } = await inquirer.prompt([
         {
           type: "list",
           name: "choice",
-          message: "Select a subcategory (or none):",
-          choices: ["None", ...availableSubcategories, "Add a new subcategory"],
+          message: "Pick a subcategory:",
+          choices: ["None", ...subChoices, "Add a new subcategory"],
           loop: false,
         },
       ]);
@@ -137,13 +166,18 @@ export const promptCreateItem = async (): Promise<void> => {
         {
           type: "input",
           name: "sub",
-          message: "Enter subcategory (leave empty for none):",
+          message: "Enter subcategory (optional):",
         },
       ]);
 
       if (sub.trim()) {
-        await addSubcategory(selectedCategory, sub.trim());
-        subcategory = sub.trim();
+        const parsed = nonEmptyStringSchema.safeParse(sub.trim());
+        if (!parsed.success) {
+          console.log("Invalid subcategory name.");
+        } else {
+          await addSubcategory(selectedCategory, parsed.data);
+          subcategory = parsed.data;
+        }
       }
     }
 
@@ -151,12 +185,11 @@ export const promptCreateItem = async (): Promise<void> => {
       {
         type: "confirm",
         name: "isVeg",
-        message: "Is this a vegetarian item?",
+        message: "Is this vegetarian?",
         default: true,
       },
     ]);
 
-    // -------------------- INGREDIENTS --------------------
     const ingredientsList = await getIngredients();
     const selectedIngredients: string[] = [];
 
@@ -165,30 +198,37 @@ export const promptCreateItem = async (): Promise<void> => {
         {
           type: "list",
           name: "ingredient",
-          message: "Select an ingredient (or Add new / Done):",
-          choices: [...ingredientsList, "Add a new ingredient", "Done"],
+          message: "Pick ingredient:",
+          choices: [...ingredientsList, "Add new ingredient", "Done"],
           loop: false,
         },
       ]);
 
       if (ingredient === "Done") break;
-      if (ingredient === "Add a new ingredient") {
+
+      if (ingredient === "Add new ingredient") {
         const { newIngredient } = await inquirer.prompt([
           {
             type: "input",
             name: "newIngredient",
-            message: "Enter new ingredient name:",
+            message: "Enter ingredient name:",
           },
         ]);
-        await addIngredient(newIngredient);
-        ingredientsList.push(newIngredient);
-        selectedIngredients.push(newIngredient);
+
+        const parsed = nonEmptyStringSchema.safeParse(newIngredient);
+        if (!parsed.success) {
+          console.log("Invalid ingredient.");
+          continue;
+        }
+
+        await addIngredient(parsed.data);
+        ingredientsList.push(parsed.data);
+        selectedIngredients.push(parsed.data);
       } else {
         selectedIngredients.push(ingredient);
       }
     }
 
-    // -------------------- ADDONS --------------------
     const addonsList = await getAddons();
     const selectedAddons: string[] = [];
 
@@ -197,27 +237,34 @@ export const promptCreateItem = async (): Promise<void> => {
         {
           type: "list",
           name: "addon",
-          message: "Select an addon (or Add new / Done):",
-          choices: [...addonsList, "Add a new addon", "Done"],
+          message: "Pick addon:",
+          choices: [...addonsList, "Add new addon", "Done"],
           loop: false,
         },
       ]);
 
       if (addon === "Done") break;
-      if (addon === "Add a new addon") {
+
+      if (addon === "Add new addon") {
         const { newAddon } = await inquirer.prompt([
-          { type: "input", name: "newAddon", message: "Enter new addon name:" },
+          { type: "input", name: "newAddon", message: "Enter addon name:" },
         ]);
-        await addAddon(newAddon);
-        addonsList.push(newAddon);
-        selectedAddons.push(newAddon);
+
+        const parsed = nonEmptyStringSchema.safeParse(newAddon);
+        if (!parsed.success) {
+          console.log("Invalid addon.");
+          continue;
+        }
+
+        await addAddon(parsed.data);
+        addonsList.push(parsed.data);
+        selectedAddons.push(parsed.data);
       } else {
         selectedAddons.push(addon);
       }
     }
 
-    // -------------------- CREATE ITEM --------------------
-    const newItem: NewItem = {
+    const rawItem = {
       name: answers.name,
       desc: answers.desc,
       cost: answers.cost,
@@ -228,24 +275,34 @@ export const promptCreateItem = async (): Promise<void> => {
       addons: selectedAddons,
     };
 
+    const parsed = cliCreateItemSchema.safeParse(rawItem);
+
+    if (!parsed.success) {
+      console.log("Invalid item input:");
+      console.log(parsed.error.format());
+      cliLogger.warn("CLI validation failed", parsed.error.format());
+      return;
+    }
+
+    const newItem: NewItem = parsed.data;
+
     await addItem(newItem);
     cliLogger.info(`CLI: Created item "${newItem.name}"`);
-    console.log(`Item "${newItem.name}" added successfully!`);
+    console.log(`Item "${newItem.name}" added.`);
   } catch (error) {
     cliLogger.error("Error creating item:", { error });
-    console.error("Error creating item:", error);
+    console.log("Error creating item:", error);
   }
 };
 
-// -------------------- CREATE MENU --------------------
-
+// CREATE MENU
 export const promptCreateMenu = async (): Promise<void> => {
   try {
     const { action } = await inquirer.prompt([
       {
         type: "list",
         name: "action",
-        message: "What would you like to create?",
+        message: "Choose action:",
         choices: ["Item", "Category", "Subcategory", "Addon", "Exit"],
         loop: false,
       },
@@ -265,16 +322,16 @@ export const promptCreateMenu = async (): Promise<void> => {
         await promptCreateAddon();
         break;
       case "Exit":
-        cliLogger.info("CLI: User exited create menu");
-        console.log("Returning to home menu...");
+        cliLogger.info("CLI exited");
+        console.log("Returning to menu.");
         break;
       default:
-        cliLogger.warn("CLI: Invalid option selected in create menu");
+        cliLogger.warn("Invalid option");
         console.log("Invalid option.");
         break;
     }
   } catch (error) {
-    cliLogger.error("Error in create menu:", { error });
-    console.log("Error in create menu:", error);
+    cliLogger.error("Menu error:", { error });
+    console.log("Menu error:", error);
   }
 };

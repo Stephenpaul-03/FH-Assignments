@@ -11,11 +11,20 @@ import {
   deleteItemById,
 } from "../db/item.services";
 
+import {
+  idParamSchema,
+  categoryParamsSchema,
+  subcategoryParamsSchema,
+  createItemSchema,
+  updateItemSchema,
+  moveCategorySchema,
+  moveSubcategorySchema,
+} from "../zod/api/api.item.schema";
+
 const router = express.Router();
 
 /**
  * GET /api/items
- * Fetch all items
  */
 router.get("/", async (req: Request, res: Response) => {
   try {
@@ -33,18 +42,22 @@ router.get("/", async (req: Request, res: Response) => {
 
 /**
  * GET /api/items/by-category/:category
- * Fetch items belonging to a specific category
  */
 router.get("/by-category/:category", async (req: Request, res: Response) => {
   try {
-    const category = req.params.category;
-    if (!category || typeof category !== "string" || !category.trim()) {
-      return res
-        .status(400)
-        .json({ success: false, error: "Invalid category name" });
+    const parsed = categoryParamsSchema.safeParse(req.params);
+
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid category name",
+        details: parsed.error.flatten(),
+      });
     }
 
-    const items = await getItemsByCategory(category.trim());
+    const { category } = parsed.data;
+    const items = await getItemsByCategory(category);
+
     res.status(200).json({ success: true, data: items });
   } catch (err) {
     console.error("Error fetching items by category:", err);
@@ -58,22 +71,24 @@ router.get("/by-category/:category", async (req: Request, res: Response) => {
 
 /**
  * GET /api/items/by-subcategory/:category/:subcategory
- * Fetch items belonging to a specific subcategory
  */
 router.get(
   "/by-subcategory/:category/:subcategory",
   async (req: Request, res: Response) => {
     try {
-      const { category, subcategory } = req.params;
+      const parsed = subcategoryParamsSchema.safeParse(req.params);
 
-      if (!category || !subcategory) {
+      if (!parsed.success) {
         return res.status(400).json({
           success: false,
-          error: "Both category and subcategory are required",
+          error: "Invalid category or subcategory",
+          details: parsed.error.flatten(),
         });
       }
 
-      const items = await getItemsBySubcategory(category.trim(), subcategory.trim());
+      const { category, subcategory } = parsed.data;
+
+      const items = await getItemsBySubcategory(category, subcategory);
       res.status(200).json({ success: true, data: items });
     } catch (err) {
       console.error("Error fetching items by subcategory:", err);
@@ -88,18 +103,22 @@ router.get(
 
 /**
  * GET /api/items/:id
- * Fetch a single item by ID
  */
 router.get("/:id", async (req: Request, res: Response) => {
   try {
-    const id = req.params.id;
-    if (!id || isNaN(Number(id))) {
-      return res
-        .status(400)
-        .json({ success: false, error: "Invalid item ID format" });
+    const parsed = idParamSchema.safeParse(req.params);
+
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid item ID format",
+        details: parsed.error.flatten(),
+      });
     }
 
+    const { id } = parsed.data;
     const item = await getItemById(id);
+
     if (!item) {
       return res.status(404).json({ success: false, error: "Item not found" });
     }
@@ -117,31 +136,33 @@ router.get("/:id", async (req: Request, res: Response) => {
 
 /**
  * POST /api/items
- * Create a new item
  */
 router.post("/", async (req: Request, res: Response) => {
   try {
-    const body = req.body;
+    const parsed = createItemSchema.safeParse(req.body);
 
-    if (!body.name || !body.category || typeof body.cost !== "number") {
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: "Missing or invalid fields: name, cost, category",
+        error: "Invalid item data",
+        details: parsed.error.flatten(),
       });
     }
 
     await addItem({
-      name: String(body.name).trim(),
-      desc: body.desc || "",
-      cost: Number(body.cost),
-      category: String(body.category).trim(),
-      subcategory: body.subcategory || null,
-      isVeg: body.isVeg ?? true,
-      ingredients: Array.isArray(body.ingredients) ? body.ingredients : [],
-      addons: Array.isArray(body.addons) ? body.addons : [],
+      name: parsed.data.name,
+      desc: parsed.data.description ?? "",
+      cost: parsed.data.cost,
+      category: parsed.data.category,
+      subcategory: parsed.data.subcategory ?? null,
+      isVeg: parsed.data.isVeg ?? true,
+      ingredients: parsed.data.ingredients ?? [],
+      addons: parsed.data.addons ?? [],
     });
 
-    res.status(201).json({ success: true, message: "Item created successfully" });
+    res
+      .status(201)
+      .json({ success: true, message: "Item created successfully" });
   } catch (err) {
     console.error("Error creating item:", err);
     res.status(500).json({
@@ -154,25 +175,34 @@ router.post("/", async (req: Request, res: Response) => {
 
 /**
  * PUT /api/items/:id
- * Update an existing item
  */
 router.put("/:id", async (req: Request, res: Response) => {
   try {
-    const id = req.params.id;
-    if (!id || isNaN(Number(id))) {
-      return res
-        .status(400)
-        .json({ success: false, error: "Invalid item ID format" });
+    const idParsed = idParamSchema.safeParse(req.params);
+    const bodyParsed = updateItemSchema.safeParse(req.body);
+
+    if (!idParsed.success || !bodyParsed.success) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid update data",
+        details: {
+          params: idParsed.error?.flatten(),
+          body: bodyParsed.error?.flatten(),
+        },
+      });
     }
 
-    const updated = req.body;
-    const success = await updateItemById(id, updated);
+    const { id } = idParsed.data;
+
+    const success = await updateItemById(id, bodyParsed.data);
 
     if (!success) {
       return res.status(404).json({ success: false, error: "Item not found" });
     }
 
-    res.status(200).json({ success: true, message: "Item updated successfully" });
+    res
+      .status(200)
+      .json({ success: true, message: "Item updated successfully" });
   } catch (err) {
     console.error("Error updating item:", err);
     res.status(500).json({
@@ -185,26 +215,35 @@ router.put("/:id", async (req: Request, res: Response) => {
 
 /**
  * PATCH /api/items/:id/category
- * Move an item to another category
  */
 router.patch("/:id/category", async (req: Request, res: Response) => {
   try {
-    const id = req.params.id;
-    const { newCategory } = req.body;
+    const idParsed = idParamSchema.safeParse(req.params);
+    const bodyParsed = moveCategorySchema.safeParse(req.body);
 
-    if (!id || isNaN(Number(id)) || !newCategory) {
+    if (!idParsed.success || !bodyParsed.success) {
       return res.status(400).json({
         success: false,
-        error: "Item ID and newCategory are required",
+        error: "Invalid data",
+        details: {
+          params: idParsed.error?.flatten(),
+          body: bodyParsed.error?.flatten(),
+        },
       });
     }
 
-    const success = await updateItemCategory(id, newCategory.trim());
+    const { id } = idParsed.data;
+    const { newCategory } = bodyParsed.data;
+
+    const success = await updateItemCategory(id, newCategory);
+
     if (!success) {
       return res.status(404).json({ success: false, error: "Item not found" });
     }
 
-    res.status(200).json({ success: true, message: "Item moved to new category" });
+    res
+      .status(200)
+      .json({ success: true, message: "Item moved to new category" });
   } catch (err) {
     console.error("Error updating item category:", err);
     res.status(500).json({
@@ -217,21 +256,28 @@ router.patch("/:id/category", async (req: Request, res: Response) => {
 
 /**
  * PATCH /api/items/:id/subcategory
- * Move an item to another subcategory
  */
 router.patch("/:id/subcategory", async (req: Request, res: Response) => {
   try {
-    const id = req.params.id;
-    const { newSubcategory } = req.body;
+    const idParsed = idParamSchema.safeParse(req.params);
+    const bodyParsed = moveSubcategorySchema.safeParse(req.body);
 
-    if (!id || isNaN(Number(id)) || !newSubcategory) {
+    if (!idParsed.success || !bodyParsed.success) {
       return res.status(400).json({
         success: false,
-        error: "Item ID and newSubcategory are required",
+        error: "Invalid data",
+        details: {
+          params: idParsed.error?.flatten(),
+          body: bodyParsed.error?.flatten(),
+        },
       });
     }
 
-    const success = await updateItemSubcategory(id, newSubcategory.trim());
+    const { id } = idParsed.data;
+    const { newSubcategory } = bodyParsed.data;
+
+    const success = await updateItemSubcategory(id, newSubcategory);
+
     if (!success) {
       return res.status(404).json({ success: false, error: "Item not found" });
     }
@@ -251,23 +297,30 @@ router.patch("/:id/subcategory", async (req: Request, res: Response) => {
 
 /**
  * DELETE /api/items/:id
- * Delete an item by ID
  */
 router.delete("/:id", async (req: Request, res: Response) => {
   try {
-    const id = req.params.id;
-    if (!id || isNaN(Number(id))) {
-      return res
-        .status(400)
-        .json({ success: false, error: "Invalid item ID format" });
+    const parsed = idParamSchema.safeParse(req.params);
+
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid item ID",
+        details: parsed.error.flatten(),
+      });
     }
 
+    const { id } = parsed.data;
+
     const success = await deleteItemById(id);
+
     if (!success) {
       return res.status(404).json({ success: false, error: "Item not found" });
     }
 
-    res.status(200).json({ success: true, message: "Item deleted successfully" });
+    res
+      .status(200)
+      .json({ success: true, message: "Item deleted successfully" });
   } catch (err) {
     console.error("Error deleting item:", err);
     res.status(500).json({
@@ -279,7 +332,7 @@ router.delete("/:id", async (req: Request, res: Response) => {
 });
 
 /**
- * Local error handler for this router
+ * Error handler
  */
 router.use((err: any, req: Request, res: Response, next: NextFunction) => {
   console.error("Unhandled error in /api/items route:", err);

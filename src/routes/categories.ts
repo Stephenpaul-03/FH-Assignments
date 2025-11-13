@@ -5,16 +5,19 @@ import {
   updateCategoryName,
   deleteCategory,
 } from "../db/categories.services";
-import {
-  getItemsByCategory,
-  updateItemCategory,
-} from "../db/item.services";
+import { getItemsByCategory, updateItemCategory } from "../db/item.services";
 import { apiLogger } from "../utils/logger";
+import {
+  createCategorySchema,
+  updateCategorySchema,
+  deleteCategoryParamsSchema,
+  deleteCategoryQuerySchema,
+} from "../zod/api/api.category.schema";
+
 const router = express.Router();
 
 /**
  * GET /api/categories
- * Fetch all categories and their subcategories
  */
 router.get("/", async (req: Request, res: Response) => {
   try {
@@ -33,20 +36,24 @@ router.get("/", async (req: Request, res: Response) => {
 
 /**
  * POST /api/categories
- * Create a new category
  */
 router.post("/", async (req: Request, res: Response) => {
   try {
-    const { name } = req.body;
+    const parsed = createCategorySchema.safeParse(req.body);
 
-    if (!name || typeof name !== "string" || !name.trim()) {
-      return res
-        .status(400)
-        .json({ success: false, error: "Category name is required" });
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid category data",
+        details: parsed.error.flatten(),
+      });
     }
 
-    await addCategory(name.trim());
-    apiLogger.info(`Category "${name.trim()}" created successfully`);
+    const { name } = parsed.data;
+
+    await addCategory(name);
+    apiLogger.info(`Category "${name}" created successfully`);
+
     res.status(201).json({
       success: true,
       message: `Category "${name}" created successfully`,
@@ -63,35 +70,33 @@ router.post("/", async (req: Request, res: Response) => {
 
 /**
  * PUT /api/categories
- * Rename an existing category
  */
 router.put("/", async (req: Request, res: Response) => {
   try {
-    const { oldName, newName } = req.body;
+    const parsed = updateCategorySchema.safeParse(req.body);
 
-    if (
-      !oldName ||
-      !newName ||
-      typeof oldName !== "string" ||
-      typeof newName !== "string"
-    ) {
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: "Both oldName and newName must be provided as strings",
+        error: "Invalid category rename data",
+        details: parsed.error.flatten(),
       });
     }
 
-    const success = await updateCategoryName(oldName.trim(), newName.trim());
+    const { oldName, newName } = parsed.data;
+
+    const success = await updateCategoryName(oldName, newName);
+
     if (!success) {
       apiLogger.warn(`Category "${oldName}" not found for rename`);
-      return res
-        .status(404)
-        .json({ success: false, error: "Category not found" });
+      return res.status(404).json({
+        success: false,
+        error: "Category not found",
+      });
     }
 
-    apiLogger.info(
-      `Category renamed from "${oldName.trim()}" to "${newName.trim()}"`
-    );
+    apiLogger.info(`Category renamed from "${oldName}" to "${newName}"`);
+
     res.status(200).json({
       success: true,
       message: `Category renamed from "${oldName}" to "${newName}" successfully`,
@@ -108,73 +113,89 @@ router.put("/", async (req: Request, res: Response) => {
 
 /**
  * DELETE /api/categories/:name
- * Delete a category (supports cascade or move)
+ * Supports: cascade, move
  */
 router.delete("/:name", async (req: Request, res: Response) => {
   try {
-    const categoryName = req.params.name;
-    const { action, targetCategory } = req.query;
+    const paramsParsed = deleteCategoryParamsSchema.safeParse(req.params);
+    const queryParsed = deleteCategoryQuerySchema.safeParse(req.query);
 
-    if (
-      !categoryName ||
-      typeof categoryName !== "string" ||
-      !categoryName.trim()
-    ) {
-      return res
-        .status(400)
-        .json({ success: false, error: "Category name is required" });
+    if (!paramsParsed.success) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid category name",
+        details: paramsParsed.error.flatten(),
+      });
     }
 
-    const itemsInCategory = await getItemsByCategory(categoryName.trim());
+    if (!queryParsed.success) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid query parameters",
+        details: queryParsed.error.flatten(),
+      });
+    }
 
-    // MOVE ACTION
+    const { name } = paramsParsed.data;
+    const { action, targetCategory } = queryParsed.data;
+
+    const itemsInCategory = await getItemsByCategory(name);
+
+    // Move items to another category
     if (action === "move") {
-      if (!targetCategory || typeof targetCategory !== "string") {
+      if (!targetCategory) {
         return res.status(400).json({
           success: false,
-          error: "Missing or invalid targetCategory for move action",
+          error: "targetCategory is required for move action",
         });
       }
 
       for (const item of itemsInCategory) {
-        await updateItemCategory(item.id, String(targetCategory));
+        await updateItemCategory(item.id, targetCategory);
       }
 
-      await deleteCategory(categoryName.trim());
+      await deleteCategory(name);
+
       apiLogger.info(
-        `Moved ${itemsInCategory.length} items from "${categoryName}" to "${targetCategory}" and deleted category`
+        `Moved ${itemsInCategory.length} items from "${name}" to "${targetCategory}" and deleted category`
       );
+
       return res.status(200).json({
         success: true,
-        message: `Moved ${itemsInCategory.length} items to "${targetCategory}" and deleted category "${categoryName}"`,
+        message: `Moved ${itemsInCategory.length} items to "${targetCategory}" and deleted "${name}"`,
       });
     }
 
-    // CASCADE DELETE
+    // Cascade delete
     if (action === "cascade") {
-      await deleteCategory(categoryName.trim(), true);
+      await deleteCategory(name, true);
+
       apiLogger.info(
-        `Category "${categoryName}" and all related items/subcategories deleted (cascade)`
+        `Category "${name}" and all related items/subcategories deleted (cascade)`
       );
+
       return res.status(200).json({
         success: true,
-        message: `Category "${categoryName}" and all related items/subcategories deleted (cascade)`,
+        message: `Category "${name}" and all related data deleted (cascade)`,
       });
     }
 
-    // DEFAULT DELETE
-    const success = await deleteCategory(categoryName.trim());
+    // Default deletion
+    const success = await deleteCategory(name);
+
     if (!success) {
-      apiLogger.warn(`Attempted to delete non-existent category "${categoryName}"`);
-      return res
-        .status(404)
-        .json({ success: false, error: "Category not found" });
+      apiLogger.warn(`Attempted to delete non-existent category "${name}"`);
+      return res.status(404).json({
+        success: false,
+        error: "Category not found",
+      });
     }
 
-    apiLogger.info(`Category "${categoryName}" deleted successfully`);
+    apiLogger.info(`Category "${name}" deleted successfully`);
+
     res.status(200).json({
       success: true,
-      message: `Category "${categoryName}" deleted successfully`,
+      message: `Category "${name}" deleted successfully`,
     });
   } catch (err) {
     apiLogger.error("Error deleting category:", { error: err });
@@ -187,7 +208,7 @@ router.delete("/:name", async (req: Request, res: Response) => {
 });
 
 /**
- * Global error handler for category router
+ * Global error handler
  */
 router.use((err: any, req: Request, res: Response, next: NextFunction) => {
   apiLogger.error("Unhandled error in /api/categories:", { error: err });

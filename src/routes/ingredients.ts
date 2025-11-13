@@ -7,6 +7,12 @@ import {
 } from "../db/ingredients.services";
 import { apiLogger } from "../utils/logger";
 
+import {
+  createIngredientSchema,
+  updateIngredientSchema,
+  deleteIngredientParamsSchema,
+} from "../zod/api/api.ingredient.schema";
+
 const router = express.Router();
 
 /**
@@ -34,17 +40,21 @@ router.get("/", async (req: Request, res: Response) => {
  */
 router.post("/", async (req: Request, res: Response) => {
   try {
-    const { name } = req.body;
+    const parsed = createIngredientSchema.safeParse(req.body);
 
-    if (!name || typeof name !== "string" || !name.trim()) {
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: "Ingredient name is required and must be a valid string",
+        error: "Invalid ingredient data",
+        details: parsed.error.flatten(),
       });
     }
 
-    await addIngredient(name.trim());
-    apiLogger.info(`Ingredient "${name.trim()}" created successfully`);
+    const { name } = parsed.data;
+
+    await addIngredient(name);
+    apiLogger.info(`Ingredient "${name}" created successfully`);
+
     res.status(201).json({
       success: true,
       message: `Ingredient "${name}" created successfully`,
@@ -65,29 +75,30 @@ router.post("/", async (req: Request, res: Response) => {
  */
 router.put("/", async (req: Request, res: Response) => {
   try {
-    const { oldName, newName } = req.body;
+    const parsed = updateIngredientSchema.safeParse(req.body);
 
-    if (
-      !oldName ||
-      !newName ||
-      typeof oldName !== "string" ||
-      typeof newName !== "string"
-    ) {
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: "Both oldName and newName must be valid strings",
+        error: "Invalid ingredient rename data",
+        details: parsed.error.flatten(),
       });
     }
 
-    const success = await updateIngredientName(oldName.trim(), newName.trim());
+    const { oldName, newName } = parsed.data;
+
+    const success = await updateIngredientName(oldName, newName);
+
     if (!success) {
       apiLogger.warn(`Ingredient "${oldName}" not found for rename`);
-      return res
-        .status(404)
-        .json({ success: false, error: `Ingredient "${oldName}" not found` });
+      return res.status(404).json({
+        success: false,
+        error: `Ingredient "${oldName}" not found`,
+      });
     }
 
     apiLogger.info(`Ingredient renamed from "${oldName}" to "${newName}"`);
+
     res.status(200).json({
       success: true,
       message: `Ingredient "${oldName}" renamed to "${newName}"`,
@@ -104,28 +115,33 @@ router.put("/", async (req: Request, res: Response) => {
 
 /**
  * DELETE /api/ingredients/:name
- * Delete an ingredient (removes references in item-ingredient relations)
+ * Delete an ingredient
  */
 router.delete("/:name", async (req: Request, res: Response) => {
   try {
-    const name = req.params.name;
+    const parsed = deleteIngredientParamsSchema.safeParse(req.params);
 
-    if (!name || typeof name !== "string" || !name.trim()) {
+    if (!parsed.success) {
       return res.status(400).json({
         success: false,
-        error: "Ingredient name is required and must be a valid string",
+        error: "Invalid ingredient name",
+        details: parsed.error.flatten(),
       });
     }
 
-    const success = await deleteIngredient(name.trim());
+    const { name } = parsed.data;
+
+    const success = await deleteIngredient(name);
     if (!success) {
       apiLogger.warn(`Attempted to delete non-existent ingredient "${name}"`);
-      return res
-        .status(404)
-        .json({ success: false, error: `Ingredient "${name}" not found` });
+      return res.status(404).json({
+        success: false,
+        error: `Ingredient "${name}" not found`,
+      });
     }
 
     apiLogger.info(`Ingredient "${name}" deleted successfully`);
+
     res.status(200).json({
       success: true,
       message: `Ingredient "${name}" deleted successfully`,
@@ -141,7 +157,7 @@ router.delete("/:name", async (req: Request, res: Response) => {
 });
 
 /**
- * Local error handler for this router
+ * Local error handler
  */
 router.use((err: any, req: Request, res: Response, next: NextFunction) => {
   apiLogger.error("Unhandled error in /api/ingredients route:", { error: err });

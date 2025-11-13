@@ -1,18 +1,22 @@
 import inquirer from "inquirer";
+
 import {
   getAllItems,
   deleteItemById,
   updateItemCategory,
   updateItemSubcategory,
 } from "../db/item.services";
+
 import { getAddons, deleteAddon } from "../db/addon.services";
 import { getCategories, deleteCategory } from "../db/categories.services";
 import { getIngredients, deleteIngredient } from "../db/ingredients.services";
 import { deleteSubcategory } from "../db/subcategory.services";
+
 import { cliLogger } from "../utils/logger";
 
-// -------------------- DELETE ITEM --------------------
+import { cliNonEmptyString, cliIdSchema } from "../zod/cli/cli.common.schema";
 
+// DELETE ITEM
 export const promptDeleteItem = async (): Promise<void> => {
   try {
     const items = await getAllItems();
@@ -26,7 +30,7 @@ export const promptDeleteItem = async (): Promise<void> => {
       {
         type: "list",
         name: "id",
-        message: "Select the Item to delete:",
+        message: "Select the item to delete:",
         choices: items.map((item) => ({
           name: `${item.name} (ID: ${item.id})`,
           value: item.id,
@@ -35,14 +39,20 @@ export const promptDeleteItem = async (): Promise<void> => {
       },
     ]);
 
-    const isDeleted = await deleteItemById(id);
+    const parsed = cliIdSchema.safeParse(id);
+    if (!parsed.success) {
+      console.log("Invalid item ID.");
+      return;
+    }
+
+    const isDeleted = await deleteItemById(parsed.data);
 
     if (isDeleted) {
-      cliLogger.info(`CLI: Deleted item with ID ${id}`);
-      console.log(`Item with ID ${id} has been deleted.`);
+      cliLogger.info(`CLI: Deleted item ${parsed.data}`);
+      console.log(`Item ${parsed.data} deleted.`);
     } else {
-      cliLogger.warn(`CLI: Tried to delete nonexistent item ID ${id}`);
-      console.log(`Item with ID ${id} not found.`);
+      cliLogger.warn(`CLI: Tried to delete nonexistent item ${parsed.data}`);
+      console.log("Item not found.");
     }
   } catch (error) {
     cliLogger.error("Error deleting item:", { error });
@@ -50,8 +60,7 @@ export const promptDeleteItem = async (): Promise<void> => {
   }
 };
 
-// -------------------- DELETE CATEGORY --------------------
-
+// DELETE CATEGORY
 export const promptDeleteCategory = async (): Promise<void> => {
   try {
     const categories = await getCategories();
@@ -65,15 +74,21 @@ export const promptDeleteCategory = async (): Promise<void> => {
       {
         type: "list",
         name: "categoryName",
-        message: "Select the category to delete:",
+        message: "Select category to delete:",
         choices: categories.map((c) => c.name),
         loop: false,
       },
     ]);
 
+    const parsedCategory = cliNonEmptyString.safeParse(categoryName);
+    if (!parsedCategory.success) {
+      console.log("Invalid category name.");
+      return;
+    }
+
     const items = await getAllItems();
     const itemsInCategory = items.filter(
-      (item) => item.category === categoryName
+      (item) => item.category === parsedCategory.data
     );
 
     if (itemsInCategory.length > 0) {
@@ -81,22 +96,19 @@ export const promptDeleteCategory = async (): Promise<void> => {
         {
           type: "list",
           name: "action",
-          message: `Category "${categoryName}" has ${itemsInCategory.length} items. What would you like to do with them?`,
-          choices: [
-            "Delete all items in this category",
-            "Move items to another category",
-          ],
+          message: `"${parsedCategory.data}" contains ${itemsInCategory.length} items.`,
+          choices: ["Delete all items", "Move items to another category"],
           loop: false,
         },
       ]);
 
       if (action === "Move items to another category") {
         const otherCategories = categories.filter(
-          (c) => c.name !== categoryName
+          (c) => c.name !== parsedCategory.data
         );
 
         if (otherCategories.length === 0) {
-          console.log("No other categories available to move items to.");
+          console.log("No other categories available.");
           return;
         }
 
@@ -104,21 +116,28 @@ export const promptDeleteCategory = async (): Promise<void> => {
           {
             type: "list",
             name: "targetCategory",
-            message: "Select the category to move items to:",
+            message: "Select the destination category:",
             choices: otherCategories.map((c) => c.name),
             loop: false,
           },
         ]);
 
+        const parsedTarget = cliNonEmptyString.safeParse(targetCategory);
+        if (!parsedTarget.success) {
+          console.log("Invalid target category.");
+          return;
+        }
+
         for (const item of itemsInCategory) {
-          await updateItemCategory(item.id, targetCategory);
+          await updateItemCategory(item.id, parsedTarget.data);
         }
 
         cliLogger.info(
-          `CLI: Moved ${itemsInCategory.length} items from category "${categoryName}" to "${targetCategory}"`
+          `CLI: Moved ${itemsInCategory.length} items from "${parsedCategory.data}" to "${parsedTarget.data}"`
         );
+
         console.log(
-          `Moved ${itemsInCategory.length} items to category "${targetCategory}".`
+          `Moved ${itemsInCategory.length} items to "${parsedTarget.data}".`
         );
       } else {
         for (const item of itemsInCategory) {
@@ -126,21 +145,25 @@ export const promptDeleteCategory = async (): Promise<void> => {
         }
 
         cliLogger.info(
-          `CLI: Deleted ${itemsInCategory.length} items from category "${categoryName}"`
+          `CLI: Deleted ${itemsInCategory.length} items in "${parsedCategory.data}"`
         );
+
         console.log(
-          `Deleted ${itemsInCategory.length} items in category "${categoryName}".`
+          `Deleted ${itemsInCategory.length} items in "${parsedCategory.data}".`
         );
       }
     }
 
-    const isDeleted = await deleteCategory(categoryName);
+    const isDeleted = await deleteCategory(parsedCategory.data);
+
     if (isDeleted) {
-      cliLogger.info(`CLI: Deleted category "${categoryName}"`);
-      console.log(`Category "${categoryName}" has been deleted.`);
+      cliLogger.info(`CLI: Deleted category "${parsedCategory.data}"`);
+      console.log(`Category "${parsedCategory.data}" deleted.`);
     } else {
-      cliLogger.warn(`CLI: Tried to delete nonexistent category "${categoryName}"`);
-      console.log(`Category "${categoryName}" not found.`);
+      cliLogger.warn(
+        `CLI: Tried to delete nonexistent category "${parsedCategory.data}"`
+      );
+      console.log("Category not found.");
     }
   } catch (error) {
     cliLogger.error("Error deleting category:", { error });
@@ -148,14 +171,12 @@ export const promptDeleteCategory = async (): Promise<void> => {
   }
 };
 
-// -------------------- DELETE SUBCATEGORY --------------------
-
+// DELETE SUBCATEGORY
 export const promptDeleteSubcategory = async (): Promise<void> => {
   try {
     const categories = await getCategories();
-
     if (categories.length === 0) {
-      console.log("No categories found. Please create one first.");
+      console.log("No categories exist.");
       return;
     }
 
@@ -163,16 +184,21 @@ export const promptDeleteSubcategory = async (): Promise<void> => {
       {
         type: "list",
         name: "categoryName",
-        message: "Select the category:",
+        message: "Pick a category:",
         choices: categories.map((c) => c.name),
-        loop: false,
       },
     ]);
 
-    const selectedCategory = categories.find((c) => c.name === categoryName);
+    const parsedCategory = cliNonEmptyString.safeParse(categoryName);
+    if (!parsedCategory.success) {
+      console.log("Invalid category name.");
+      return;
+    }
 
-    if (!selectedCategory || selectedCategory.subcategories.length === 0) {
-      console.log(`Category "${categoryName}" has no subcategories.`);
+    const categoryObj = categories.find((c) => c.name === parsedCategory.data);
+
+    if (!categoryObj || categoryObj.subcategories.length === 0) {
+      console.log(`"${parsedCategory.data}" has no subcategories.`);
       return;
     }
 
@@ -180,39 +206,41 @@ export const promptDeleteSubcategory = async (): Promise<void> => {
       {
         type: "list",
         name: "subcategoryName",
-        message: "Select the subcategory to delete:",
-        choices: selectedCategory.subcategories.map((s) => s.name),
-        loop: false,
+        message: "Pick a subcategory to delete:",
+        choices: categoryObj.subcategories.map((s) => s.name),
       },
     ]);
 
+    const parsedSub = cliNonEmptyString.safeParse(subcategoryName);
+    if (!parsedSub.success) {
+      console.log("Invalid subcategory.");
+      return;
+    }
+
     const items = await getAllItems();
-    const itemsInSubcategory = items.filter(
+    const itemsInSub = items.filter(
       (item) =>
-        item.category === categoryName && item.subcategory === subcategoryName
+        item.category === parsedCategory.data &&
+        item.subcategory === parsedSub.data
     );
 
-    if (itemsInSubcategory.length > 0) {
+    if (itemsInSub.length > 0) {
       const { action } = await inquirer.prompt([
         {
           type: "list",
           name: "action",
-          message: `Subcategory "${subcategoryName}" has ${itemsInSubcategory.length} items. What would you like to do with them?`,
-          choices: [
-            "Delete all items in this subcategory",
-            "Move items to another subcategory",
-          ],
-          loop: false,
+          message: `"${parsedSub.data}" contains ${itemsInSub.length} items.`,
+          choices: ["Delete items", "Move items to another subcategory"],
         },
       ]);
 
       if (action === "Move items to another subcategory") {
-        const otherSubs = selectedCategory.subcategories.filter(
-          (s) => s.name !== subcategoryName
+        const others = categoryObj.subcategories.filter(
+          (s) => s.name !== parsedSub.data
         );
 
-        if (otherSubs.length === 0) {
-          console.log("No other subcategories available to move items to.");
+        if (others.length === 0) {
+          console.log("No other subcategories exist.");
           return;
         }
 
@@ -220,47 +248,55 @@ export const promptDeleteSubcategory = async (): Promise<void> => {
           {
             type: "list",
             name: "targetSubcategory",
-            message: "Select the subcategory to move items to:",
-            choices: otherSubs.map((s) => s.name),
-            loop: false,
+            message: "Pick destination subcategory:",
+            choices: others.map((s) => s.name),
           },
         ]);
 
-        for (const item of itemsInSubcategory) {
-          await updateItemSubcategory(item.id, targetSubcategory);
+        const parsedTarget = cliNonEmptyString.safeParse(targetSubcategory);
+        if (!parsedTarget.success) {
+          console.log("Invalid destination name.");
+          return;
+        }
+
+        for (const item of itemsInSub) {
+          await updateItemSubcategory(item.id, parsedTarget.data);
         }
 
         cliLogger.info(
-          `CLI: Moved ${itemsInSubcategory.length} items from subcategory "${subcategoryName}" to "${targetSubcategory}" under category "${categoryName}"`
+          `CLI: Moved ${itemsInSub.length} items from "${parsedSub.data}" to "${parsedTarget.data}"`
         );
+
         console.log(
-          `Moved ${itemsInSubcategory.length} items to subcategory "${targetSubcategory}".`
+          `Moved ${itemsInSub.length} items to "${parsedTarget.data}".`
         );
       } else {
-        for (const item of itemsInSubcategory) {
+        for (const item of itemsInSub) {
           await deleteItemById(item.id);
         }
 
         cliLogger.info(
-          `CLI: Deleted ${itemsInSubcategory.length} items in subcategory "${subcategoryName}" under "${categoryName}"`
+          `CLI: Deleted ${itemsInSub.length} items in "${parsedSub.data}"`
         );
+
         console.log(
-          `Deleted ${itemsInSubcategory.length} items in subcategory "${subcategoryName}".`
+          `Deleted ${itemsInSub.length} items in "${parsedSub.data}".`
         );
       }
     }
 
-    const isDeleted = await deleteSubcategory(categoryName, subcategoryName);
-    if (isDeleted) {
+    const ok = await deleteSubcategory(parsedCategory.data, parsedSub.data);
+
+    if (ok) {
       cliLogger.info(
-        `CLI: Deleted subcategory "${subcategoryName}" under "${categoryName}"`
+        `CLI: Deleted subcategory "${parsedSub.data}" under "${parsedCategory.data}"`
       );
-      console.log(`Subcategory "${subcategoryName}" has been deleted.`);
+      console.log(`Subcategory "${parsedSub.data}" deleted.`);
     } else {
       cliLogger.warn(
-        `CLI: Tried to delete nonexistent subcategory "${subcategoryName}" under "${categoryName}"`
+        `CLI: Tried to delete nonexistent subcategory "${parsedSub.data}" under "${parsedCategory.data}"`
       );
-      console.log(`Subcategory "${subcategoryName}" not found.`);
+      console.log("Subcategory not found.");
     }
   } catch (error) {
     cliLogger.error("Error deleting subcategory:", { error });
@@ -268,14 +304,12 @@ export const promptDeleteSubcategory = async (): Promise<void> => {
   }
 };
 
-// -------------------- DELETE ADDON --------------------
-
+// DELETE ADDON
 export const promptDeleteAddon = async (): Promise<void> => {
   try {
     const addons = await getAddons();
-
     if (addons.length === 0) {
-      console.log("No addons available to delete.");
+      console.log("No addons available.");
       return;
     }
 
@@ -283,20 +317,25 @@ export const promptDeleteAddon = async (): Promise<void> => {
       {
         type: "list",
         name: "addon",
-        message: "Select an addon to delete:",
+        message: "Pick addon:",
         choices: addons,
-        loop: false,
       },
     ]);
 
-    const isDeleted = await deleteAddon(addon);
+    const parsed = cliNonEmptyString.safeParse(addon);
+    if (!parsed.success) {
+      console.log("Invalid addon.");
+      return;
+    }
 
-    if (isDeleted) {
-      cliLogger.info(`CLI: Deleted addon "${addon}"`);
-      console.log(`Addon "${addon}" has been deleted.`);
+    const ok = await deleteAddon(parsed.data);
+
+    if (ok) {
+      cliLogger.info(`CLI: Deleted addon "${parsed.data}"`);
+      console.log(`Addon "${parsed.data}" deleted.`);
     } else {
-      cliLogger.warn(`CLI: Tried to delete nonexistent addon "${addon}"`);
-      console.log(`Addon "${addon}" not found.`);
+      cliLogger.warn(`CLI: Tried nonexistent addon "${parsed.data}"`);
+      console.log("Addon not found.");
     }
   } catch (error) {
     cliLogger.error("Error deleting addon:", { error });
@@ -304,14 +343,12 @@ export const promptDeleteAddon = async (): Promise<void> => {
   }
 };
 
-// -------------------- DELETE INGREDIENT --------------------
-
+// DELETE INGREDIENT
 export const promptDeleteIngredient = async (): Promise<void> => {
   try {
     const ingredients = await getIngredients();
-
     if (ingredients.length === 0) {
-      console.log("No ingredients available to delete.");
+      console.log("No ingredients available.");
       return;
     }
 
@@ -319,20 +356,25 @@ export const promptDeleteIngredient = async (): Promise<void> => {
       {
         type: "list",
         name: "ingredient",
-        message: "Select an ingredient to delete:",
+        message: "Pick an ingredient:",
         choices: ingredients,
-        loop: false,
       },
     ]);
 
-    const isDeleted = await deleteIngredient(ingredient);
+    const parsed = cliNonEmptyString.safeParse(ingredient);
+    if (!parsed.success) {
+      console.log("Invalid ingredient.");
+      return;
+    }
 
-    if (isDeleted) {
-      cliLogger.info(`CLI: Deleted ingredient "${ingredient}"`);
-      console.log(`Ingredient "${ingredient}" has been deleted.`);
+    const ok = await deleteIngredient(parsed.data);
+
+    if (ok) {
+      cliLogger.info(`CLI: Deleted ingredient "${parsed.data}"`);
+      console.log(`Ingredient "${parsed.data}" deleted.`);
     } else {
-      cliLogger.warn(`CLI: Tried to delete nonexistent ingredient "${ingredient}"`);
-      console.log(`Ingredient "${ingredient}" not found.`);
+      cliLogger.warn(`CLI: Tried nonexistent ingredient "${parsed.data}"`);
+      console.log("Ingredient not found.");
     }
   } catch (error) {
     cliLogger.error("Error deleting ingredient:", { error });
@@ -340,15 +382,14 @@ export const promptDeleteIngredient = async (): Promise<void> => {
   }
 };
 
-// -------------------- MAIN DELETE MENU --------------------
-
+// MAIN DELETE MENU
 export const promptDeleteMenu = async (): Promise<void> => {
   try {
     const { action } = await inquirer.prompt([
       {
         type: "list",
         name: "action",
-        message: "What would you like to delete?",
+        message: "Choose delete action:",
         choices: [
           "Delete an item",
           "Delete a category",
@@ -357,7 +398,6 @@ export const promptDeleteMenu = async (): Promise<void> => {
           "Delete an ingredient",
           "Exit",
         ],
-        loop: false,
       },
     ]);
 
@@ -365,29 +405,35 @@ export const promptDeleteMenu = async (): Promise<void> => {
       case "Delete an item":
         await promptDeleteItem();
         break;
+
       case "Delete a category":
         await promptDeleteCategory();
         break;
+
       case "Delete a subcategory":
         await promptDeleteSubcategory();
         break;
+
       case "Delete an addon":
         await promptDeleteAddon();
         break;
+
       case "Delete an ingredient":
         await promptDeleteIngredient();
         break;
+
       case "Exit":
-        cliLogger.info("CLI: Exited delete menu");
-        console.log("Returning to home menu...");
+        cliLogger.info("CLI exit delete menu");
+        console.log("Returning...");
         break;
+
       default:
-        cliLogger.warn("CLI: Invalid option selected in delete menu");
-        console.log("Invalid option.");
+        cliLogger.warn("CLI invalid option in delete menu");
+        console.log("Invalid option");
         break;
     }
   } catch (error) {
     cliLogger.error("Error in delete menu:", { error });
-    console.error("Error in delete menu:", error);
+    console.error("Error:", error);
   }
 };

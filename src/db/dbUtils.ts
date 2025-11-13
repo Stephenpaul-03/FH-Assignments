@@ -15,16 +15,25 @@ type PrismaTx = Omit<
 export type Item = {
   id: string;
   name: string;
-  desc: string;
+  desc: string | null;
   cost: number;
   category: string;
-  subcategory?: string;
+  subcategory: string | null;
   isVeg: boolean;
   ingredients: string[];
   addons: string[];
 };
 
-export type NewItem = Omit<Item, "id">;
+export type NewItem = {
+  name: string;
+  desc?: string | null;
+  cost: number;
+  category: string;
+  subcategory?: string | null;
+  isVeg: boolean;
+  ingredients: string[];
+  addons: string[];
+};
 
 // -------------------- HELPERS --------------------
 
@@ -48,7 +57,10 @@ export const ensureCategory = async (category: string) => {
   }
 };
 
-export const ensureSubcategory = async (categoryId: number, subcategory: string) => {
+export const ensureSubcategory = async (
+  categoryId: number,
+  subcategory: string
+) => {
   try {
     if (!categoryId || !subcategory) {
       throw new Error("Invalid subcategory or categoryId provided");
@@ -60,15 +72,22 @@ export const ensureSubcategory = async (categoryId: number, subcategory: string)
       create: { name: subcategory, categoryId },
     });
 
-    dbLogger.debug(`Ensured subcategory "${subcategory}" under category ID ${categoryId}`);
+    dbLogger.debug(
+      `Ensured subcategory "${subcategory}" under category ID ${categoryId}`
+    );
     return result;
   } catch (err) {
-    dbLogger.error(`Error ensuring subcategory "${subcategory}":`, { error: err });
+    dbLogger.error(`Error ensuring subcategory "${subcategory}":`, {
+      error: err,
+    });
     throw new Error("Failed to ensure subcategory");
   }
 };
 
-export const ensureEntity = async (type: "ingredient" | "addon", name: string) => {
+export const ensureEntity = async (
+  type: "ingredient" | "addon",
+  name: string
+) => {
   try {
     if (!name || typeof name !== "string") {
       throw new Error("Invalid entity name provided");
@@ -119,9 +138,13 @@ export const linkIngredientsToItem = async (
       });
     }
 
-    dbLogger.debug(`Linked ${ingredients.length} ingredients to item ID ${itemId}`);
+    dbLogger.debug(
+      `Linked ${ingredients.length} ingredients to item ID ${itemId}`
+    );
   } catch (err) {
-    dbLogger.error(`Error linking ingredients to item ID ${itemId}:`, { error: err });
+    dbLogger.error(`Error linking ingredients to item ID ${itemId}:`, {
+      error: err,
+    });
     throw new Error("Failed to link ingredients to item");
   }
 };
@@ -150,7 +173,9 @@ export const linkAddonsToItem = async (
 
     dbLogger.debug(`Linked ${addons.length} addons to item ID ${itemId}`);
   } catch (err) {
-    dbLogger.error(`Error linking addons to item ID ${itemId}:`, { error: err });
+    dbLogger.error(`Error linking addons to item ID ${itemId}:`, {
+      error: err,
+    });
     throw new Error("Failed to link addons to item");
   }
 };
@@ -199,7 +224,10 @@ export const deleteItemRelations = async (tx: PrismaTx, itemIds: number[]) => {
   }
 };
 
-export const deleteItemsCompletely = async (tx: PrismaTx, itemIds: number[]) => {
+export const deleteItemsCompletely = async (
+  tx: PrismaTx,
+  itemIds: number[]
+) => {
   try {
     if (!Array.isArray(itemIds) || itemIds.length === 0) return;
 
