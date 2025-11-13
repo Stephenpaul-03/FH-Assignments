@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "4383f0f2-29aa-4362-b5d4-79b48388fc3c",
     "name": "CRUD-Sim API + Zod Validation Tests",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection//collection.json"
   },
   "item": [
     {

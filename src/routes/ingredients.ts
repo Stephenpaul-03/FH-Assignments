@@ -13,46 +13,43 @@ import {
   deleteIngredientParamsSchema,
 } from "../zod/api/api.ingredient.schema";
 
+import { AppError } from "../errors/appError";
+
 const router = express.Router();
 
 /**
  * GET /api/ingredients
- * Fetch all ingredients
  */
-router.get("/", async (req: Request, res: Response) => {
+router.get("/", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const ingredients = await getIngredients();
+
     apiLogger.info(`Fetched ${ingredients.length} ingredients`);
-    res.status(200).json({ success: true, data: ingredients });
+
+    res.json({ success: true, data: ingredients });
   } catch (err) {
-    apiLogger.error("Error fetching ingredients:", { error: err });
-    res.status(500).json({
-      success: false,
-      error: "Failed to fetch ingredients",
-      details: (err as Error).message,
-    });
+    next(new AppError("INGREDIENT_FETCH_FAILED", err));
   }
 });
 
 /**
  * POST /api/ingredients
- * Add a new ingredient
  */
-router.post("/", async (req: Request, res: Response) => {
+router.post("/", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const parsed = createIngredientSchema.safeParse(req.body);
 
     if (!parsed.success) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid ingredient data",
-        details: parsed.error.flatten(),
-      });
+      throw new AppError(
+        "INGREDIENT_INVALID_DATA",
+        parsed.error.flatten()
+      );
     }
 
     const { name } = parsed.data;
 
     await addIngredient(name);
+
     apiLogger.info(`Ingredient "${name}" created successfully`);
 
     res.status(201).json({
@@ -60,29 +57,23 @@ router.post("/", async (req: Request, res: Response) => {
       message: `Ingredient "${name}" created successfully`,
     });
   } catch (err) {
-    apiLogger.error("Error creating ingredient:", { error: err });
-    res.status(500).json({
-      success: false,
-      error: "Failed to create ingredient",
-      details: (err as Error).message,
-    });
+    if (err instanceof AppError) return next(err);
+    next(new AppError("INGREDIENT_CREATE_FAILED", err));
   }
 });
 
 /**
  * PUT /api/ingredients
- * Rename an ingredient
  */
-router.put("/", async (req: Request, res: Response) => {
+router.put("/", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const parsed = updateIngredientSchema.safeParse(req.body);
 
     if (!parsed.success) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid ingredient rename data",
-        details: parsed.error.flatten(),
-      });
+      throw new AppError(
+        "INGREDIENT_INVALID_RENAME_DATA",
+        parsed.error.flatten()
+      );
     }
 
     const { oldName, newName } = parsed.data;
@@ -90,82 +81,56 @@ router.put("/", async (req: Request, res: Response) => {
     const success = await updateIngredientName(oldName, newName);
 
     if (!success) {
-      apiLogger.warn(`Ingredient "${oldName}" not found for rename`);
-      return res.status(404).json({
-        success: false,
-        error: `Ingredient "${oldName}" not found`,
-      });
+      throw new AppError("INGREDIENT_NOT_FOUND", { oldName });
     }
 
     apiLogger.info(`Ingredient renamed from "${oldName}" to "${newName}"`);
 
-    res.status(200).json({
+    res.json({
       success: true,
       message: `Ingredient "${oldName}" renamed to "${newName}"`,
     });
   } catch (err) {
-    apiLogger.error("Error updating ingredient:", { error: err });
-    res.status(500).json({
-      success: false,
-      error: "Failed to rename ingredient",
-      details: (err as Error).message,
-    });
+    if (err instanceof AppError) return next(err);
+    next(new AppError("INGREDIENT_RENAME_FAILED", err));
   }
 });
 
 /**
  * DELETE /api/ingredients/:name
- * Delete an ingredient
  */
-router.delete("/:name", async (req: Request, res: Response) => {
-  try {
-    const parsed = deleteIngredientParamsSchema.safeParse(req.params);
+router.delete(
+  "/:name",
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const parsed = deleteIngredientParamsSchema.safeParse(req.params);
 
-    if (!parsed.success) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid ingredient name",
-        details: parsed.error.flatten(),
+      if (!parsed.success) {
+        throw new AppError(
+          "INGREDIENT_INVALID_NAME",
+          parsed.error.flatten()
+        );
+      }
+
+      const { name } = parsed.data;
+
+      const success = await deleteIngredient(name);
+
+      if (!success) {
+        throw new AppError("INGREDIENT_NOT_FOUND", { name });
+      }
+
+      apiLogger.info(`Ingredient "${name}" deleted successfully`);
+
+      res.json({
+        success: true,
+        message: `Ingredient "${name}" deleted successfully`,
       });
+    } catch (err) {
+      if (err instanceof AppError) return next(err);
+      next(new AppError("INGREDIENT_DELETE_FAILED", err));
     }
-
-    const { name } = parsed.data;
-
-    const success = await deleteIngredient(name);
-    if (!success) {
-      apiLogger.warn(`Attempted to delete non-existent ingredient "${name}"`);
-      return res.status(404).json({
-        success: false,
-        error: `Ingredient "${name}" not found`,
-      });
-    }
-
-    apiLogger.info(`Ingredient "${name}" deleted successfully`);
-
-    res.status(200).json({
-      success: true,
-      message: `Ingredient "${name}" deleted successfully`,
-    });
-  } catch (err) {
-    apiLogger.error("Error deleting ingredient:", { error: err });
-    res.status(500).json({
-      success: false,
-      error: "Failed to delete ingredient",
-      details: (err as Error).message,
-    });
   }
-});
-
-/**
- * Local error handler
- */
-router.use((err: any, req: Request, res: Response, next: NextFunction) => {
-  apiLogger.error("Unhandled error in /api/ingredients route:", { error: err });
-  res.status(500).json({
-    success: false,
-    error: "Internal server error in ingredients route",
-    details: (err as Error).message,
-  });
-});
+);
 
 export default router;

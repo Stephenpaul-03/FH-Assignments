@@ -39,6 +39,19 @@ The project also includes a **REST API version**, built using **Node.js + Expres
   * Every Prisma function from `utils-db.ts` maps directly to an HTTP route.
   * Includes a **Postman collection** for automated endpoint testing.
 
+* ### **Validation**
+
+  * Zod-powered input validation across all routes for reliable API behavior.
+  * Every request body, params, and query is validated before reaching business logic.
+
+* ### **Error Handling**
+
+  * Centralized error management using a global AppError system.
+  * All API errors return consistent JSON: code, message, http, and details.
+  * Custom error codes defined in one file for easy maintenance and extension.
+  * Automatic mapping of validation, database, and logic failures to structured responses.
+  * Unified global error handler with Winston logging for clean, production-ready logs.
+
 ## Tech Stack
 
 | Layer         | Tool        |
@@ -47,6 +60,8 @@ The project also includes a **REST API version**, built using **Node.js + Expres
 | CLI Framework | Inquirer.js |
 | Web Framework | Express     |
 | ORM           | Prisma      |
+| Validation    | Zod         |
+| Logging       | Winston      |
 | Database      | MySQL       |
 | Runtime       | Node.js     |
 
@@ -225,12 +240,30 @@ mysql -u root -p crud_sim < ../dataset.sql
 │   │   ├── ingredients.services.ts
 │   │   ├── item.services.ts
 │   │   └── subcategory.services.ts
+|   ├── errors
+│   │   ├── appError.ts
+│   │   ├── errorCodes.ts
+│   │   ├── errorHandler.ts
+│   │   └── errorInfo.ts
 │   ├── routes
 │   │   ├── addons.ts
 │   │   ├── categories.ts
 │   │   ├── ingredients.ts
 │   │   ├── items.ts
 │   │   └── subcategories.ts
+│   ├── utils
+│   │   ├── logger.ts
+│   ├── zod
+│   │   ├── api
+│   │   |    ├── api.addon.schema.ts
+│   │   |    ├── api.category.schema.ts
+│   │   |    ├── api.ingredient.schema.ts
+│   │   |    ├── api.item.schema.ts
+│   │   |    └── api.subcategory.schema.ts
+│   │   ├── cli
+│   │   |    ├── cli.common.schema.ts
+│   │   |    ├── cli.item.schema.ts
+│   │   |    ├── cli.update.schema.ts
 │   ├── index.ts
 │   └── server.ts
 ├── tsconfig.json
