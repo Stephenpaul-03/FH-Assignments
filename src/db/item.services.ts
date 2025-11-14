@@ -10,11 +10,15 @@ import {
   mapItemRecord,
   NewItem,
 } from "./dbUtils";
-import { dbLogger } from "../utils/logger"; // adjust path if needed
+import { dbLogger } from "../utils/logger";
 
 export const addItem = async (item: NewItem): Promise<void> => {
   try {
-    if (!item?.name || !item?.category) {
+    if (!item) {
+      throw new Error("Item must include at least a name and category");
+    }
+
+    if (!item.name || !item.category) {
       throw new Error("Item must include at least a name and category");
     }
 

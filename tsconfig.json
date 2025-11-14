@@ -1,15 +1,11 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "strict": true,
-    "noImplicitAny": false,
+    "module": "commonjs",
+    "isolatedModules": true,
     "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "moduleResolution": "node",
+    "target": "es2018",
+    "skipLibCheck": true
   },
-  "include": [
-    "src/**/*.ts"
-, "src/utils.ts", "operations/createItem.ts", "cli.ts"  ]
+  "include": ["src", "**/*.ts"]
 }

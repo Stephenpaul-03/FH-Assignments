@@ -4,7 +4,7 @@ import {
   ensureSubcategory,
   prisma,
 } from "./dbUtils";
-import { dbLogger } from "../utils/logger"; // adjust path if needed
+import { dbLogger } from "../utils/logger";
 
 export const addSubcategory = async (
   category: string,

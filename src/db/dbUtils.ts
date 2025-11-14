@@ -1,5 +1,3 @@
-// -------------------- PRISMA CLIENT --------------------
-
 import { PrismaClient } from "@prisma/client";
 import { dbLogger } from "../utils/logger";
 

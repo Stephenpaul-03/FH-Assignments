@@ -6,7 +6,6 @@ export const addIngredient = async (ingredient: string): Promise<void> => {
     if (!ingredient || typeof ingredient !== "string") {
       throw new Error("Invalid ingredient name provided");
     }
-
     await ensureEntity("ingredient", ingredient);
     dbLogger.info(`Ingredient added successfully: ${ingredient}`);
   } catch (err) {
