@@ -1,6 +1,11 @@
 import React from 'react';
-import { TextInput, View, useColorScheme } from 'react-native';
-import { styles, darkStyles } from '../Styles';
+import {
+  TextInput,
+  View,
+  StyleSheet,
+  Platform,
+  useColorScheme,
+} from 'react-native';
 
 interface Props {
   label: string;
@@ -8,6 +13,7 @@ interface Props {
   onChangeText: (v: string) => void;
   keyboardType?: any;
   containerStyle?: any;
+  inputStyle?: any;
 }
 
 export default function CustomInput({
@@ -15,21 +21,70 @@ export default function CustomInput({
   value,
   onChangeText,
   keyboardType,
-  containerStyle
+  containerStyle,
+  inputStyle,
 }: Props) {
   const scheme = useColorScheme();
-  const s = scheme === 'dark' ? darkStyles : styles;
+  const isDark = scheme === 'dark';
+
+  const lightShadow = Platform.select({
+    ios: {
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.06,
+      shadowRadius: 8,
+    },
+    android: {
+      elevation: 3,
+    },
+    default: {},
+  });
+
+  const inputBaseStyle = isDark
+    ? themedStyles.inputDark
+    : { ...themedStyles.inputLight, ...lightShadow };
+
+  const finalInputStyle = [inputBaseStyle, inputStyle];
+  const placeholderColor = isDark ? '#888' : '#777';
 
   return (
     <View style={containerStyle}>
       <TextInput
-        style={s.input}
+        style={finalInputStyle}
         value={value}
         onChangeText={onChangeText}
         placeholder={label}
-        placeholderTextColor={scheme === 'dark' ? '#888' : '#777'}
+        placeholderTextColor={placeholderColor}
         keyboardType={keyboardType}
       />
     </View>
   );
 }
+
+const themedStyles = StyleSheet.create({
+  inputLight: {
+    borderWidth: 1,
+    borderColor: '#e6e9ef',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginBottom: 14,
+    backgroundColor: '#fff',
+    color: '#222',
+    height: 48,
+    justifyContent: 'center',
+  },
+
+  inputDark: {
+    borderWidth: 1,
+    borderColor: '#162028',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginBottom: 14,
+    backgroundColor: '#0f1316',
+    color: '#fff',
+    height: 48,
+    justifyContent: 'center',
+  },
+});

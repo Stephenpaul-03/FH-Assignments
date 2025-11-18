@@ -62,44 +62,6 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
 
-  input: {
-    borderWidth: 1,
-    borderColor: '#e6e9ef',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginBottom: 14,
-    backgroundColor: '#fff',
-    color: '#222',
-    height: 48,
-    justifyContent: 'center',
-    ...baseShadow,
-  },
-
-  pickerWrapper: {
-    borderWidth: 1,
-    borderColor: '#e6e9ef',
-    borderRadius: 12,
-    backgroundColor: '#fff',
-    marginBottom: 14,
-    height: 48,
-    overflow: 'hidden',
-    justifyContent: 'center',
-    ...baseShadow,
-  },
-
-  countryPickerWrapper: {
-    borderWidth: 1,
-    borderColor: '#e6e9ef',
-    borderRadius: 12,
-    backgroundColor: '#fff',
-    width: 96,
-    height: 48,
-    overflow: 'hidden',
-    justifyContent: 'center',
-    ...baseShadow,
-  },
-
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -122,22 +84,6 @@ export const styles = StyleSheet.create({
     color: '#0b73ff',
     fontWeight: '700',
   },
-  button: {
-  backgroundColor: '#0b73ff',
-  paddingVertical: 14,
-  borderRadius: 12,
-  alignItems: 'center',
-  justifyContent: 'center',
-  marginTop: 10,
-  ...baseShadow,
-},
-
-buttonText: {
-  color: '#fff',
-  fontSize: 16,
-  fontWeight: '600',
-},
-
 
   ageBox: {
     width: 72,
@@ -215,6 +161,81 @@ buttonText: {
   ruleText: {
     color: '#333',
   },
+  progressContainer: {
+  flexDirection: 'row',
+  justifyContent: 'center',
+  marginBottom: 20,
+},
+
+progressDot: {
+  width: 12,
+  height: 12,
+  borderRadius: 6,
+  marginHorizontal: 6,
+  backgroundColor: '#aaa',
+},
+
+progressDotActive: {
+  backgroundColor: '#007bff',
+},
+
+fadeWrapper: {
+  width: '100%',
+},
+
+modalCloseButton: {
+  marginTop: 20,
+},
+flex1: {
+  flex: 1,
+},
+
+flex1MarginRight8: {
+  flex: 1,
+  marginRight: 8,
+},
+
+marginRight12: {
+  marginRight: 12,
+},
+
+rowCenterAligned: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginBottom: 14,
+},pillGroup: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  marginVertical: 10,
+},
+
+sectionTitleWithTopMargin: {
+  fontSize: 18,
+  fontWeight: '600',
+  marginBottom: 10,
+  color: '#222',
+  marginTop: 20,
+},
+
+rowSpaceBetweenTop20: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  marginTop: 20,
+  marginBottom: 14,
+},
+
+
+flex1MarginLeft8: {
+  flex: 1,
+  marginLeft: 8,
+},
+
+reviewContainer: {
+  marginTop: 10,
+},
+
+
 });
 
 export const darkStyles = StyleSheet.create({
@@ -226,7 +247,7 @@ export const darkStyles = StyleSheet.create({
   },
 
   innerContainer: {
-    flex: 1,
+    flex: 0
   },
 
   title: {
@@ -259,43 +280,11 @@ export const darkStyles = StyleSheet.create({
 
   rowEven: {
     flexDirection: 'row',
-    marginBottom: 14,
+    gap: 8,
   },
 
-  input: {
-    borderWidth: 1,
-    borderColor: '#162028',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginBottom: 14,
-    backgroundColor: '#0f1316',
-    color: '#fff',
-    height: 48,
-    justifyContent: 'center',
-  },
-
-  pickerWrapper: {
-    borderWidth: 1,
-    borderColor: '#162028',
-    borderRadius: 12,
-    backgroundColor: '#0f1316',
-    marginBottom: 14,
-    height: 48,
-    overflow: 'hidden',
-    justifyContent: 'center',
-  },
-
-  countryPickerWrapper: {
-    borderWidth: 1,
-    borderColor: '#162028',
-    borderRadius: 12,
-    backgroundColor: '#0f1316',
-    marginRight: 10,
-    width: 96,
-    height: 48,
-    overflow: 'hidden',
-    justifyContent: 'center',
+  flexItem: {
+    flex: 1,
   },
 
   row: {
@@ -320,21 +309,6 @@ export const darkStyles = StyleSheet.create({
     color: '#5fb0ff',
     fontWeight: '700',
   },
-  button: {
-  backgroundColor: '#0b73ff',
-  paddingVertical: 14,
-  borderRadius: 12,
-  alignItems: 'center',
-  justifyContent: 'center',
-  marginTop: 10,
-},
-
-buttonText: {
-  color: '#fff',
-  fontSize: 16,
-  fontWeight: '600',
-},
-
 
   ageBox: {
     width: 72,
@@ -410,4 +384,77 @@ buttonText: {
   ruleText: {
     color: '#d8dbe0',
   },
+  progressContainer: {
+  flexDirection: 'row',
+  justifyContent: 'center',
+  marginBottom: 20,
+},
+
+progressDot: {
+  width: 12,
+  height: 12,
+  borderRadius: 6,
+  marginHorizontal: 6,
+  backgroundColor: '#444',
+},
+
+progressDotActive: {
+  backgroundColor: '#0b73ff',
+},
+
+fadeWrapper: {
+  width: '100%',
+},
+
+modalCloseButton: {
+  marginTop: 20,
+},
+flex1: {
+  flex: 1,
+},
+
+flex1MarginRight8: {
+  flex: 1,
+  marginRight: 8,
+},
+
+marginRight12: {
+  marginRight: 12,
+},
+
+rowCenterAligned: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginBottom: 14,
+},
+pillGroup: {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  marginVertical: 10,
+},
+
+sectionTitleWithTopMargin: {
+  fontSize: 18,
+  fontWeight: '600',
+  marginBottom: 10,
+  color: '#fff',
+  marginTop: 20,
+},
+
+rowSpaceBetweenTop20: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  marginTop: 20,
+  marginBottom: 14,
+},
+
+
+flex1MarginLeft8: {
+  flex: 1,
+  marginLeft: 8,
+},
+reviewContainer: {
+  marginTop: 10,
+},
 });
