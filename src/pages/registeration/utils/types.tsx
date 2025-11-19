@@ -17,7 +17,7 @@ export type Step2Props = {
   s: any;
 
   action: string;
-  entity:string;
+  entity: string;
   form: Record<string, any>;
   setForm: (f: Record<string, any>) => void;
 
@@ -42,13 +42,17 @@ export type Step2AddProps = {
   update: (field: string, value: any) => void;
 };
 
-
 export type Step2UpdateProps = {
   s: any;
   entity: string;
   form: Record<string, any>;
   setForm: (f: Record<string, any>) => void;
   update: (field: string, value: any) => void;
+  categories: any[];
+  subcategories: any[];
+  ingredients: any[];
+  addons: any[];
+  items: any[];
 };
 
 export type Step2DeleteProps = {
@@ -59,8 +63,8 @@ export type Step2DeleteProps = {
 };
 
 export type EntityType =
-  | "category"
-  | "subcategory"
-  | "ingredient"
-  | "addon"
-  | "item";
+  | 'category'
+  | 'subcategory'
+  | 'ingredient'
+  | 'addon'
+  | 'item';

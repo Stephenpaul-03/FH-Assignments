@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import Button from '../../components/button';
-import { Step3Props } from './types';
+import Button from '../../../components/button';
+import { Step3Props } from '../utils/types';
 
 export default function Step3({
   s,

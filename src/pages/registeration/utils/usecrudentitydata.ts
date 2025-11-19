@@ -1,7 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { api } from "./crud";
 
-// VALID KEYS
 type CacheKey = "categories" | "subcategories" | "ingredients" | "addons" | "items";
 
 export function useCrudEntityData(entity: string) {

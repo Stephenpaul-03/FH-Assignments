@@ -3,9 +3,9 @@ import { View, Text, ScrollView, Animated, useColorScheme } from 'react-native';
 
 import { styles, darkStyles } from './styles';
 
-import Step1 from './step1';
-import Step2 from './step2';
-import Step3 from './step3';
+import Step1 from './step1/step1';
+import Step2 from './step2/step2';
+import Step3 from './step3/step3';
 import { showToast } from '../../components/toast';
 
 export default function CrudWizard() {
@@ -33,8 +33,8 @@ export default function CrudWizard() {
 
   const validateStep1 = () => {
     const missing = [];
-    if (!action) missing.push('Action');
-    if (!entity) missing.push('Entity type');
+    if (!action) missing.push('Action to Perform');
+    if (!entity) missing.push('Entity to Perfom the action on');
     return missing;
   };
 

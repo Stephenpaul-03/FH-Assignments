@@ -5,7 +5,8 @@ import {
   StyleSheet,
   ViewStyle,
   TextStyle,
-  Platform
+  Platform,
+  StyleProp
 } from "react-native";
 import { useTheme } from "../utils/usetheme";
 
@@ -13,9 +14,10 @@ export type PillProps = {
   label: string;
   selected: boolean;
   onPress: () => void;
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
 };
+
 
 export default function Pill({
   label,
