@@ -1,5 +1,5 @@
 import Toast, { BaseToast, ErrorToast } from "react-native-toast-message";
-import { StyleSheet, ViewStyle, TextStyle } from "react-native";
+import { StyleSheet, ViewStyle, TextStyle, Appearance } from "react-native";
 
 type ToastTheme = "dark" | "light";
 
@@ -10,19 +10,49 @@ export type ToastProps = {
   theme?: ToastTheme;
 };
 
+function detectTheme(): ToastTheme {
+  const scheme = Appearance.getColorScheme();
+  return scheme === "dark" ? "dark" : "light";
+}
+
+function renderToast(Component: any, props: any) {
+  const theme = (props.props?.theme ?? "light") as ToastTheme;
+  const t = themedStyles[theme];
+
+  const toastContainerStyle = [baseStyles.container, t.container];
+
+  return (
+    <Component
+      {...props}
+      style={toastContainerStyle}
+      text1Style={t.text1}
+      text2Style={t.text2}
+    />
+  );
+}
+
 export function showToast({
   type = "info",
   title,
   message,
-  theme = "light",
+  theme,
 }: ToastProps) {
   Toast.show({
     type,
     text1: title,
     text2: message,
-    props: { theme },
+    props: {
+      theme: theme ?? detectTheme(),
+    },
   });
 }
+
+
+export const toastConfig = {
+  success: (props: any) => renderToast(BaseToast, props),
+  error: (props: any) => renderToast(ErrorToast, props),
+  info: (props: any) => renderToast(BaseToast, props),
+};
 
 const themedStyles = {
   light: StyleSheet.create({
@@ -69,25 +99,3 @@ const baseStyles = StyleSheet.create({
     borderRadius: 10,
   } as ViewStyle,
 });
-
-function renderToast(Component: any, props: any) {
-  const theme = (props.props?.theme ?? "light") as ToastTheme;
-  const t = themedStyles[theme];
-
-  const toastContainerStyle = [baseStyles.container, t.container];
-
-  return (
-    <Component
-      {...props}
-      style={toastContainerStyle}
-      text1Style={t.text1}
-      text2Style={t.text2}
-    />
-  );
-}
-
-export const toastConfig = {
-  success: (props: any) => renderToast(BaseToast, props),
-  error: (props: any) => renderToast(ErrorToast, props),
-  info: (props: any) => renderToast(BaseToast, props),
-};

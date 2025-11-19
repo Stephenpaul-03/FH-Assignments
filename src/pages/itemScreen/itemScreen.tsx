@@ -4,19 +4,13 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  ActivityIndicator,
   useColorScheme,
-  ToastAndroid,
-  Alert,
-  TouchableOpacity,
-  Platform,
+  TouchableOpacity
 } from 'react-native';
-import axios from 'axios';
 
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '../../redux/store';
-import { setCategories, clearCategories } from '../../redux/categoriesSlice';
-import { setItems, clearItems } from '../../redux/itemsSlice';
+
 import Accordion from '../../components/accordion';
 import SubAccordion from '../../components/subaccordion';
 import Items from '../../components/item';
@@ -24,7 +18,8 @@ import Modal from '../../components/modal';
 import ItemDetails from '../../components/itemDetails';
 import Button from '../../components/button';
 
-const API = 'http://localhost:4000/api';
+import { getMenuData } from "./api";
+import ServerStatus from './serverstatus';
 
 export default function ItemsScreen() {
   const scheme = useColorScheme();
@@ -47,45 +42,13 @@ export default function ItemsScreen() {
     text: isDark ? '#e9eef8' : '#1c1d1f',
     muted: isDark ? '#9aa4b2' : '#6b7280',
     border: isDark ? '#1f2937' : '#e7e9ef',
-    accent: '#0b73ff',
-  };
-
-  const showToast = (msg: string) => {
-    if (Platform.OS === 'android') ToastAndroid.show(msg, ToastAndroid.SHORT);
-    else Alert.alert(msg);
+    accent: '#0b73ff'
   };
 
   const fetchData = async () => {
     setLoading(true);
-    setServerDown(false);
-
-    try {
-      const [catRes, itemRes] = await Promise.all([
-        axios.get(`${API}/categories`),
-        axios.get(`${API}/items`),
-      ]);
-
-      const cats = Array.isArray(catRes.data) ? catRes.data : catRes.data?.data;
-      const its = Array.isArray(itemRes.data)
-        ? itemRes.data
-        : itemRes.data?.data;
-
-      if (!Array.isArray(cats) || !Array.isArray(its)) {
-        dispatch(clearCategories());
-        dispatch(clearItems());
-        setServerDown(true);
-        showToast('Server returned unexpected data');
-      } else {
-        dispatch(setCategories(cats));
-        dispatch(setItems(its));
-      }
-    } catch (e) {
-      dispatch(clearCategories());
-      dispatch(clearItems());
-      setServerDown(true);
-      showToast('Server unreachable');
-    }
-
+    const result = await getMenuData(dispatch);
+    setServerDown(!result.ok);
     setLoading(false);
   };
 
@@ -106,34 +69,13 @@ export default function ItemsScreen() {
           </Text>
         </TouchableOpacity>
       </View>
-
-      {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.accent} />
-          <Text style={[styles.muted, { color: colors.muted, marginTop: 8 }]}>
-            Loading…
-          </Text>
-        </View>
-      ) : serverDown ? (
-        <View style={styles.center}>
-          <Text style={[styles.headerText, { color: colors.text }]}>
-            Server offline
-          </Text>
-          <Text
-            style={[
-              styles.muted,
-              { color: colors.muted, textAlign: 'center', marginTop: 6 },
-            ]}
-          >
-            Start backend or reconnect device, then retry.
-          </Text>
-          <Button
-            title="Retry"
-            onPress={fetchData}
-            style={{ width: 160, marginTop: 12 }}
-          />
-        </View>
-      ) : (
+      <ServerStatus
+        loading={loading}
+        serverDown={serverDown}
+        colors={colors}
+        onRetry={fetchData}
+      />
+      {!loading && !serverDown && (
         <ScrollView contentContainerStyle={{ padding: 14 }}>
           {categories.map(cat => (
             <Accordion
@@ -152,7 +94,7 @@ export default function ItemsScreen() {
                   open={openSubcategory === sub.id}
                   onPress={() =>
                     setOpenSubcategory(
-                      openSubcategory === sub.id ? null : sub.id,
+                      openSubcategory === sub.id ? null : sub.id
                     )
                   }
                 >
@@ -205,14 +147,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'center'
   },
-  headerText: { fontSize: 22, fontWeight: '700' },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  muted: { fontSize: 13 },
+  headerText: { fontSize: 22, fontWeight: '700' }
 });

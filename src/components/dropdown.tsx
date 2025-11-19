@@ -1,7 +1,7 @@
-import React from 'react';
-import { View, Text, StyleSheet, Platform } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
-import { useColorScheme } from 'react-native';
+import React from "react";
+import { View, StyleSheet, Platform } from "react-native";
+import { Picker } from "@react-native-picker/picker";
+import { useTheme } from "../utils/usetheme";
 
 interface Props {
   label?: string;
@@ -21,14 +21,13 @@ export default function Dropdown({
   containerStyle,
   small,
   wrapperStyle,
-  pickerStyle
+  pickerStyle,
 }: Props) {
-  const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
+  const { theme, isDark } = useTheme();
 
   const lightShadow = Platform.select({
     ios: {
-      shadowColor: '#000',
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 8,
@@ -39,80 +38,45 @@ export default function Dropdown({
     default: {},
   });
 
-  const wrapperBaseStyle = isDark
-    ? themedStyles.wrapperDark
-    : { ...themedStyles.wrapperLight, ...lightShadow };
+  const wrapperStyleBase = {
+    borderWidth: 1,
+    borderColor: theme.border,
+    borderRadius: 12,
+    backgroundColor: theme.background,
+    height: 48,
+    marginBottom: 14,
+    overflow: "hidden",
+    justifyContent: "center",
+    ...(isDark ? {} : lightShadow),
+  };
 
-  const wrapperWidthStyle = small
-    ? themedStyles.smallWrapper
-    : themedStyles.fullWrapper;
+  const widthStyle = small
+    ? { width: 96 }
+    : { width: "100%" };
 
-  const finalWrapperStyle = [wrapperBaseStyle, wrapperWidthStyle, wrapperStyle];
-  const finalPickerStyle = [
-    isDark ? themedStyles.pickerDark : themedStyles.pickerLight,
-    pickerStyle,
-  ];
+  const basePickerStyle = {
+    color: theme.text,
+    width: "100%",
+  };
 
-  const dropdownIconColor = isDark ? '#fff' : '#000';
-
-  const renderedItems = items.map((item, index) => (
-    <Picker.Item key={index} label={item.label} value={item.value} />
-  ));
+  const dropdownIconColor = theme.text;
 
   return (
     <View style={containerStyle}>
-      <View style={finalWrapperStyle}>
+      <View style={[wrapperStyleBase, widthStyle, wrapperStyle]}>
         <Picker
           selectedValue={selectedValue}
           onValueChange={onValueChange}
           dropdownIconColor={dropdownIconColor}
-          style={finalPickerStyle}
+          style={[basePickerStyle, pickerStyle]}
         >
-          {renderedItems}
+          {items.map((item, index) => (
+            <Picker.Item key={index} label={item.label} value={item.value} />
+          ))}
         </Picker>
       </View>
     </View>
   );
 }
 
-const themedStyles = StyleSheet.create({
-  wrapperLight: {
-    borderWidth: 1,
-    borderColor: '#e6e9ef',
-    borderRadius: 12,
-    backgroundColor: '#fff',
-    height: 48,
-    marginBottom: 14,
-    overflow: 'hidden',
-    justifyContent: 'center',
-  },
-
-  wrapperDark: {
-    borderWidth: 1,
-    borderColor: '#162028',
-    borderRadius: 12,
-    backgroundColor: '#0f1316',
-    height: 48,
-    marginBottom: 14,
-    overflow: 'hidden',
-    justifyContent: 'center',
-  },
-
-  smallWrapper: {
-    width: 96,
-  },
-
-  fullWrapper: {
-    width: '100%',
-  },
-
-  pickerLight: {
-    color: '#222',
-    width: '100%',
-  },
-
-  pickerDark: {
-    color: '#fff',
-    width: '100%',
-  },
-});
+const styles = StyleSheet.create({});

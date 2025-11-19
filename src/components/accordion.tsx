@@ -1,30 +1,24 @@
-import React, { ReactNode } from "react"
-import { TouchableOpacity, Text, StyleSheet, useColorScheme } from "react-native"
+import React, { ReactNode } from "react";
+import { TouchableOpacity, Text, StyleSheet } from "react-native";
 import Animated, {
   Layout,
   FadeIn,
   FadeOut,
   useAnimatedStyle,
   withTiming,
-} from "react-native-reanimated"
+} from "react-native-reanimated";
+
+import { useTheme } from "../utils/usetheme";
 
 interface AccordionProps {
-  title: string
-  open: boolean
-  onPress: () => void
-  children?: ReactNode
+  title: string;
+  open: boolean;
+  onPress: () => void;
+  children?: ReactNode;
 }
 
 export default function Accordion({ title, open, onPress, children }: AccordionProps) {
-  const scheme = useColorScheme()
-  const isDark = scheme === "dark"
-
-  const colors = {
-    card: isDark ? "#0f1113" : "#ffffff",
-    text: isDark ? "#e9eef8" : "#1c1d1f",
-    border: isDark ? "#1f2937" : "#e7e9ef",
-    muted: isDark ? "#9aa4b2" : "#6b7280",
-  }
+  const { theme } = useTheme();
 
   const chevronStyle = useAnimatedStyle(() => ({
     transform: [
@@ -32,24 +26,27 @@ export default function Accordion({ title, open, onPress, children }: AccordionP
         rotate: withTiming(open ? "90deg" : "0deg", { duration: 150 }),
       },
     ],
-  }))
+  }));
 
   return (
     <Animated.View
       layout={Layout.springify()}
       style={[
         styles.container,
-        { backgroundColor: colors.card, borderColor: colors.border },
+        {
+          backgroundColor: theme.background,
+          borderColor: theme.border,
+        },
       ]}
     >
       <TouchableOpacity style={styles.header} onPress={onPress}>
-        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+        <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
 
         <Animated.Text
           style={[
             styles.chevron,
             chevronStyle,
-            { color: colors.muted, transform: [{ rotate: open ? "90deg" : "0deg" }] },
+            { color: theme.muted },
           ]}
         >
           ▶
@@ -67,7 +64,7 @@ export default function Accordion({ title, open, onPress, children }: AccordionP
         </Animated.View>
       )}
     </Animated.View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
@@ -94,4 +91,4 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingLeft: 20,
   },
-})
+});

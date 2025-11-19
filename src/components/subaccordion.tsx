@@ -1,29 +1,23 @@
-import React, { ReactNode } from "react"
-import { TouchableOpacity, Text, StyleSheet, useColorScheme } from "react-native"
+import React, { ReactNode } from "react";
+import { TouchableOpacity, Text, StyleSheet } from "react-native";
 import Animated, {
   Layout,
   FadeIn,
   FadeOut,
   useAnimatedStyle,
   withTiming,
-} from "react-native-reanimated"
+} from "react-native-reanimated";
+import { useTheme } from "../utils/usetheme";
 
 interface Props {
-  title: string
-  open: boolean
-  onPress: () => void
-  children?: ReactNode
+  title: string;
+  open: boolean;
+  onPress: () => void;
+  children?: ReactNode;
 }
 
 export default function SubAccordion({ title, open, onPress, children }: Props) {
-  const scheme = useColorScheme()
-  const isDark = scheme === "dark"
-
-  const colors = {
-    card: "transparent",
-    text: isDark ? "#e9eef8" : "#1c1d1f",
-    muted: isDark ? "#9aa4b2" : "#6b7280",
-  }
+  const { theme } = useTheme();
 
   const chevronStyle = useAnimatedStyle(() => ({
     transform: [
@@ -31,14 +25,16 @@ export default function SubAccordion({ title, open, onPress, children }: Props) 
         rotate: withTiming(open ? "90deg" : "0deg", { duration: 150 }),
       },
     ],
-  }))
+  }));
 
   return (
     <Animated.View layout={Layout.springify()} style={styles.container}>
       <TouchableOpacity style={styles.header} onPress={onPress}>
-        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+        <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
 
-        <Animated.Text style={[styles.chevron, chevronStyle, { color: colors.muted }]}>
+        <Animated.Text
+          style={[styles.chevron, chevronStyle, { color: theme.muted }]}
+        >
           ▶
         </Animated.Text>
       </TouchableOpacity>
@@ -54,7 +50,7 @@ export default function SubAccordion({ title, open, onPress, children }: Props) 
         </Animated.View>
       )}
     </Animated.View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
@@ -79,4 +75,4 @@ const styles = StyleSheet.create({
     paddingLeft: 12,
     paddingTop: 4,
   },
-})
+});

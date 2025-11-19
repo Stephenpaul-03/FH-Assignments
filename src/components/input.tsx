@@ -1,11 +1,11 @@
-import React from 'react';
+import React from "react";
 import {
   TextInput,
   View,
   StyleSheet,
   Platform,
-  useColorScheme,
-} from 'react-native';
+} from "react-native";
+import { useTheme } from "../utils/usetheme";
 
 interface Props {
   label: string;
@@ -24,12 +24,10 @@ export default function CustomInput({
   containerStyle,
   inputStyle,
 }: Props) {
-  const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
-
+  const { theme, isDark } = useTheme();
   const lightShadow = Platform.select({
     ios: {
-      shadowColor: '#000',
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.06,
       shadowRadius: 8,
@@ -40,12 +38,23 @@ export default function CustomInput({
     default: {},
   });
 
-  const inputBaseStyle = isDark
-    ? themedStyles.inputDark
-    : { ...themedStyles.inputLight, ...lightShadow };
+  const baseInputStyle = {
+    borderWidth: 1,
+    borderColor: theme.border,
+    backgroundColor: theme.background,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginBottom: 14,
+    height: 48,
+    color: theme.text,
+    justifyContent: "center",
+    ...(isDark ? {} : lightShadow),
+  };
 
-  const finalInputStyle = [inputBaseStyle, inputStyle];
-  const placeholderColor = isDark ? '#888' : '#777';
+  const finalInputStyle = [baseInputStyle, inputStyle];
+
+  const placeholderColor = theme.muted;
 
   return (
     <View style={containerStyle}>
@@ -61,30 +70,4 @@ export default function CustomInput({
   );
 }
 
-const themedStyles = StyleSheet.create({
-  inputLight: {
-    borderWidth: 1,
-    borderColor: '#e6e9ef',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginBottom: 14,
-    backgroundColor: '#fff',
-    color: '#222',
-    height: 48,
-    justifyContent: 'center',
-  },
-
-  inputDark: {
-    borderWidth: 1,
-    borderColor: '#162028',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginBottom: 14,
-    backgroundColor: '#0f1316',
-    color: '#fff',
-    height: 48,
-    justifyContent: 'center',
-  },
-});
+const styles = StyleSheet.create({});

@@ -6,8 +6,9 @@ import {
   Platform,
   ViewStyle,
   TextStyle,
-  useColorScheme,
 } from "react-native";
+
+import { useTheme } from "../utils/usetheme";
 
 export type DateInputProps = {
   value: Date | null;
@@ -24,8 +25,7 @@ export default function DateInput({
   containerStyle,
   textStyle,
 }: DateInputProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
+  const { theme, isDark } = useTheme();
 
   const lightShadow = Platform.select({
     ios: {
@@ -40,70 +40,31 @@ export default function DateInput({
     default: {},
   });
 
-  const inputBaseStyle = isDark
-    ? themedStyles.inputDark
-    : { ...themedStyles.inputLight, ...lightShadow };
+  const inputBaseStyle: ViewStyle = {
+    borderWidth: 1,
+    borderColor: theme.border,
+    backgroundColor: theme.background,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
+    height: 48,
+    justifyContent: "center",
+    ...(isDark ? {} : lightShadow),
+  };
 
-  const textColorStyle = value
-    ? isDark
-      ? themedStyles.textFilledDark
-      : themedStyles.textFilledLight
-    : isDark
-    ? themedStyles.textPlaceholderDark
-    : themedStyles.textPlaceholderLight;
-
-  const inputContainerStyle = [inputBaseStyle, containerStyle];
-  const finalTextStyle = [textColorStyle, textStyle];
+  const textColorStyle: TextStyle = {
+    color: value ? theme.text : theme.muted,
+  };
 
   return (
     <TouchableOpacity
       onPress={onPress}
-      style={inputContainerStyle}
+      style={[inputBaseStyle, containerStyle]}
       activeOpacity={0.7}
     >
-      <Text style={finalTextStyle}>
+      <Text style={[textColorStyle, textStyle]}>
         {value ? value.toDateString() : placeholder}
       </Text>
     </TouchableOpacity>
   );
 }
-
-const themedStyles = StyleSheet.create({
-  inputLight: {
-    borderWidth: 1,
-    borderColor: "#e6e9ef",
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: "#fff",
-    height: 48,
-    justifyContent: "center",
-  },
-
-  inputDark: {
-    borderWidth: 1,
-    borderColor: "#162028",
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: "#0f1316",
-    height: 48,
-    justifyContent: "center",
-  },
-
-  textFilledLight: {
-    color: "#222",
-  },
-
-  textFilledDark: {
-    color: "#fff",
-  },
-
-  textPlaceholderLight: {
-    color: "#777",
-  },
-
-  textPlaceholderDark: {
-    color: "#888",
-  },
-});

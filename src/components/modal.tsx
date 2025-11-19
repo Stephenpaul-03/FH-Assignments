@@ -1,27 +1,22 @@
-import React, { ReactNode } from "react"
+import React, { ReactNode } from "react";
 import {
   Modal as RNModal,
   StyleSheet,
-  useColorScheme,
   TouchableWithoutFeedback,
   View,
-} from "react-native"
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
+} from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+
+import { useTheme } from "../utils/usetheme";
 
 interface Props {
-  visible: boolean
-  onClose: () => void
-  children: ReactNode
+  visible: boolean;
+  onClose: () => void;
+  children: ReactNode;
 }
 
 export default function Modal({ visible, onClose, children }: Props) {
-  const scheme = useColorScheme()
-  const isDark = scheme === "dark"
-
-  const colors = {
-    overlay: "rgba(0,0,0,0.45)",
-    card: isDark ? "#0f1113" : "#ffffff",
-  }
+  const { theme } = useTheme();
 
   return (
     <RNModal
@@ -33,26 +28,24 @@ export default function Modal({ visible, onClose, children }: Props) {
       <Animated.View
         entering={FadeIn.duration(150)}
         exiting={FadeOut.duration(120)}
-        style={[styles.overlay, { backgroundColor: colors.overlay }]}
+        style={[styles.overlay, { backgroundColor: "rgba(0,0,0,0.45)" }]}
       >
         <TouchableWithoutFeedback onPress={onClose}>
           <View style={styles.flexFill} />
         </TouchableWithoutFeedback>
-
         <Animated.View
           entering={FadeIn.duration(150)}
           exiting={FadeOut.duration(120)}
-          style={[styles.modalBox, { backgroundColor: colors.card }]}
+          style={[styles.modalBox, { backgroundColor: theme.background }]}
         >
           {children}
         </Animated.View>
-
         <TouchableWithoutFeedback onPress={onClose}>
           <View style={styles.flexFill} />
         </TouchableWithoutFeedback>
       </Animated.View>
     </RNModal>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
@@ -70,4 +63,4 @@ const styles = StyleSheet.create({
   flexFill: {
     flex: 1,
   },
-})
+});

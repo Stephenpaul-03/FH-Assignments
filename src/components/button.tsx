@@ -1,5 +1,13 @@
-import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, useColorScheme, ViewStyle, Platform } from 'react-native';
+import React from "react";
+import {
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  ViewStyle,
+  Platform,
+} from "react-native";
+
+import { useTheme } from "../utils/usetheme";
 
 interface Props {
   title: string;
@@ -8,14 +16,13 @@ interface Props {
 }
 
 export default function Button({ title, onPress, style }: Props) {
-  const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
+  const { theme, isDark } = useTheme();
 
-  const lightShadow = Platform.select({
+  const shadow = Platform.select({
     ios: {
-      shadowColor: '#000',
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.06,
+      shadowOpacity: 0.12,
       shadowRadius: 8,
     },
     android: {
@@ -24,41 +31,40 @@ export default function Button({ title, onPress, style }: Props) {
     default: {},
   });
 
-  const buttonBaseStyle = isDark
-    ? themedStyles.buttonDark
-    : { ...themedStyles.buttonLight, ...lightShadow };
+  const lightStyle: ViewStyle = {
+    backgroundColor: theme.accent,
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 10,
+    ...shadow,
+  };
 
-  const buttonContainerStyle = [buttonBaseStyle, style];
+  const darkStyle: ViewStyle = {
+    backgroundColor: "#0a60d0",
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: "#1c2a40",
+  };
+
+  const finalStyle = [isDark ? darkStyle : lightStyle, style];
 
   return (
-    <TouchableOpacity style={buttonContainerStyle} onPress={onPress}>
-      <Text style={themedStyles.buttonText}>{title}</Text>
+    <TouchableOpacity style={finalStyle} onPress={onPress} activeOpacity={0.8}>
+      <Text style={styles.text}>{title}</Text>
     </TouchableOpacity>
   );
 }
 
-const themedStyles = StyleSheet.create({
-  buttonLight: {
-    backgroundColor: '#0b73ff',
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 10,
-  },
-
-  buttonDark: {
-    backgroundColor: '#0b73ff',
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 10,
-  },
-
-  buttonText: {
-    color: '#fff',
+const styles = StyleSheet.create({
+  text: {
+    color: "#fff",
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });

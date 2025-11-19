@@ -1,37 +1,31 @@
-import React from "react"
+import React from "react";
 import {
   TouchableOpacity,
   Text,
   StyleSheet,
-  useColorScheme,
   ViewStyle,
   View
-} from "react-native"
+} from "react-native";
+
+import { useTheme } from "../utils/usetheme";
 
 interface Props {
-  name: string
-  cost: number
-  isveg?: boolean
-  onPress: () => void
-  style?: ViewStyle
+  name: string;
+  cost: number;
+  isveg?: boolean;
+  onPress: () => void;
+  style?: ViewStyle;
 }
 
 export default function Items({ name, cost, isveg, onPress, style }: Props) {
-  const scheme = useColorScheme()
-  const isDark = scheme === "dark"
-
-  const colors = {
-    text: isDark ? "#e9eef8" : "#1c1d1f",
-    muted: isDark ? "#9aa4b2" : "#6b7280",
-    border: isDark ? "#1f2937" : "#e7e9ef",
-  }
+  const { theme } = useTheme();
 
   return (
     <TouchableOpacity
       onPress={onPress}
       style={[
         styles.row,
-        { borderColor: colors.border },
+        { borderColor: theme.border },
         style
       ]}
     >
@@ -44,12 +38,13 @@ export default function Items({ name, cost, isveg, onPress, style }: Props) {
             ]}
           />
         )}
-        <Text style={[styles.name, { color: colors.text }]}>{name}</Text>
+
+        <Text style={[styles.name, { color: theme.text }]}>{name}</Text>
       </View>
 
-      <Text style={[styles.cost, { color: colors.muted }]}>₹{cost}</Text>
+      <Text style={[styles.cost, { color: theme.muted }]}>₹{cost}</Text>
     </TouchableOpacity>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
@@ -82,4 +77,4 @@ const styles = StyleSheet.create({
   cost: {
     fontSize: 14,
   },
-})
+});

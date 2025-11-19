@@ -5,9 +5,9 @@ import {
   StyleSheet,
   ViewStyle,
   TextStyle,
-  Platform,
-  useColorScheme,
+  Platform
 } from "react-native";
+import { useTheme } from "../utils/usetheme";
 
 export type PillProps = {
   label: string;
@@ -24,8 +24,7 @@ export default function Pill({
   style,
   textStyle,
 }: PillProps) {
-  const scheme = useColorScheme();
-  const isDark = scheme === "dark";
+  const { theme, isDark } = useTheme();
 
   const lightShadow = Platform.select({
     ios: {
@@ -40,87 +39,32 @@ export default function Pill({
     default: {},
   });
 
-  const pillBaseStyle = selected
-    ? isDark
-      ? themedStyles.pillSelectedDark
-      : { ...themedStyles.pillSelectedLight, ...lightShadow }
-    : isDark
-    ? themedStyles.pillUnselectedDark
-    : themedStyles.pillUnselectedLight;
+  const pillStyle: ViewStyle = {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    marginRight: 10,
+    marginBottom: 10,
+    backgroundColor: selected ? theme.accent : "transparent",
+    borderColor: selected ? theme.accent : isDark ? "#aaa" : "#888",
+    ...(selected && !isDark ? lightShadow : {}),
+  };
 
-  const pillTextStyle = selected
-    ? themedStyles.textSelected
+  const textColor = selected
+    ? "#fff"
     : isDark
-    ? themedStyles.textUnselectedDark
-    : themedStyles.textUnselectedLight;
+    ? theme.text
+    : theme.text;
 
-  const finalPillStyle = [pillBaseStyle, style];
-  const finalTextStyle = [pillTextStyle, textStyle];
+  const pillTextStyle: TextStyle = {
+    color: textColor,
+    fontWeight: "600",
+  };
 
   return (
-    <TouchableOpacity onPress={onPress} style={finalPillStyle}>
-      <Text style={finalTextStyle}>{label}</Text>
+    <TouchableOpacity onPress={onPress} style={[pillStyle, style]}>
+      <Text style={[pillTextStyle, textStyle]}>{label}</Text>
     </TouchableOpacity>
   );
 }
-
-const themedStyles = StyleSheet.create({
-  pillSelectedLight: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    marginRight: 10,
-    marginBottom: 10,
-    backgroundColor: "#007bff",
-    borderColor: "#007bff",
-  },
-
-  pillSelectedDark: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    marginRight: 10,
-    marginBottom: 10,
-    backgroundColor: "#007bff",
-    borderColor: "#007bff",
-  },
-
-  pillUnselectedLight: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    marginRight: 10,
-    marginBottom: 10,
-    backgroundColor: "transparent",
-    borderColor: "#888",
-  },
-
-  pillUnselectedDark: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    marginRight: 10,
-    marginBottom: 10,
-    backgroundColor: "transparent",
-    borderColor: "#aaa",
-  },
-
-  textSelected: {
-    color: "#fff",
-    fontWeight: "600",
-  },
-
-  textUnselectedLight: {
-    color: "#000",
-    fontWeight: "600",
-  },
-
-  textUnselectedDark: {
-    color: "#fff",
-    fontWeight: "600",
-  },
-});
