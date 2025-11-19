@@ -1,82 +1,60 @@
-import React from 'react';
-import { View, Text } from 'react-native';
-
-import Button from '../../components/button';
-import { Step2Props } from './types';
-import { showToast } from '../../components/toast';
-import Pill from '../../components/pills';
+import React from "react";
+import { View } from "react-native";
+import { Step2Props } from "./types";
+import Step2Add from "./step2add";
+import Step2Update from "./step2update";
+import Step2Delete from "./step2delete";
+import Button from "../../components/button";
+import { showToast } from "../../components/toast";
 
 export default function Step2({
   s,
-  tshirt,
-  tshirtSizes,
-  events,
-  eventList,
-  setTshirt,
-  toggleEvent,
+  action,
+  entity,
+  form,
+  setForm,
   validateStep2,
   setStep,
 }: Step2Props) {
+  const update = (field: string, value: any) => {
+    setForm((prev: any) => ({ ...prev, [field]: value }));
+  };
 
-  const renderTshirtPills = tshirtSizes.map(size => (
-    <Pill
-      key={size}
-      label={size}
-      selected={tshirt === size}
-      onPress={() => setTshirt(size)}
-    />
-  ));
-
-  const renderEventPills = eventList.map(ev => (
-    <Pill
-      key={ev.value}
-      label={ev.label}
-      selected={events.includes(ev.value)}
-      onPress={() => toggleEvent(ev.value)}
-    />
-  ));
+  const renderForm = () => {
+    switch (action) {
+      case "add":
+        return <Step2Add s={s} entity={entity} form={form} update={update} />;
+      case "update":
+        return <Step2Update s={s} entity={entity} form={form} update={update} setForm={setForm}/>;
+      case "delete":
+        return <Step2Delete s={s} entity={entity} form={form} update={update} />;
+      default:
+        return null;
+    }
+  };
 
   return (
     <>
-      <Text style={s.sectionTitle}>Pick your T shirt size</Text>
-
-      <View style={s.pillGroup}>
-        {renderTshirtPills}
-      </View>
-
-      <Text style={s.sectionTitleWithTopMargin}>
-        Select events you want to participate in
-      </Text>
-
-      <View style={s.pillGroup}>
-        {renderEventPills}
-      </View>
+      {renderForm()}
 
       <View style={s.rowSpaceBetweenTop20}>
-        <View style={s.flex1MarginRight8}>
-          <Button title="Back" onPress={() => setStep(1)} />
-        </View>
+        <Button title="Back" onPress={() => setStep(1)} />
 
-        <View style={s.flex1MarginLeft8}>
-          <Button
-            title="Next"
-            onPress={() => {
-              const missing = validateStep2();
-
-              if (missing.length > 0) {
-                showToast({
-                  type: 'error',
-                  title: 'Missing details',
-                  message: missing.join(', '),
-                  theme: 'light',
-                });
-                return;
-              }
-
-              setStep(3);
-            }}
-          />
-        </View>
+        <Button
+          title="Next"
+          onPress={() => {
+            const missing = validateStep2();
+            if (missing.length > 0) {
+              showToast({
+                type: "error",
+                title: "Missing fields",
+                message: missing.join(", "),
+              });
+              return;
+            }
+            setStep(3);
+          }}
+        />
       </View>
     </>
   );
