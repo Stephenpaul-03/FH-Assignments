@@ -8,7 +8,7 @@ const baseShadow = Platform.select({
     shadowRadius: 8,
   },
   android: {
-    elevation: 3,
+    elevation: 20,
   },
   default: {},
 });

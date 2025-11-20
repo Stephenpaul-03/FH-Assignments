@@ -33,7 +33,7 @@ export default function CustomInput({
       shadowRadius: 8,
     },
     android: {
-      elevation: 3,
+      elevation: 20,
     },
     default: {},
   });

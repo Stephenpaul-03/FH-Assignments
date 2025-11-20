@@ -1,9 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Step2Props } from '../utils/types';
-import Step2Add from '../step2/step2add';
-import Step2Update from '../step2/step2update';
-import Step2Delete from '../step2/step2delete';
+import Step2Add from './step2add';
+import Step2Update from './step2update';
+import Step2Delete from './step2delete';
 import Button from '../../../components/button';
 import { showToast } from '../../../components/toast';
 import { useCrudEntityData } from '../utils/usecrudentitydata';

@@ -1,72 +1,59 @@
-import React, { useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  SafeAreaView,
-  StatusBar,
-  useColorScheme
-} from 'react-native';
+import React from "react";
+import { StatusBar } from "react-native";
 
-import Registration from './pages/registeration/main';
-import ItemsScreen from './pages/itemScreen/itemScreen';
+import { NavigationContainer, DefaultTheme, DarkTheme } from "@react-navigation/native";
+import { createStackNavigator } from "@react-navigation/stack";
 
-import Toast from 'react-native-toast-message';
-import { toastConfig } from './components/toast';
+import { Provider } from "react-redux";
+import { store } from "./redux/store";
 
-import { Provider } from 'react-redux';
-import { store } from './redux/store';
+import HomeScreen from "./pages/homescreen";
+import Registration from "./pages/formScreen/main";
+import ItemsScreen from "./pages/itemScreen/itemScreen";
+import StashScreen from "./pages/stashScreen/stashScreen";
 
-import Button from './components/button';
+import Toast from "react-native-toast-message";
+import { toastConfig } from "./components/toast";
+
+import { useTheme } from "./utils/usetheme";
+
+const Stack = createStackNavigator();
 
 export default function App() {
-  const [screen, setScreen] = useState<'home' | 'register' | 'items'>('home');
-  const scheme = useColorScheme();
-
-  const isDark = scheme === 'dark';
-  const bg = isDark ? '#000000' : '#ffffff';
-  const barStyle = isDark ? 'light-content' : 'dark-content';
+  const { theme, isDark } = useTheme();
+  const navTheme = {
+    ... (isDark ? DarkTheme : DefaultTheme),
+    colors: {
+      ... (isDark ? DarkTheme.colors : DefaultTheme.colors),
+      background: theme.background,
+      text: theme.text,
+      border: theme.border,
+      primary: theme.accent,
+    },
+  };
 
   return (
     <Provider store={store}>
-      <SafeAreaView style={[styles.safeArea, { backgroundColor: bg }]}>
-        
+      <NavigationContainer theme={navTheme}>
         <StatusBar
-          barStyle={barStyle}
-          backgroundColor={bg}
+          barStyle={isDark ? "light-content" : "dark-content"}
+          backgroundColor={theme.background}
         />
 
-        {screen === 'home' && (
-          <View style={styles.container}>
-            <Button
-              title="Go to Registration"
-              onPress={() => setScreen('register')}
-              style={{ width: 220 }}
-            />
-            <Button
-              title="Go to Items"
-              onPress={() => setScreen('items')}
-              style={{ width: 220 }}
-            />
-          </View>
-        )}
-
-        {screen === 'register' && <Registration />}
-        {screen === 'items' && <ItemsScreen />}
+        <Stack.Navigator
+          screenOptions={{
+            headerShown: false,
+            cardStyle: { backgroundColor: theme.background },
+          }}
+        >
+          <Stack.Screen name="Home" component={HomeScreen} />
+          <Stack.Screen name="Forms" component={Registration} />
+          <Stack.Screen name="Items" component={ItemsScreen} />
+          <Stack.Screen name="Stash" component={StashScreen} />
+        </Stack.Navigator>
 
         <Toast config={toastConfig} />
-      </SafeAreaView>
+      </NavigationContainer>
     </Provider>
   );
 }
-
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 20,
-  },
-});

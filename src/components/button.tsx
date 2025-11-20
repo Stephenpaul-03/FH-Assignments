@@ -26,7 +26,7 @@ export default function Button({ title, onPress, style }: Props) {
       shadowRadius: 8,
     },
     android: {
-      elevation: 3,
+      elevation: 20,
     },
     default: {},
   });

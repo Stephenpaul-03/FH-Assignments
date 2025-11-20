@@ -1,61 +1,73 @@
-import React from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
-import Button from '../../components/button';
+import React from "react";
+import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
+import Button from "../../components/button";
+import { useTheme } from "../../utils/usetheme";
 
 type Props = {
   loading: boolean;
   serverDown: boolean;
-  colors: any;
   onRetry: () => void;
 };
 
-export default function ServerStatus({ loading, serverDown, colors, onRetry }: Props) {
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.accent} />
-        <Text style={[styles.muted, { color: colors.muted, marginTop: 8 }]}>
-          Loading…
-        </Text>
-      </View>
-    );
-  }
+export default function ServerStatus({ loading, serverDown, onRetry }: Props) {
+  const { theme } = useTheme();
 
-  if (serverDown) {
-    return (
-      <View style={styles.center}>
-        <Text style={[styles.headerText, { color: colors.text }]}>
-          Server offline
-        </Text>
+  if (!loading && !serverDown) return null;
 
-        <Text
-          style={[
-            styles.muted,
-            { color: colors.muted, textAlign: 'center', marginTop: 6 },
-          ]}
-        >
-          Start backend or reconnect device then retry.
-        </Text>
+  return (
+    <View style={styles.container}>
+      {loading && (
+        <>
+          <ActivityIndicator size="large" color={theme.accent} />
+          <Text style={[styles.loadingText, { color: theme.muted }]}>
+            Loading…
+          </Text>
+        </>
+      )}
 
-        <Button
-          title="Retry"
-          onPress={onRetry}
-          style={{ width: 160, marginTop: 12 }}
-        />
-      </View>
-    );
-  }
+      {!loading && serverDown && (
+        <>
+          <Text style={[styles.title, { color: theme.text }]}>
+            Server offline
+          </Text>
 
-  return null;
+          <Text style={[styles.description, { color: theme.muted }]}>
+            Start backend or reconnect device, then retry.
+          </Text>
+
+          <Button title="Retry" onPress={onRetry} style={styles.button} />
+        </>
+      )}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  center: {
+  container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     padding: 24,
   },
-  muted: { fontSize: 13 },
-  headerText: { fontSize: 22, fontWeight: '700' },
+
+  loadingText: {
+    marginTop: 8,
+    fontSize: 14,
+  },
+
+  title: {
+    fontSize: 22,
+    fontWeight: "700",
+    marginBottom: 6,
+  },
+
+  description: {
+    textAlign: "center",
+    marginBottom: 12,
+    fontSize: 13,
+  },
+
+  button: {
+    width: 160,
+  },
 });

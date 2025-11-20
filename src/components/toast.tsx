@@ -15,11 +15,25 @@ function detectTheme(): ToastTheme {
   return scheme === "dark" ? "dark" : "light";
 }
 
+const accentColors = {
+  success: "#22c55e", 
+  error: "#ef4444",     
+  info: "#0b73ff",     
+};
+
 function renderToast(Component: any, props: any) {
   const theme = (props.props?.theme ?? "light") as ToastTheme;
+  const toastType = props.type as keyof typeof accentColors;
+
+  const accent = accentColors[toastType] ?? accentColors.info;
+
   const t = themedStyles[theme];
 
-  const toastContainerStyle = [baseStyles.container, t.container];
+  const toastContainerStyle = [
+    baseStyles.container,
+    t.container,
+    { borderLeftColor: accent },
+  ];
 
   return (
     <Component
@@ -47,7 +61,6 @@ export function showToast({
   });
 }
 
-
 export const toastConfig = {
   success: (props: any) => renderToast(BaseToast, props),
   error: (props: any) => renderToast(ErrorToast, props),
@@ -57,7 +70,6 @@ export const toastConfig = {
 const themedStyles = {
   light: StyleSheet.create({
     container: {
-      borderLeftColor: "#0b73ff",
       backgroundColor: "#ffffff",
     } as ViewStyle,
 
@@ -75,7 +87,6 @@ const themedStyles = {
 
   dark: StyleSheet.create({
     container: {
-      borderLeftColor: "#5fb0ff",
       backgroundColor: "#1b1f22",
     } as ViewStyle,
 

@@ -4,8 +4,7 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  useColorScheme,
-  TouchableOpacity
+  TouchableOpacity,
 } from 'react-native';
 
 import { useSelector, useDispatch } from 'react-redux';
@@ -18,14 +17,15 @@ import Modal from '../../components/modal';
 import ItemDetails from '../../components/itemDetails';
 import Button from '../../components/button';
 
-import { getMenuData } from "./api";
+import { getMenuData } from './api';
 import ServerStatus from './serverstatus';
+import { addToStash } from '../../redux/stashSlice';
+import { useTheme } from '../../utils/usetheme';
+import { showToast } from '../../components/toast';
 
 export default function ItemsScreen() {
-  const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
-
   const dispatch = useDispatch<AppDispatch>();
+  const { theme } = useTheme();
 
   const categories = useSelector((s: RootState) => s.categories.data);
   const items = useSelector((s: RootState) => s.items.data);
@@ -36,14 +36,6 @@ export default function ItemsScreen() {
 
   const [loading, setLoading] = useState(false);
   const [serverDown, setServerDown] = useState(false);
-
-  const colors = {
-    background: isDark ? '#0b0d0f' : '#f6f7fb',
-    text: isDark ? '#e9eef8' : '#1c1d1f',
-    muted: isDark ? '#9aa4b2' : '#6b7280',
-    border: isDark ? '#1f2937' : '#e7e9ef',
-    accent: '#0b73ff'
-  };
 
   const fetchData = async () => {
     setLoading(true);
@@ -60,23 +52,25 @@ export default function ItemsScreen() {
     items.filter(i => i.category === cat && i.subcategory === sub);
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <Text style={[styles.headerText, { color: colors.text }]}>Menu</Text>
+    <View style={[styles.screen, { backgroundColor: theme.background }]}>
+      <View style={[styles.header, { borderBottomColor: theme.border }]}>
+        <Text style={[styles.headerText, { color: theme.text }]}>Menu</Text>
+
         <TouchableOpacity onPress={fetchData}>
-          <Text style={{ color: colors.accent, fontWeight: '600' }}>
+          <Text style={[styles.refreshBtn, { color: theme.accent }]}>
             Refresh
           </Text>
         </TouchableOpacity>
       </View>
+
       <ServerStatus
         loading={loading}
         serverDown={serverDown}
-        colors={colors}
         onRetry={fetchData}
       />
+
       {!loading && !serverDown && (
-        <ScrollView contentContainerStyle={{ padding: 14 }}>
+        <ScrollView contentContainerStyle={styles.scrollContainer}>
           {categories.map(cat => (
             <Accordion
               key={cat.id}
@@ -94,7 +88,7 @@ export default function ItemsScreen() {
                   open={openSubcategory === sub.id}
                   onPress={() =>
                     setOpenSubcategory(
-                      openSubcategory === sub.id ? null : sub.id
+                      openSubcategory === sub.id ? null : sub.id,
                     )
                   }
                 >
@@ -128,8 +122,20 @@ export default function ItemsScreen() {
         {selectedItem && (
           <>
             <ItemDetails item={selectedItem} />
-            <View style={{ marginTop: 20 }}>
-              <Button title="Close" onPress={() => setSelectedItem(null)} />
+
+            <View style={styles.modalButtonContainer}>
+              <Button
+                title="Add to Stash"
+                onPress={() => {
+                  dispatch(addToStash(selectedItem));
+                  showToast({
+                    type: 'success',
+                    title: 'Added to stash',
+                    message: `${selectedItem.name} has been added`,
+                  });
+                  setSelectedItem(null);
+                }}
+              />
             </View>
           </>
         )}
@@ -139,7 +145,9 @@ export default function ItemsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
+  screen: {
+    flex: 1,
+  },
   header: {
     paddingTop: 40,
     paddingBottom: 10,
@@ -147,7 +155,19 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center'
+    alignItems: 'center',
   },
-  headerText: { fontSize: 22, fontWeight: '700' }
+  headerText: {
+    fontSize: 22,
+    fontWeight: '700',
+  },
+  refreshBtn: {
+    fontWeight: '600',
+  },
+  scrollContainer: {
+    padding: 14,
+  },
+  modalButtonContainer: {
+    marginTop: 20,
+  },
 });

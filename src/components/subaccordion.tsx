@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingTop: 6,
+    paddingVertical: 6,
     paddingRight: 4,
   },
   title: {
