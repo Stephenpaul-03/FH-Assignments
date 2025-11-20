@@ -45,7 +45,12 @@ export default function ItemsScreen() {
   };
 
   useEffect(() => {
-    fetchData();
+    const hasCategories = Array.isArray(categories) && categories.length > 0;
+    const hasItems = Array.isArray(items) && items.length > 0;
+
+    if (!hasCategories || !hasItems) {
+      fetchData();
+    }
   }, []);
 
   const getItemsFor = (cat: string, sub: string | null) =>

@@ -36,9 +36,6 @@ export const getMenuData = async (
 
     return { ok: true };
   } catch (err) {
-    dispatch(clearCategories());
-    dispatch(clearItems());
-
     showToast({
       type: "error",
       title: "Server Unreachable",
