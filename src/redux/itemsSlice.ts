@@ -32,6 +32,5 @@ const itemsSlice = createSlice({
     },
   },
 })
-
 export const { setItems, clearItems } = itemsSlice.actions
 export default itemsSlice.reducer

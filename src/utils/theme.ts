@@ -1,17 +1,20 @@
 export const lightTheme = {
-  background: '#f6f7fb',
-  card: '#ffffff',
-  text: '#1c1d1f',
-  muted: '#6b7280',
-  border: '#e7e9ef',
-  accent: '#0b73ff',
+  background: '#f3f4f6',   
+  card: '#fafafa',         
+  text: '#202427',         
+  muted: '#7c818c',        
+  border: '#e2e5e9',       
+  accent: '#0891b2',
+  buttonText: '#e6f2f2'       
 };
 
 export const darkTheme = {
-  background: '#0b0d0f',
-  text: '#e9eef8',
-  card: '#161a1d',
-  muted: '#9aa4b2',
-  border: '#1f2937',
-  accent: '#0b73ff',
+  background: '#121416',   
+  card: '#1a1d20',         
+  text: '#d5d9e0',         
+  muted: '#8b94a3',        
+  border: '#262a2e',       
+  accent: '#06b6d4',
+  buttonText: '#dff7f7'       
 };
+

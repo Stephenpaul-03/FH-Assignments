@@ -1,11 +1,12 @@
 import React from "react";
-import ItemSimple from "./itemSimple";
-import ItemCard from "./itemCard";
+import ItemSimple from "./menuItem";
+import ItemCard from "./basketItem";
 
 interface Props {
   name: string;
   cost: number;
   isveg?: boolean;
+  addons?: string;
   onPress: () => void;
 
   quantity?: number;

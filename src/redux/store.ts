@@ -1,13 +1,13 @@
 import { configureStore } from "@reduxjs/toolkit"
 import categoriesReducer from "./categoriesSlice"
 import itemsReducer from "./itemsSlice"
-import stashReducer from "./stashSlice";
+import stashReducer from "./basketSlice";
 
 export const store = configureStore({
   reducer: {
     categories: categoriesReducer,
     items: itemsReducer,
-    stash: stashReducer,
+    basket: stashReducer,
   },
 })
 

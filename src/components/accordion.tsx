@@ -7,8 +7,8 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from "react-native-reanimated";
-
 import { useTheme } from "../utils/usetheme";
+import { ChevronRight } from "lucide-react-native";
 
 interface AccordionProps {
   title: string;
@@ -17,13 +17,18 @@ interface AccordionProps {
   children?: ReactNode;
 }
 
-export default function Accordion({ title, open, onPress, children }: AccordionProps) {
+export default function Accordion({
+  title,
+  open,
+  onPress,
+  children,
+}: AccordionProps) {
   const { theme } = useTheme();
 
   const chevronStyle = useAnimatedStyle(() => ({
     transform: [
       {
-        rotate: withTiming(open ? "90deg" : "0deg", { duration: 150 }),
+        rotate: withTiming(open ? "90deg" : "0deg", { duration: 200 }),
       },
     ],
   }));
@@ -42,15 +47,13 @@ export default function Accordion({ title, open, onPress, children }: AccordionP
       <TouchableOpacity style={styles.header} onPress={onPress}>
         <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
 
-        <Animated.Text
-          style={[
-            styles.chevron,
-            chevronStyle,
-            { color: theme.muted },
-          ]}
-        >
-          ▶
-        </Animated.Text>
+        <Animated.View style={chevronStyle}>
+          <ChevronRight
+            size={20}
+            strokeWidth={2}
+            color={open ? theme.accent : theme.muted}
+          />
+        </Animated.View>
       </TouchableOpacity>
 
       {open && (
@@ -83,9 +86,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 17,
     fontWeight: "700",
-  },
-  chevron: {
-    fontSize: 18,
   },
   body: {
     marginTop: 8,

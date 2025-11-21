@@ -7,6 +7,8 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from "react-native-reanimated";
+
+import { ChevronRight } from "lucide-react-native";
 import { useTheme } from "../utils/usetheme";
 
 interface Props {
@@ -19,7 +21,7 @@ interface Props {
 export default function SubAccordion({ title, open, onPress, children }: Props) {
   const { theme } = useTheme();
 
-  const chevronStyle = useAnimatedStyle(() => ({
+  const animatedChevron = useAnimatedStyle(() => ({
     transform: [
       {
         rotate: withTiming(open ? "90deg" : "0deg", { duration: 150 }),
@@ -32,11 +34,13 @@ export default function SubAccordion({ title, open, onPress, children }: Props) 
       <TouchableOpacity style={styles.header} onPress={onPress}>
         <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
 
-        <Animated.Text
-          style={[styles.chevron, chevronStyle, { color: theme.muted }]}
-        >
-          ▶
-        </Animated.Text>
+        <Animated.View style={animatedChevron}>
+          <ChevronRight
+            size={18}
+            color={open ? theme.accent : theme.muted}
+            strokeWidth={2}
+          />
+        </Animated.View>
       </TouchableOpacity>
 
       {open && (
@@ -55,7 +59,7 @@ export default function SubAccordion({ title, open, onPress, children }: Props) 
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 8,
+    marginBottom: 10,
   },
   header: {
     flexDirection: "row",
@@ -67,9 +71,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 15,
     fontWeight: "600",
-  },
-  chevron: {
-    fontSize: 16,
   },
   body: {
     paddingLeft: 12,

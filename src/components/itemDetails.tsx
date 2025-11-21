@@ -89,7 +89,6 @@ export default function ItemDetails({ item }: Props) {
           <Text style={[styles.sectionHeader, { color: theme.text }]}>
             Addons
           </Text>
-
           {item.addons.length === 0 ? (
             <Text style={[styles.muted, { color: theme.muted }]}>None</Text>
           ) : (

@@ -23,6 +23,5 @@ const categoriesSlice = createSlice({
     },
   },
 })
-
 export const { setCategories, clearCategories } = categoriesSlice.actions
 export default categoriesSlice.reducer
