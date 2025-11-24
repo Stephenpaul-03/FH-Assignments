@@ -1,0 +1,40 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Promotion {
+  id              BigInt      @id @default(autoincrement())
+  code            String       @unique
+  title           String
+  description     String?      @db.Text
+  type            PromoType
+  value           String
+  min_order_value Decimal?     @db.Decimal(10, 2)
+  start_datetime  DateTime
+  end_datetime    DateTime
+  status          PromoStatus  @default(inactive)
+  usage_limit     Int?
+  usage_count     Int          @default(0)
+  created_at      DateTime     @default(now())
+  updated_at      DateTime     @updatedAt
+  deleted_at      DateTime?
+
+  @@map("promotions")
+}
+
+enum PromoType {
+  percentage
+  fixed
+  item
+}
+
+enum PromoStatus {
+  active
+  inactive
+  expired
+}
