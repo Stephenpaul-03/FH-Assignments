@@ -1,0 +1,48 @@
+# Node.js dependencies
+node_modules/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Dependency directories
+jspm_packages/
+
+# TypeScript
+*.tsbuildinfo
+
+# IDE/Editor directories and files
+.vscode/
+.idea/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Environment variable files
+.env
+.env.local
+.env.*.local
+
+# Build directories
+dist/
+build/
+
+# Coverage directory
+coverage/
+
+# Optional npm cache directory
+.npm/
+
+# npm package-lock or yarn.lock
+package-lock.json
+yarn.lock
+
+# Testing
+*.test.js
+*.spec.js
+
+/src/generated/prisma
