@@ -1,32 +1,20 @@
-import { Request, Response, NextFunction } from "express";
-import { AppError } from "./formatter";
-import { apiLogger } from "../utils/logger";
+import { Request, Response, NextFunction } from "express"
 
-export function errorHandler(
-  err: unknown,
+export const errorHandler = (
+  err: any,
   req: Request,
   res: Response,
-  next: NextFunction
-) {
-  
-  const error = err instanceof AppError ? err : new AppError("UNKNOWN_ERROR", err);
+  _next: NextFunction
+) => {
+  console.error("ERROR:", err)
 
-  const { code, message, http, details } = error;
+  const status = err.status || 500
 
-  apiLogger.error("API ERROR", {
-    code,
-    message,
-    http,
-    path: req.path,
-    method: req.method,
-    details,
-  });
-
-  res.status(http).json({
+  res.status(status).json({
     success: false,
-    code,
-    message,
-    http,
-    details,
-  });
+    error: err.message || "Internal server error",
+    status,
+    path: req.originalUrl,
+    stack: process.env.NODE_ENV === "development" ? err.stack : undefined
+  })
 }
