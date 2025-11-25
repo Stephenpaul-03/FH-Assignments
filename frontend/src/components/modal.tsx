@@ -1,0 +1,96 @@
+import React, { ReactNode, useEffect } from "react";
+import {
+  Modal as RNModal,
+  StyleSheet,
+  TouchableWithoutFeedback,
+  View,
+  StatusBar,
+  Platform,
+} from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { useTheme } from "../utils/usetheme";
+
+interface Props {
+  visible: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+export default function Modal({ visible, onClose, children }: Props) {
+  const { theme } = useTheme();
+  const isTextLight = (() => {
+    const hex = theme.text.replace("#", "");
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+    return luminance > 160;
+  })();
+
+  useEffect(() => {
+    if (visible) {
+      StatusBar.setBackgroundColor("rgba(0,0,0,0.45)", true);
+      StatusBar.setBarStyle("light-content", true);
+      if (Platform.OS === "android" && Platform.Version >= 27) {
+        StatusBar.setTranslucent(true);
+      }
+    } else {
+      StatusBar.setBackgroundColor(theme.background, true);
+      StatusBar.setBarStyle(isTextLight ? "light-content" : "dark-content", true);
+    }
+  }, [visible, theme.background, isTextLight]);
+
+  return (
+    <RNModal
+      visible={visible}
+      transparent
+      animationType="none"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
+      <Animated.View
+        entering={FadeIn.duration(300)}
+        exiting={FadeOut.duration(200)}
+        style={styles.overlay}
+      >
+        <TouchableWithoutFeedback onPress={onClose}>
+          <View style={styles.flexFill} />
+        </TouchableWithoutFeedback>
+
+        <Animated.View
+          entering={FadeIn.duration(300)}
+          exiting={FadeOut.duration(200)}
+          style={[
+            styles.modalBox,
+            { backgroundColor: theme.background, borderColor: theme.border },
+          ]}
+        >
+          {children}
+        </Animated.View>
+
+        <TouchableWithoutFeedback onPress={onClose}>
+          <View style={styles.flexFill} />
+        </TouchableWithoutFeedback>
+      </Animated.View>
+    </RNModal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    justifyContent: "center",
+    padding: 18,
+    backgroundColor: "rgba(0,0,0,0.45)",
+  },
+  modalBox: {
+    borderRadius: 12,
+    padding: 18,
+    minWidth: "80%",
+    borderWidth: 1,
+    alignSelf: "center",
+  },
+  flexFill: {
+    flex: 1,
+  },
+});
