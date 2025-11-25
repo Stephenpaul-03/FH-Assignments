@@ -3,7 +3,7 @@ import { $Enums } from "@prisma/client"
 export type PromoType = $Enums.PromoType
 export type PromoStatus = $Enums.PromoStatus
 
-export interface CreatePromotionInput {
+export type CreatePromotionInput = {
   code: string
   title: string
   description?: string | null
@@ -16,7 +16,7 @@ export interface CreatePromotionInput {
   usage_limit?: number | null
 }
 
-export interface UpdatePromotionInput {
+export type UpdatePromotionInput = {
   code?: string
   title?: string
   description?: string | null

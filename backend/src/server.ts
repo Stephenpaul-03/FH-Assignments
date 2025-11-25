@@ -6,8 +6,12 @@ import dotenv from "dotenv"
 
 import { prisma } from "./db"
 import routes from "./routes"
-import { errorHandler } from "./errors/handler"
-import { appLogger } from "./utils/logger"
+
+import { errorHandler } from "./error/handler"
+import { AppError } from "./error/formatter"
+import { ERROR_CODES } from "./error/codes"
+
+import { appLogger, dbLogger } from "./utils/logger"
 
 dotenv.config()
 
@@ -24,59 +28,64 @@ app.get("/", (_req, res) => {
   res.json({
     status: "ok",
     service: "Promotion Manager API",
-    environment: process.env.NODE_ENV ?? "development",
+    environment: process.env.NODE_ENV ?? "development"
   })
 })
 
-app.get("/api/health/db", async (_req, res) => {
+app.get("/api/health/db", async (_req, res, next) => {
   try {
     await prisma.$queryRaw`SELECT 1`
+
     return res.json({
       status: "ok",
       database: "connected"
     })
   } catch (err) {
-    return res.status(500).json({
-      status: "error",
-      database: "unreachable",
-      error: err instanceof Error ? err.message : err,
-    })
+    dbLogger.error("Health check DB query failed", { err })
+    next(new AppError(ERROR_CODES.DB_HEALTHCHECK_FAILED))
   }
 })
 
 app.use("/api", routes)
 
-app.use((_req, res) => {
-  res.status(404).json({
-    success: false,
-    code: "ROUTE_NOT_FOUND",
-    message: "The requested endpoint does not exist",
-    http: 404,
-  })
+app.use((_req, _res, next) => {
+  next(new AppError(ERROR_CODES.ROUTE_NOT_FOUND))
 })
 
 app.use(errorHandler)
 
+
 async function connectDB() {
   try {
     await prisma.$connect()
-    appLogger.info("Connected to database")
+    dbLogger.info("Connected to database")
   } catch (err) {
-    appLogger.error("Database connection failed", err)
-    process.exit(1)
+    dbLogger.error("Database connection failed", { err })
+    throw new AppError(ERROR_CODES.DB_CONNECTION_FAILED_ON_BOOT)
   }
 }
 
+
 ;(async () => {
-  await connectDB()
+  try {
+    await connectDB()
 
-  app.listen(PORT, () => {
-    appLogger.info(`Server running at http://localhost:${PORT}`)
-  })
+    app.listen(PORT, () => {
+      appLogger.info(`Server running at http://localhost:${PORT}`)
+    })
 
-  process.on("SIGINT", async () => {
-    appLogger.warn("Shutting down...")
-    await prisma.$disconnect()
-    process.exit(0)
-  })
+    process.on("SIGINT", async () => {
+      try {
+        appLogger.warn("Received shutdown signal")
+        await prisma.$disconnect()
+        process.exit(0)
+      } catch (err) {
+        dbLogger.error("Failed to disconnect DB during shutdown", { err })
+        throw new AppError(ERROR_CODES.DB_DISCONNECT_FAILED_DURING_SHUTDOWN)
+      }
+    })
+  } catch (err) {
+    appLogger.error("Server failed to boot", { err })
+    throw new AppError(ERROR_CODES.SERVER_BOOT_FAILURE)
+  }
 })()

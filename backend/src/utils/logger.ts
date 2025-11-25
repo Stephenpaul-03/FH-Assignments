@@ -5,11 +5,16 @@ import fs from "fs";
 const logDir = path.resolve("logs");
 if (!fs.existsSync(logDir)) fs.mkdirSync(logDir);
 
-const logFormat = winston.format.combine(
+const fileFormat = winston.format.combine(
+  winston.format.timestamp(),
+  winston.format.json() 
+);
+
+const consoleFormat = winston.format.combine(
+  winston.format.colorize({ all: true }),
   winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
   winston.format.printf(({ timestamp, level, message, ...meta }) => {
-    const metaStr = Object.keys(meta).length ? JSON.stringify(meta) : "";
-    return `${timestamp} [${level.toUpperCase()}]: ${message} ${metaStr}`;
+    return `${timestamp} [${level}]: ${message}`;
   })
 );
 
@@ -22,42 +27,32 @@ const createLogger = (
       filename: path.join(logDir, filename),
       maxsize: 5 * 1024 * 1024,
       tailable: true,
+      format: fileFormat,
     }),
+
     new winston.transports.File({
       filename: path.join(logDir, "error.log"),
       level: "error",
       maxsize: 5 * 1024 * 1024,
       tailable: true,
+      format: fileFormat,
     }),
   ];
 
   if (!silentConsole) {
     transports.push(
       new winston.transports.Console({
-        format: winston.format.combine(
-          winston.format.colorize(),
-          winston.format.simple()
-        ),
+        format: consoleFormat,
       })
     );
   }
 
   return winston.createLogger({
     level: process.env.NODE_ENV === "production" ? "info" : "debug",
-    format: logFormat,
     transports,
   });
 };
 
-// -----------------------------
-// Individual loggers
-// -----------------------------
-
-// DB logger → logs to file only (silent)
-export const dbLogger = createLogger("db.log");
-
-// API logger → logs to console + file
+export const dbLogger = createLogger("db.log", { silentConsole: true });
 export const apiLogger = createLogger("api.log");
-
-// App logger → general-purpose file + console logger
 export const appLogger = createLogger("app.log");

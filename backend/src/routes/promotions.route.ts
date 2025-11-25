@@ -8,7 +8,7 @@ import {
   deletePromotion,
   validatePromo,
   updateStatus,
-} from "../controllers/promotions.controller";
+} from "../controllers";
 
 import { validateRequest } from "../middlewares/validateRequest";
 
@@ -17,21 +17,23 @@ import {
   updatePromotionSchema,
   validatePromoSchema,
   updateStatusSchema,
-} from "../validators/promotions.schema";
+} from "../utils/validator";
+
+import { apiLogger } from "../utils/logger";
 
 const router = Router();
+
+router.use((req, _res, next) => {
+  apiLogger.debug(`INCOMING ${req.method} ${req.originalUrl}`);
+  next();
+});
+
 router.post("/", validateRequest(createPromotionSchema), createPromotion);
-
 router.get("/", getPromotions);
-
 router.patch("/:id/status", validateRequest(updateStatusSchema), updateStatus);
-
 router.get("/:id", getPromotion);
-
 router.put("/:id", validateRequest(updatePromotionSchema), updatePromotion);
-
 router.delete("/:id", deletePromotion);
-
 router.post("/validate", validateRequest(validatePromoSchema), validatePromo);
 
 export default router;
