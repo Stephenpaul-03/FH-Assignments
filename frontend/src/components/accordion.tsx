@@ -1,5 +1,5 @@
 import React, { ReactNode } from "react";
-import { TouchableOpacity, Text, StyleSheet } from "react-native";
+import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
 import Animated, {
   Layout,
   FadeIn,
@@ -15,6 +15,7 @@ interface AccordionProps {
   open: boolean;
   onPress: () => void;
   children?: ReactNode;
+  count?: number; // NEW
 }
 
 export default function Accordion({
@@ -22,6 +23,7 @@ export default function Accordion({
   open,
   onPress,
   children,
+  count,
 }: AccordionProps) {
   const { theme } = useTheme();
 
@@ -37,25 +39,34 @@ export default function Accordion({
     <Animated.View
       layout={Layout.springify()}
       style={[
-        styles.container,
-        {
-          backgroundColor: theme.background,
-          borderColor: theme.border,
-        },
+        styles.card,
+        { backgroundColor: theme.card },
       ]}
     >
+      {/* HEADER */}
       <TouchableOpacity style={styles.header} onPress={onPress}>
-        <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
+        <View style={styles.left}>
+          <Text style={[styles.title, { color: theme.text }]}>
+            {title}
+          </Text>
+
+          {count !== undefined && (
+            <Text style={[styles.count, { color: theme.muted }]}>
+              ({count})
+            </Text>
+          )}
+        </View>
 
         <Animated.View style={chevronStyle}>
           <ChevronRight
-            size={20}
+            size={22}
             strokeWidth={2}
             color={open ? theme.accent : theme.muted}
           />
         </Animated.View>
       </TouchableOpacity>
 
+      {/* BODY */}
       {open && (
         <Animated.View
           layout={Layout.springify()}
@@ -71,24 +82,37 @@ export default function Accordion({
 }
 
 const styles = StyleSheet.create({
-  container: {
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 14,
+  card: {
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 20,
+    marginBottom: 16,
   },
+
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
+
+  left: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+
   title: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: "700",
   },
+
+  count: {
+    fontSize: 16,
+    fontWeight: "600",
+  },
+
   body: {
-    marginTop: 8,
-    paddingLeft: 20,
+    marginTop: 14,
+    paddingLeft: 6,
   },
 });

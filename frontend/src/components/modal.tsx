@@ -6,6 +6,8 @@ import {
   View,
   StatusBar,
   Platform,
+  StyleProp,
+  ViewStyle,
 } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useTheme } from "../utils/usetheme";
@@ -14,10 +16,14 @@ interface Props {
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
+
+  // NEW: allows overriding modal box style
+  boxStyle?: StyleProp<ViewStyle>;
 }
 
-export default function Modal({ visible, onClose, children }: Props) {
+export default function Modal({ visible, onClose, children, boxStyle }: Props) {
   const { theme } = useTheme();
+
   const isTextLight = (() => {
     const hex = theme.text.replace("#", "");
     const r = parseInt(hex.substring(0, 2), 16);
@@ -63,6 +69,7 @@ export default function Modal({ visible, onClose, children }: Props) {
           style={[
             styles.modalBox,
             { backgroundColor: theme.background, borderColor: theme.border },
+            boxStyle,
           ]}
         >
           {children}

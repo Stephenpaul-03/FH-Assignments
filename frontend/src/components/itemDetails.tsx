@@ -1,104 +1,204 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { useTheme } from "../utils/usetheme";
-
-type Item = {
-  id: string | number;
-  name: string;
-  category: string;
-  subcategory: string | null;
-  cost: number;
-  isVeg: boolean;
-  ingredients: string[];
-  addons: string[];
-  description?: string;
-};
+import { useTheme } from '../utils/usetheme';
+import { Promotion } from '../types/types';
 
 interface Props {
-  item: Item;
+  promo: Promotion;
 }
 
-export default function ItemDetails({ item }: Props) {
+export default function PromotionDetails({ promo }: Props) {
   const { theme } = useTheme();
+
+  const statusColors = {
+    active: '#22c55e',
+    inactive: '#f59e0b',
+    expired: '#ef4444',
+  };
+
+  const formatDate = (d: string) => new Date(d).toLocaleDateString();
+  const formatTime = (d: string) =>
+    new Date(d).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+  const formatValue = () => {
+    if (promo.type === 'percentage') return `${promo.value}%`;
+    if (promo.type === 'fixed') return `₹${promo.value}`;
+    return `${promo.value}`;
+  };
 
   return (
     <View>
-      <Text style={[styles.title, { color: theme.text }]}>{item.name}</Text>
+      {/* TITLE */}
+      <Text style={[styles.title, { color: theme.text }]}>{promo.title}</Text>
 
-      {item.description ? (
+      {/* DESCRIPTION */}
+      {promo.description ? (
         <Text style={[styles.description, { color: theme.muted }]}>
-          {item.description}
+          {promo.description}
         </Text>
       ) : null}
 
-      <View style={styles.rowBetween}>
-        <Text style={[styles.label, { color: theme.muted }]}>Category</Text>
+      {/* MAIN DETAILS TABLE */}
+      <View style={[styles.tableBox, { borderColor: theme.border }]}>
+        <Row label="Code" value={promo.code} theme={theme} index={0} />
+        <Row label="Type" value={promo.type} theme={theme} index={1} />
+
+        <StatusRow promo={promo} theme={theme} index={2} />
+
+        <Row label="Value" value={formatValue()} theme={theme} index={3} />
+        <Row
+          label="Min Order Value"
+          value={`₹${promo.min_order_value}`}
+          theme={theme}
+          index={4}
+        />
+        <Row
+          label="Usage Limit"
+          value={promo.usage_limit ?? 'Unlimited'}
+          theme={theme}
+          index={5}
+        />
+        <Row
+          label="Used"
+          value={`${promo.usage_count} times`}
+          theme={theme}
+          index={6}
+        />
+      </View>
+
+      {/* DATES TABLE SEPARATE */}
+      <View
+        style={[
+          styles.tableBox,
+          { marginTop: 14, borderColor: theme.border },
+        ]}
+      >
+        <DoubleRow
+          leftLabel="Start Date"
+          leftValue={formatDate(promo.start_datetime)}
+          rightLabel="End Date"
+          rightValue={formatDate(promo.end_datetime)}
+          theme={theme}
+          index={0}
+        />
+
+        <DoubleRow
+          leftLabel="Start Time"
+          leftValue={formatTime(promo.start_datetime)}
+          rightLabel="End Time"
+          rightValue={formatTime(promo.end_datetime)}
+          theme={theme}
+          index={1}
+        />
+      </View>
+    </View>
+  );
+}
+
+function Row({
+  label,
+  value,
+  theme,
+  index,
+}: {
+  label: string;
+  value: string | number;
+  theme: any;
+  index: number;
+}) {
+  return (
+    <View
+      style={[
+        styles.row,
+        {
+          backgroundColor: index % 2 === 0 ? theme.card : theme.backgroundAlt,
+          borderColor: theme.border,
+        },
+      ]}
+    >
+      <Text style={[styles.label, { color: theme.muted }]}>{label}</Text>
+      <Text style={[styles.value, { color: theme.text }]}>{value}</Text>
+    </View>
+  );
+}
+
+function StatusRow({
+  promo,
+  theme,
+  index,
+}: {
+  promo: Promotion;
+  theme: any;
+  index: number;
+}) {
+  const statusColors = {
+    active: '#22c55e',
+    inactive: '#f59e0b',
+    expired: '#ef4444',
+  };
+
+  return (
+    <View
+      style={[
+        styles.row,
+        {
+          backgroundColor: index % 2 === 0 ? theme.card : theme.backgroundAlt,
+          borderColor: theme.border,
+        },
+      ]}
+    >
+      <Text style={[styles.label, { color: theme.muted }]}>Status</Text>
+      <View style={styles.statusBox}>
+        <View
+          style={[
+            styles.dot,
+            { backgroundColor: statusColors[promo.status] },
+          ]}
+        />
         <Text style={[styles.value, { color: theme.text }]}>
-          {item.category}
+          {promo.status}
         </Text>
       </View>
+    </View>
+  );
+}
 
-      <View style={styles.rowBetween}>
-        <Text style={[styles.label, { color: theme.muted }]}>Subcategory</Text>
-        <Text style={[styles.value, { color: theme.text }]}>
-          {item.subcategory ?? "None"}
-        </Text>
+function DoubleRow({
+  leftLabel,
+  leftValue,
+  rightLabel,
+  rightValue,
+  theme,
+  index,
+}: {
+  leftLabel: string;
+  leftValue: string;
+  rightLabel: string;
+  rightValue: string;
+  theme: any;
+  index: number;
+}) {
+  return (
+    <View
+      style={[
+        styles.doubleRow,
+        {
+          backgroundColor: index % 2 === 0 ? theme.card : theme.backgroundAlt,
+          borderColor: theme.border,
+        },
+      ]}
+    >
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.label, { color: theme.muted }]}>{leftLabel}</Text>
+        <Text style={[styles.value, { color: theme.text }]}>{leftValue}</Text>
       </View>
 
-      <View style={styles.rowBetween}>
-        <Text style={[styles.label, { color: theme.muted }]}>Diet</Text>
-
-        <View style={styles.dietBox}>
-          <View
-            style={[
-              styles.dot,
-              { backgroundColor: item.isVeg ? "#22c55e" : "#ef4444" },
-            ]}
-          />
-          <Text style={[styles.value, { color: theme.text }]}>
-            {item.isVeg ? "Veg" : "Non-Veg"}
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.rowBetween}>
-        <Text style={[styles.label, { color: theme.muted }]}>Cost</Text>
-        <Text style={[styles.value, { color: theme.text }]}>
-          ₹{item.cost}
-        </Text>
-      </View>
-
-      <View style={styles.row}>
-        <View style={styles.column}>
-          <Text style={[styles.sectionHeader, { color: theme.text }]}>
-            Ingredients
-          </Text>
-
-          {item.ingredients.length === 0 ? (
-            <Text style={[styles.muted, { color: theme.muted }]}>None</Text>
-          ) : (
-            item.ingredients.map((ing, i) => (
-              <Text key={i} style={[styles.bullet, { color: theme.text }]}>
-                • { ing }
-              </Text>
-            ))
-          )}
-        </View>
-
-        <View style={styles.column}>
-          <Text style={[styles.sectionHeader, { color: theme.text }]}>
-            Addons
-          </Text>
-          {item.addons.length === 0 ? (
-            <Text style={[styles.muted, { color: theme.muted }]}>None</Text>
-          ) : (
-            item.addons.map((a, i) => (
-              <Text key={i} style={[styles.bullet, { color: theme.text }]}>
-                • { a }
-              </Text>
-            ))
-          )}
-        </View>
+      <View style={{ flex: 1, alignItems: 'flex-end' }}>
+        <Text style={[styles.label, { color: theme.muted }]}>{rightLabel}</Text>
+        <Text style={[styles.value, { color: theme.text }]}>{rightValue}</Text>
       </View>
     </View>
   );
@@ -107,54 +207,49 @@ export default function ItemDetails({ item }: Props) {
 const styles = StyleSheet.create({
   title: {
     fontSize: 20,
-    fontWeight: "800",
+    fontWeight: '800',
     marginBottom: 6,
   },
   description: {
     marginBottom: 10,
     fontSize: 13,
   },
-  rowBetween: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 6,
+  tableBox: {
+    borderWidth: 1,
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderBottomWidth: 1,
+  },
+  doubleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderBottomWidth: 1,
   },
   label: {
     fontSize: 14,
   },
   value: {
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: '600',
+    maxWidth: '60%',
+    textAlign: 'right',
   },
-  sectionHeader: {
-    marginTop: 12,
-    marginBottom: 4,
-    fontWeight: "700",
-    fontSize: 15,
-  },
-  muted: {
-    fontSize: 13,
-  },
-  bullet: {
-    fontSize: 14,
-    marginBottom: 2,
-  },
-  dietBox: {
-    flexDirection: "row",
-    alignItems: "center",
+  statusBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
   },
   dot: {
     width: 10,
     height: 10,
     borderRadius: 10,
-  },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  column: {
-    flex: 1,
-    marginRight: 10,
   },
 });

@@ -7,6 +7,9 @@ interface Props {
   visible: boolean;
   title: string;
   message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -15,26 +18,29 @@ export default function ConfirmDialog({
   visible,
   title,
   message,
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   onCancel,
   onConfirm,
 }: Props) {
   const { theme } = useTheme();
 
   return (
-    <Modal visible={visible} onClose={onCancel}>
+    <Modal boxStyle={{ backgroundColor: "transparent", borderWidth: 0 }} visible={visible} onClose={onCancel}>
+     
       <View style={[styles.box, { backgroundColor: theme.card }]}>
         <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
 
-        <Text style={[styles.message, { color: theme.muted }]}>
-          {message}
-        </Text>
+        <Text style={[styles.message, { color: theme.muted }]}>{message}</Text>
 
         <View style={styles.buttons}>
           <TouchableOpacity
             onPress={onCancel}
             style={[styles.btn, { backgroundColor: theme.border }]}
           >
-            <Text style={[styles.btnText, { color: theme.text }]}>Cancel</Text>
+            <Text style={[styles.btnText, { color: theme.text }]}>
+              {cancelLabel}
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -42,7 +48,7 @@ export default function ConfirmDialog({
             style={[styles.btn, { backgroundColor: theme.accent }]}
           >
             <Text style={[styles.btnText, { color: theme.background }]}>
-              Clear
+              {confirmLabel}
             </Text>
           </TouchableOpacity>
         </View>
