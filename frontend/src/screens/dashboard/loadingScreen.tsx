@@ -1,6 +1,8 @@
 import React from "react";
 import { View, Text } from "react-native";
-import SkeletonAccordion from "../../components/skeletonAccordion"; // adjust path
+import SkeletonAccordion, {
+  SkeletonAccordionClosed,
+} from "../../components/skeletonAccordion"; 
 import { useTheme } from "../../utils/usetheme";
 
 interface LoadingScreenProps {
@@ -19,9 +21,11 @@ export default function LoadingScreen({
   if (isLoading) {
     return (
       <View style={{ paddingHorizontal: 20 }}>
+        {/* First = OPEN */}
         <SkeletonAccordion />
         <SkeletonAccordion />
-        <SkeletonAccordion />
+        <SkeletonAccordionClosed />
+        <SkeletonAccordionClosed />
       </View>
     );
   }

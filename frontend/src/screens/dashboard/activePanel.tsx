@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import Accordion from '../../components/accordion'; 
+import Accordion from '../../components/accordion';
 import Item from '../../components/item';
-import PaginationControls from '../../components/paginationControls'; 
+import PaginationControls from '../../components/paginationControls';
 import { useTheme } from '../../utils/usetheme';
 import { Promotion } from '../../types/types';
 
@@ -44,22 +44,20 @@ export default function ActivePanel({
 
   return (
     <Accordion
-      title={`Active Promotions (${promotions.length})`}
       open={open}
       onPress={onToggleOpen}
+      title={`Active Promotions (${promotions.length})`}
     >
-      {promotions.length === 0 ? (
-        <Text style={{ color: theme.text }}>No active promotions</Text>
-      ) : (
+      {promotions.length > 0 ? (
         <>
-          {pageData.map(promo => (
+          {pageData.map((promo) => (
             <Item
               key={promo.id}
               name={promo.title}
               code={promo.code}
               value={promo.value}
               status="active"
-              onToggle={next => onToggleStatus(promo, next)}
+              onToggle={(next) => onToggleStatus(promo, next)}
               onDelete={() => onDelete(promo)}
               onPress={() => onOpenDetails(promo)}
             />
@@ -73,7 +71,9 @@ export default function ActivePanel({
             onOpenPageSizeModal={onOpenPageSizeModal}
           />
         </>
-      )}
+      ) : null}
     </Accordion>
+
+
   );
 }

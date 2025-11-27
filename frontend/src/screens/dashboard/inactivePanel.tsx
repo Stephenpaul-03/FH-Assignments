@@ -48,9 +48,7 @@ export default function InactivePanel({
       open={open}
       onPress={onToggleOpen}
     >
-      {promotions.length === 0 ? (
-        <Text style={{ color: theme.text }}>No inactive promotions</Text>
-      ) : (
+      {promotions.length > 0 ? (
         <>
           {pageData.map(promo => (
             <Item
@@ -73,7 +71,7 @@ export default function InactivePanel({
             onOpenPageSizeModal={onOpenPageSizeModal}
           />
         </>
-      )}
+      ):null}
     </Accordion>
   );
 }

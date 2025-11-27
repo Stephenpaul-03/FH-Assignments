@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  RefreshControl,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../utils/usetheme';
 
@@ -8,12 +14,14 @@ import InactivePanel from './inactivePanel';
 import ExpiredPanel from './expiredPanel';
 
 import PageSizeModal from '../../components/pageSizeModal';
-import SortModal from '../../components/sortModal';
-import FilterModal from '../../components/filterModal';
 
 import ConfigRow from './configRow';
 import LoadingScreen from './loadingScreen';
 import ConfirmDialog from '../../components/confirmDialog';
+import { useNavigation } from '@react-navigation/native';
+import { RootStackParamList } from '../../../App';
+import { StackNavigationProp } from '@react-navigation/stack';
+
 
 import {
   useGetPromotionsQuery,
@@ -24,44 +32,63 @@ import {
 import { useAccordion } from '../../hooks/useAccordion';
 import { usePromotionTransforms } from '../../hooks/usePromotionTransforms';
 import { usePromotionActions } from '../../hooks/usePromotionActions';
+import { showToast } from '../../components/toast';
 
 import { SortOption } from './utils';
 import { Promotion } from '../../types/types';
 import Modal from '../../components/modal';
 import PromotionDetails from '../../components/itemDetails';
+import FilterSortModal from '../../components/filterSortModal';
 
 export default function DashboardScreen() {
   const { theme } = useTheme();
+const navigation = useNavigation<NavProp>();
+
+
   const { openActive, openInactive, openExpired, toggleAccordion } =
     useAccordion('active');
+
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
   const [pageSizeModal, setPageSizeModal] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState('');
-  const [filter, setFilter] = useState<{ type: string | null }>({ type: null });
+  type FilterType = "percentage" | "fixed" | "item" | null;
+
+const [filter, setFilter] = useState<{ type: FilterType }>({ type: null });
+
   const [sortOption, setSortOption] = useState<SortOption>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc' | null>(
     null,
   );
+
   const [pageSize, setPageSize] = useState(3);
   const [pageActive, setPageActive] = useState(0);
   const [pageInactive, setPageInactive] = useState(0);
   const [pageExpired, setPageExpired] = useState(0);
+
   const [selectedItem, setSelectedItem] = useState<Promotion | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
+
+  const [refreshing, setRefreshing] = useState(false);
+type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
 
   const {
     data: promotions,
     isLoading,
     isError,
     isSuccess,
+    refetch,
   } = useGetPromotionsQuery();
+
   const [updateStatus] = useUpdateStatusMutation();
   const [deletePromo] = useDeletePromotionMutation();
+
   const onOpenDetails = (promo: Promotion) => {
     setSelectedItem(promo);
     setDetailsOpen(true);
   };
+
   const {
     confirmVisible,
     setConfirmVisible,
@@ -74,6 +101,7 @@ export default function DashboardScreen() {
     confirmToggle,
   } = usePromotionActions({ updateStatus, deletePromo });
 
+  // Reset pages when filters, search or sort changes
   useEffect(() => {
     setPageActive(0);
     setPageInactive(0);
@@ -99,18 +127,61 @@ export default function DashboardScreen() {
     pageExpired,
   });
 
+  const onRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+  const confirmToggleWithToast = async () => {
+    await confirmToggle();
+    showToast({
+      type: 'success',
+      title: 'Action Success',
+      message: 'The promotion has been moved',
+    });
+  };
+
+  const confirmDeleteWithToast = async () => {
+    await confirmDelete();
+    showToast({
+      type: 'success',
+      title: 'Promotion Deleted',
+      message: 'The promotion has been removed',
+    });
+  };
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
-      <View style={{ paddingHorizontal: 18, paddingVertical: 12 }}>
-        <Text style={{ color: theme.text, fontSize: 26, fontWeight: '700' }}>
+      {/* Header */}
+      <View
+        style={{
+          paddingHorizontal: 18,
+          paddingVertical: 14,
+          borderBottomWidth: 1,
+          borderColor: theme.border,
+          backgroundColor: theme.card,
+        }}
+      >
+        <Text
+          style={{
+            fontSize: 22,
+            fontWeight: '700',
+            color: theme.text,
+          }}
+        >
           Promotions
         </Text>
       </View>
 
+      {/* Create Button */}
       <TouchableOpacity
-        onPress={() => console.log('create')}
+        onPress={() => navigation.navigate('Builder')}
         style={{
           marginHorizontal: 18,
+          marginTop: 16,
           marginBottom: 10,
           paddingVertical: 14,
           borderRadius: 10,
@@ -142,6 +213,14 @@ export default function DashboardScreen() {
 
       {isSuccess && (
         <ScrollView
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={theme.text}
+              colors={[theme.accent]}
+            />
+          }
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
         >
           <ActivePanel
@@ -156,7 +235,7 @@ export default function DashboardScreen() {
             onOpenPageSizeModal={() => setPageSizeModal(true)}
             onToggleStatus={handleTogglePress}
             onDelete={handleDeletePress}
-            onOpenDetails={onOpenDetails} // ⭐ NEW
+            onOpenDetails={onOpenDetails}
           />
 
           <InactivePanel
@@ -190,6 +269,7 @@ export default function DashboardScreen() {
         </ScrollView>
       )}
 
+      {/* Delete Confirm */}
       <ConfirmDialog
         visible={confirmVisible}
         title="Delete Promotion"
@@ -197,9 +277,10 @@ export default function DashboardScreen() {
         cancelLabel="Cancel"
         confirmLabel="Delete"
         onCancel={() => setConfirmVisible(false)}
-        onConfirm={confirmDelete}
+        onConfirm={confirmDeleteWithToast}
       />
 
+      {/* Toggle Confirm */}
       <ConfirmDialog
         visible={confirmToggleVisible}
         title={toggleDialog.title}
@@ -207,31 +288,34 @@ export default function DashboardScreen() {
         cancelLabel="Cancel"
         confirmLabel="Yes"
         onCancel={() => setConfirmToggleVisible(false)}
-        onConfirm={confirmToggle}
+        onConfirm={confirmToggleWithToast}
       />
 
-      <FilterModal
-        visible={filterOpen}
-        onClose={() => setFilterOpen(false)}
-        selectedType={filter.type}
-        onSelectType={type => setFilter({ type })}
-      />
+      <FilterSortModal
+  visible={filterOpen}
+  onClose={() => setFilterOpen(false)}
+  selectedType={filter.type}
+  sortOption={sortOption}
+  sortDirection={sortDirection}
+  onApply={({ type, option, direction }) => {
+    setFilter({ type });
+    setSortOption(option);
+    setSortDirection(direction);
+  }}
+/>
 
-      <SortModal
-        visible={sortOpen}
-        onClose={() => setSortOpen(false)}
-        sortOption={sortOption}
-        sortDirection={sortDirection}
-        onChangeOption={setSortOption}
-        onChangeDirection={setSortDirection}
-      />
 
       <PageSizeModal
         visible={pageSizeModal}
         onClose={() => setPageSizeModal(false)}
         onSelect={setPageSize}
       />
-      <Modal boxStyle={{width:"95%"}} visible={detailsOpen} onClose={() => setDetailsOpen(false)}>
+
+      <Modal
+        boxStyle={{ width: '95%' }}
+        visible={detailsOpen}
+        onClose={() => setDetailsOpen(false)}
+      >
         {selectedItem && <PromotionDetails promo={selectedItem} />}
       </Modal>
     </SafeAreaView>

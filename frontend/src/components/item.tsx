@@ -111,9 +111,26 @@ export default function Item({
         )}
 
         {!isExpired && (
-          <Pressable onPress={onDelete}>
-            <Trash2 color={theme.text} />
-          </Pressable>
+<Pressable
+  onPress={onDelete}
+  style={[
+    styles.deleteBadge,
+    { borderColor: theme.accent, backgroundColor: theme.accent + "22" },
+  ]}
+>
+  <Trash2 size={14} color={theme.accent} />
+  <Text
+    style={{
+      color: theme.accent,
+      fontSize: 12,
+      fontWeight: "600",
+      marginLeft: 6,
+    }}
+  >
+    Delete
+  </Text>
+</Pressable>
+
         )}
       </View>
     </TouchableOpacity>
@@ -163,4 +180,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginTop: 4,
   },
+
+  deleteBadge: {
+  flexDirection: "row",
+  alignItems: "center",
+  alignSelf: "flex-start",
+  paddingHorizontal: 10,
+  paddingVertical: 4,
+  borderRadius: 6,
+  borderWidth: 1,
+  marginTop: 6,
+},
+
 });

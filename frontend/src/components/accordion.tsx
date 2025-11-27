@@ -15,7 +15,7 @@ interface AccordionProps {
   open: boolean;
   onPress: () => void;
   children?: ReactNode;
-  count?: number; // NEW
+  count?: number;
 }
 
 export default function Accordion({
@@ -35,6 +35,10 @@ export default function Accordion({
     ],
   }));
 
+  const isEmpty =
+    !children ||
+    (Array.isArray(children) && children.length === 0);
+
   return (
     <Animated.View
       layout={Layout.springify()}
@@ -46,14 +50,10 @@ export default function Accordion({
       {/* HEADER */}
       <TouchableOpacity style={styles.header} onPress={onPress}>
         <View style={styles.left}>
-          <Text style={[styles.title, { color: theme.text }]}>
-            {title}
-          </Text>
+          <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
 
           {count !== undefined && (
-            <Text style={[styles.count, { color: theme.muted }]}>
-              ({count})
-            </Text>
+            <Text style={[styles.count, { color: theme.muted }]}>({count})</Text>
           )}
         </View>
 
@@ -70,11 +70,26 @@ export default function Accordion({
       {open && (
         <Animated.View
           layout={Layout.springify()}
-          entering={FadeIn.duration(120)}
-          exiting={FadeOut.duration(120)}
-          style={styles.body}
+          entering={FadeIn.duration(150)}
+          exiting={FadeOut.duration(150)}
+          style={[
+            styles.body,
+            isEmpty && styles.emptyBody, // special empty state
+          ]}
         >
-          {children}
+          {isEmpty ? (
+            <Text
+              style={{
+                color: theme.muted,
+                fontSize: 16,
+                textAlign: "center",
+              }}
+            >
+              No items
+            </Text>
+          ) : (
+            children
+          )}
         </Animated.View>
       )}
     </Animated.View>
@@ -114,5 +129,13 @@ const styles = StyleSheet.create({
   body: {
     marginTop: 14,
     paddingLeft: 6,
+  },
+
+  // Added: empty state with centered + tall height
+  emptyBody: {
+    height: 120, // about 2x typical row height
+    justifyContent: "center",
+    alignItems: "center",
+    paddingLeft: 0,
   },
 });

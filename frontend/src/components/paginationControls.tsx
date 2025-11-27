@@ -20,8 +20,15 @@ export default function PaginationControls({
 }: PaginationControlsProps) {
   const { theme } = useTheme();
 
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const isFirst = page === 0;
+  const isLast = page === totalPages - 1;
+
+  const goPrev = () => setPage(Math.max(0, page - 1));
+  const goNext = () => setPage(Math.min(totalPages - 1, page + 1));
+
   const from = total === 0 ? 0 : page * pageSize + 1;
-  const to = Math.min(total, (page + 1) * pageSize);
+  const to = total === 0 ? 0 : Math.min(total, (page + 1) * pageSize);
 
   return (
     <View
@@ -34,28 +41,27 @@ export default function PaginationControls({
     >
       {/* Previous */}
       <TouchableOpacity
-        onPress={() => setPage(Math.max(0, page - 1))}
+        onPress={goPrev}
+        disabled={isFirst}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           paddingHorizontal: 12,
-          paddingVertical: 8,
+          paddingVertical: 12,
           borderRadius: 20,
           borderWidth: 1,
           borderColor: theme.border,
+          opacity: isFirst ? 0.4 : 1,
         }}
       >
-        <ChevronLeft size={16} color={theme.text} style={{ marginRight: 8 }} />
-        <Text style={{ color: theme.text, fontWeight: '600' }}>Previous</Text>
+        <ChevronLeft size={14} color={theme.text} />
       </TouchableOpacity>
 
-      {/* Middle segment */}
       <TouchableOpacity onPress={onOpenPageSizeModal}>
-        <View style={{ flexDirection: 'column', justifyContent:"center", alignItems:"center" }}>
+        <View style={{ flexDirection: 'column', alignItems: 'center' }}>
           <Text style={{ color: theme.text }}>
-            {total === 0 ? '0' : `${from}-${to} of ${total}`}
+            {total === 0 ? '0 of 0' : `${from}-${to} of ${total}`}
           </Text>
-
           <Text style={{ color: theme.muted, fontSize: 10 }}>
             ({pageSize} per page)
           </Text>
@@ -64,19 +70,20 @@ export default function PaginationControls({
 
       {/* Next */}
       <TouchableOpacity
-        onPress={() => setPage(page + 1)}
+        onPress={goNext}
+        disabled={isLast}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           paddingHorizontal: 12,
-          paddingVertical: 8,
+          paddingVertical: 12,
           borderRadius: 20,
           borderWidth: 1,
           borderColor: theme.border,
+          opacity: isLast ? 0.4 : 1,
         }}
       >
-        <Text style={{ color: theme.text, fontWeight: '600' }}>Next</Text>
-        <ChevronRight size={16} color={theme.text} style={{ marginLeft: 8 }} />
+        <ChevronRight size={14} color={theme.text}/>
       </TouchableOpacity>
     </View>
   );

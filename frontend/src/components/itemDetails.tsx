@@ -1,36 +1,65 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { useTheme } from '../utils/usetheme';
-import { Promotion } from '../types/types';
+import React from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { useTheme } from "../utils/usetheme";
+import { Promotion } from "../types/types";
+import { useNavigation } from "@react-navigation/native";
+import type { StackNavigationProp } from "@react-navigation/stack";
+import type { RootStackParamList } from "../../App";
 
 interface Props {
   promo: Promotion;
 }
 
+type Nav = StackNavigationProp<RootStackParamList, "Dashboard">;
+
 export default function PromotionDetails({ promo }: Props) {
   const { theme } = useTheme();
+  const navigation = useNavigation<Nav>();
 
   const statusColors = {
-    active: '#22c55e',
-    inactive: '#f59e0b',
-    expired: '#ef4444',
+    active: "#22c55e",
+    inactive: "#f59e0b",
+    expired: "#ef4444",
   };
+
+  const toTitleCase = (txt: string) =>
+    txt.charAt(0).toUpperCase() + txt.slice(1);
 
   const formatDate = (d: string) => new Date(d).toLocaleDateString();
   const formatTime = (d: string) =>
     new Date(d).toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit',
+      hour: "2-digit",
+      minute: "2-digit",
     });
 
   const formatValue = () => {
-    if (promo.type === 'percentage') return `${promo.value}%`;
-    if (promo.type === 'fixed') return `₹${promo.value}`;
+    if (promo.type === "percentage") return `${promo.value}%`;
+    if (promo.type === "fixed") return `₹${promo.value}`;
     return `${promo.value}`;
   };
 
   return (
     <View>
+
+      {/* ⭐ EDIT BUTTON MOVED TO TOP RIGHT (hidden if expired) */}
+      {!["expired"].includes(promo.status) && (
+        <TouchableOpacity
+          onPress={() => navigation.navigate("Builder", { promo })}
+          style={{
+            position: "absolute",
+            right: 4,
+            top: 4,
+            backgroundColor: theme.accent,
+            paddingVertical: 6,
+            paddingHorizontal: 14,
+            borderRadius: 8,
+            zIndex: 20,
+          }}
+        >
+          <Text style={{ color: theme.buttonText, fontWeight: "700" }}>Edit</Text>
+        </TouchableOpacity>
+      )}
+
       {/* TITLE */}
       <Text style={[styles.title, { color: theme.text }]}>{promo.title}</Text>
 
@@ -44,8 +73,16 @@ export default function PromotionDetails({ promo }: Props) {
       {/* MAIN DETAILS TABLE */}
       <View style={[styles.tableBox, { borderColor: theme.border }]}>
         <Row label="Code" value={promo.code} theme={theme} index={0} />
-        <Row label="Type" value={promo.type} theme={theme} index={1} />
 
+        {/* ⭐ TYPE in Title Case */}
+        <Row
+          label="Type"
+          value={toTitleCase(promo.type)}
+          theme={theme}
+          index={1}
+        />
+
+        {/* STATUS */}
         <StatusRow promo={promo} theme={theme} index={2} />
 
         <Row label="Value" value={formatValue()} theme={theme} index={3} />
@@ -57,7 +94,7 @@ export default function PromotionDetails({ promo }: Props) {
         />
         <Row
           label="Usage Limit"
-          value={promo.usage_limit ?? 'Unlimited'}
+          value={promo.usage_limit ?? "Unlimited"}
           theme={theme}
           index={5}
         />
@@ -69,7 +106,7 @@ export default function PromotionDetails({ promo }: Props) {
         />
       </View>
 
-      {/* DATES TABLE SEPARATE */}
+      {/* DATES TABLE */}
       <View
         style={[
           styles.tableBox,
@@ -94,21 +131,12 @@ export default function PromotionDetails({ promo }: Props) {
           index={1}
         />
       </View>
+
     </View>
   );
 }
 
-function Row({
-  label,
-  value,
-  theme,
-  index,
-}: {
-  label: string;
-  value: string | number;
-  theme: any;
-  index: number;
-}) {
+function Row({ label, value, theme, index }: any) {
   return (
     <View
       style={[
@@ -120,25 +148,25 @@ function Row({
       ]}
     >
       <Text style={[styles.label, { color: theme.muted }]}>{label}</Text>
-      <Text style={[styles.value, { color: theme.text }]}>{value}</Text>
+      <Text style={[styles.value, { color: theme.text }]} numberOfLines={1}>
+        {value}
+      </Text>
     </View>
   );
 }
+type PromoStatus = "active" | "inactive" | "expired";
 
-function StatusRow({
-  promo,
-  theme,
-  index,
-}: {
-  promo: Promotion;
-  theme: any;
-  index: number;
-}) {
-  const statusColors = {
-    active: '#22c55e',
-    inactive: '#f59e0b',
-    expired: '#ef4444',
-  };
+function StatusRow({ promo, theme, index }: any) {
+ const statusColors: Record<PromoStatus, string> = {
+  active: "#22c55e",
+  inactive: "#f59e0b",
+  expired: "#ef4444",
+};
+
+
+  const toTitleCase = (txt: string) =>
+    txt.charAt(0).toUpperCase() + txt.slice(1);
+
 
   return (
     <View
@@ -151,36 +179,27 @@ function StatusRow({
       ]}
     >
       <Text style={[styles.label, { color: theme.muted }]}>Status</Text>
+
+      {/* ⭐ FIXED SPACING: prevent wrap */}
       <View style={styles.statusBox}>
         <View
-          style={[
-            styles.dot,
-            { backgroundColor: statusColors[promo.status] },
-          ]}
+          style={[styles.dot, { backgroundColor: statusColors[promo.status as PromoStatus] }]}
         />
-        <Text style={[styles.value, { color: theme.text }]}>
-          {promo.status}
+        <Text
+          style={[
+            styles.value,
+            { color: theme.text, flexShrink: 0, maxWidth: "85%" },
+          ]}
+          numberOfLines={1}
+        >
+           {toTitleCase(promo.status)}
         </Text>
       </View>
     </View>
   );
 }
 
-function DoubleRow({
-  leftLabel,
-  leftValue,
-  rightLabel,
-  rightValue,
-  theme,
-  index,
-}: {
-  leftLabel: string;
-  leftValue: string;
-  rightLabel: string;
-  rightValue: string;
-  theme: any;
-  index: number;
-}) {
+function DoubleRow({ leftLabel, leftValue, rightLabel, rightValue, theme, index }: any) {
   return (
     <View
       style={[
@@ -191,12 +210,13 @@ function DoubleRow({
         },
       ]}
     >
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, alignItems: "flex-start" }}>
+        {/* ⭐ MOVED CONTENT TO FLEX-START */}
         <Text style={[styles.label, { color: theme.muted }]}>{leftLabel}</Text>
         <Text style={[styles.value, { color: theme.text }]}>{leftValue}</Text>
       </View>
 
-      <View style={{ flex: 1, alignItems: 'flex-end' }}>
+      <View style={{ flex: 1, alignItems: "flex-start" }}>
         <Text style={[styles.label, { color: theme.muted }]}>{rightLabel}</Text>
         <Text style={[styles.value, { color: theme.text }]}>{rightValue}</Text>
       </View>
@@ -207,7 +227,7 @@ function DoubleRow({
 const styles = StyleSheet.create({
   title: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: "800",
     marginBottom: 6,
   },
   description: {
@@ -217,18 +237,18 @@ const styles = StyleSheet.create({
   tableBox: {
     borderWidth: 1,
     borderRadius: 10,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderBottomWidth: 1,
   },
   doubleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderBottomWidth: 1,
@@ -238,13 +258,12 @@ const styles = StyleSheet.create({
   },
   value: {
     fontSize: 14,
-    fontWeight: '600',
-    maxWidth: '60%',
-    textAlign: 'right',
+    fontWeight: "600",
+    maxWidth: "60%",
   },
   statusBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
   },
   dot: {

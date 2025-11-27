@@ -11,18 +11,19 @@ import {
 } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useTheme } from "../utils/usetheme";
+import { BlurView } from '@react-native-community/blur';
+
 
 interface Props {
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
-
-  // NEW: allows overriding modal box style
   boxStyle?: StyleProp<ViewStyle>;
 }
 
 export default function Modal({ visible, onClose, children, boxStyle }: Props) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
+
 
   const isTextLight = (() => {
     const hex = theme.text.replace("#", "");
@@ -55,14 +56,22 @@ export default function Modal({ visible, onClose, children, boxStyle }: Props) {
       statusBarTranslucent
     >
       <Animated.View
-        entering={FadeIn.duration(300)}
-        exiting={FadeOut.duration(200)}
+        entering={FadeIn.duration(500)}
+        exiting={FadeOut.duration(400)}
         style={styles.overlay}
       >
+        <BlurView
+          style={StyleSheet.absoluteFill}
+          blurType={isDark ? 'dark' : 'light'}
+          blurAmount={1}
+          reducedTransparencyFallbackColor={
+            isDark ? '#00000099' : '#ffffff99'
+          }
+        />
+        <View style={styles.dimLayer} />
         <TouchableWithoutFeedback onPress={onClose}>
           <View style={styles.flexFill} />
         </TouchableWithoutFeedback>
-
         <Animated.View
           entering={FadeIn.duration(300)}
           exiting={FadeOut.duration(200)}
@@ -81,6 +90,7 @@ export default function Modal({ visible, onClose, children, boxStyle }: Props) {
       </Animated.View>
     </RNModal>
   );
+
 }
 
 const styles = StyleSheet.create({
@@ -88,7 +98,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     padding: 18,
-    backgroundColor: "rgba(0,0,0,0.45)",
+  },
+  dimLayer: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.25)",
   },
   modalBox: {
     borderRadius: 12,

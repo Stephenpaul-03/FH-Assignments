@@ -49,9 +49,7 @@ export default function ExpiredPanel({
       open={open}
       onPress={onToggleOpen}
     >
-      {promotions.length === 0 ? (
-        <Text style={{ color: theme.text }}>No expired promotions</Text>
-      ) : (
+      {promotions.length > 0 ? (
         <>
           {pageData.map(promo => (
             <Item
@@ -73,7 +71,7 @@ export default function ExpiredPanel({
             onOpenPageSizeModal={onOpenPageSizeModal}
           />
         </>
-      )}
+      ):null}
     </Accordion>
   );
 }
