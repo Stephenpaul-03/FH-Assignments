@@ -8,70 +8,55 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../utils/usetheme';
-
 import ActivePanel from './activePanel';
 import InactivePanel from './inactivePanel';
 import ExpiredPanel from './expiredPanel';
-
 import PageSizeModal from '../../components/pageSizeModal';
-
 import ConfigRow from './configRow';
 import LoadingScreen from './loadingScreen';
 import ConfirmDialog from '../../components/confirmDialog';
 import { useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../../../App';
 import { StackNavigationProp } from '@react-navigation/stack';
-
-
 import {
   useGetPromotionsQuery,
   useUpdateStatusMutation,
   useDeletePromotionMutation,
 } from '../../api/client';
-
 import { useAccordion } from '../../hooks/useAccordion';
 import { usePromotionTransforms } from '../../hooks/usePromotionTransforms';
 import { usePromotionActions } from '../../hooks/usePromotionActions';
 import { showToast } from '../../components/toast';
-
 import { SortOption } from './utils';
 import { Promotion } from '../../types/types';
 import Modal from '../../components/modal';
 import PromotionDetails from '../../components/itemDetails';
 import FilterSortModal from '../../components/filterSortModal';
+import FilterSortPanel from '../../components/filterSortModal';
 
 export default function DashboardScreen() {
   const { theme } = useTheme();
-const navigation = useNavigation<NavProp>();
-
-
+  const navigation = useNavigation<NavProp>();
   const { openActive, openInactive, openExpired, toggleAccordion } =
     useAccordion('active');
-
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
   const [pageSizeModal, setPageSizeModal] = useState(false);
-
   const [searchQuery, setSearchQuery] = useState('');
   type FilterType = "percentage" | "fixed" | "item" | null;
-
-const [filter, setFilter] = useState<{ type: FilterType }>({ type: null });
-
+  const [filter, setFilter] = useState<{ type: FilterType }>({ type: null });
   const [sortOption, setSortOption] = useState<SortOption>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc' | null>(
     null,
   );
-
   const [pageSize, setPageSize] = useState(3);
   const [pageActive, setPageActive] = useState(0);
   const [pageInactive, setPageInactive] = useState(0);
   const [pageExpired, setPageExpired] = useState(0);
-
   const [selectedItem, setSelectedItem] = useState<Promotion | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
-
   const [refreshing, setRefreshing] = useState(false);
-type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
+  type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
 
   const {
     data: promotions,
@@ -80,15 +65,12 @@ type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
     isSuccess,
     refetch,
   } = useGetPromotionsQuery();
-
   const [updateStatus] = useUpdateStatusMutation();
   const [deletePromo] = useDeletePromotionMutation();
-
   const onOpenDetails = (promo: Promotion) => {
     setSelectedItem(promo);
     setDetailsOpen(true);
   };
-
   const {
     confirmVisible,
     setConfirmVisible,
@@ -100,8 +82,6 @@ type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
     handleTogglePress,
     confirmToggle,
   } = usePromotionActions({ updateStatus, deletePromo });
-
-  // Reset pages when filters, search or sort changes
   useEffect(() => {
     setPageActive(0);
     setPageInactive(0);
@@ -155,7 +135,6 @@ type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
-      {/* Header */}
       <View
         style={{
           paddingHorizontal: 18,
@@ -175,8 +154,6 @@ type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
           Promotions
         </Text>
       </View>
-
-      {/* Create Button */}
       <TouchableOpacity
         onPress={() => navigation.navigate('Builder')}
         style={{
@@ -208,9 +185,7 @@ type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
         onRemoveSort={() => setSortOption(null)}
         onRemoveDirection={() => setSortDirection(null)}
       />
-
       <LoadingScreen isLoading={isLoading} isError={isError} />
-
       {isSuccess && (
         <ScrollView
           refreshControl={
@@ -269,7 +244,6 @@ type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
         </ScrollView>
       )}
 
-      {/* Delete Confirm */}
       <ConfirmDialog
         visible={confirmVisible}
         title="Delete Promotion"
@@ -280,7 +254,6 @@ type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
         onConfirm={confirmDeleteWithToast}
       />
 
-      {/* Toggle Confirm */}
       <ConfirmDialog
         visible={confirmToggleVisible}
         title={toggleDialog.title}
@@ -291,24 +264,27 @@ type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
         onConfirm={confirmToggleWithToast}
       />
 
-      <FilterSortModal
-  visible={filterOpen}
-  onClose={() => setFilterOpen(false)}
-  selectedType={filter.type}
-  sortOption={sortOption}
-  sortDirection={sortDirection}
-  onApply={({ type, option, direction }) => {
-    setFilter({ type });
-    setSortOption(option);
-    setSortDirection(direction);
-  }}
-/>
-
+      <FilterSortPanel
+        open={filterOpen || sortOpen}
+        selectedType={filter.type}
+        sortOption={sortOption}
+        sortDirection={sortDirection}
+        onApply={({ type, option, direction }) => {
+          setFilter({ type });
+          setSortOption(option);
+          setSortDirection(direction);
+        }}
+        onClose={() => {
+          setFilterOpen(false);
+          setSortOpen(false);
+        }}
+      />
 
       <PageSizeModal
         visible={pageSizeModal}
         onClose={() => setPageSizeModal(false)}
-        onSelect={setPageSize}
+        selectedSize={pageSize}
+        onSelect={(size) => setPageSize(size)}
       />
 
       <Modal

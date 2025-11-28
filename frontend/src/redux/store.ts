@@ -5,8 +5,7 @@ export const store = configureStore({
   reducer: {
     [promotionsApi.reducerPath]: promotionsApi.reducer,
   },
-  middleware: getDefaultMiddleware =>
-    getDefaultMiddleware().concat(promotionsApi.middleware),
+  middleware: getDefaultMiddleware => getDefaultMiddleware().concat(promotionsApi.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

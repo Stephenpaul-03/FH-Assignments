@@ -6,12 +6,16 @@ import {
   ValidatePromoInput,
   UpdateStatusInput,
 } from "../types/types";
+const clean = (obj: any) =>
+  Object.fromEntries(
+    Object.entries(obj).map(([k, v]) => [k, v === undefined ? null : v])
+  );
 
 export const promotionsApi = createApi({
   reducerPath: "promotionsApi",
 
   baseQuery: fetchBaseQuery({
-    baseUrl: "http://localhost:4000/api", // <-- FIXED
+    baseUrl: "http://localhost:4000/api",
   }),
 
   tagTypes: ["Promotions"],
@@ -21,7 +25,7 @@ export const promotionsApi = createApi({
       query: () => "/promotions",
       transformResponse: (response: any) => {
         console.log("TRANSFORM RESPONSE:", response);
-        return response.data; // <-- MUST BE ARRAY
+        return response.data;
       },
       providesTags: ["Promotions"],
     }),
@@ -32,14 +36,16 @@ export const promotionsApi = createApi({
       providesTags: (_r, _e, id) => [{ type: "Promotions", id }],
     }),
 
-    createPromotion: builder.mutation<Promotion, CreatePromotionInput>({
-      query: (body) => ({
-        url: "/promotions",
-        method: "POST",
-        body,
-      }),
-      transformResponse: (response: any) => response.data,
-      invalidatesTags: ["Promotions"],
+    createPromotion: builder.mutation({
+      query: (body) => {
+        const cleanBody = clean(body);
+        console.log("SENDING →", cleanBody);
+        return {
+          url: "/promotions",
+          method: "POST",
+          body: cleanBody,
+        };
+      },
     }),
 
     updatePromotion: builder.mutation<

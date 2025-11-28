@@ -4,7 +4,7 @@ export type PromoType = $Enums.PromoType
 export type PromoStatus = $Enums.PromoStatus
 
 export type CreatePromotionInput = {
-  code: string
+  code?: string
   title: string
   description?: string | null
   type: PromoType

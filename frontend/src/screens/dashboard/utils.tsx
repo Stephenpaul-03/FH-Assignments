@@ -2,9 +2,6 @@ import { Promotion } from "../../types/types";
 
 export type SortOption = "title" | "value" | "start" | "end" | null;
 
-/*-----------------------------------------------------------------------
-  SEARCH
- -----------------------------------------------------------------------*/
 export function searchPromotions(promotions: Promotion[], query: string) {
   const q = query.trim().toLowerCase();
   if (!q) return promotions;
@@ -18,9 +15,6 @@ export function searchPromotions(promotions: Promotion[], query: string) {
   });
 }
 
-/*-----------------------------------------------------------------------
-  FILTER
- -----------------------------------------------------------------------*/
 export function filterPromotions(
   promotions: Promotion[],
   filter: { type?: string | null }
@@ -31,9 +25,6 @@ export function filterPromotions(
   });
 }
 
-/*-----------------------------------------------------------------------
-  SORT
- -----------------------------------------------------------------------*/
 export function sortPromotions(
   promotions: Promotion[],
   sortOption: SortOption,
@@ -74,9 +65,6 @@ export function sortPromotions(
   return list;
 }
 
-/*-----------------------------------------------------------------------
-  PAGINATION
- -----------------------------------------------------------------------*/
 export function paginate<T>(items: T[], page: number, pageSize: number) {
   const start = page * pageSize;
   const end = start + pageSize;

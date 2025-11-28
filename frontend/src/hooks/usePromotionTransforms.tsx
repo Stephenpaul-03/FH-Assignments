@@ -8,7 +8,7 @@ import {
 } from "../screens/dashboard/utils";
 import { useMemo } from "react";
 
-interface PromotionTransformArgs {
+type PromotionTransformArgs = {
   promotions: Promotion[] | undefined;
   searchQuery: string;
   filter: { type: string | null };
@@ -33,11 +33,9 @@ export function usePromotionTransforms({
 }: PromotionTransformArgs) {
   return useMemo(() => {
     const visible = (promotions ?? []).filter(p => !p.deleted_at);
-
     const searched = searchPromotions(visible, searchQuery);
     const filtered = filterPromotions(searched, filter);
     const sorted = sortPromotions(filtered, sortOption, sortDirection);
-
     const activePromos = sorted.filter(p => p.status === "active");
     const inactivePromos = sorted.filter(p => p.status === "inactive");
     const expiredPromos = sorted.filter(p => p.status === "expired");

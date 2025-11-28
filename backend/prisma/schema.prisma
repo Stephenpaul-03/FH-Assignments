@@ -9,7 +9,7 @@ generator client {
 
 model Promotion {
   id              Int          @id @default(autoincrement())
-  code            String       @unique
+  code            String?       @unique
   title           String
   description     String?      @db.Text
   type            PromoType

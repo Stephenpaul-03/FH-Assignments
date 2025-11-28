@@ -22,8 +22,6 @@ export default function Tooltip({ message }: { message: string }) {
       }}
     >
       <Text style={{ color: theme.buttonText, fontSize: 12 }}>{message}</Text>
-
-      {/* Arrow */}
       <View
         style={{
           position: "absolute",

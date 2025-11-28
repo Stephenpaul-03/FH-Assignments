@@ -1,46 +1,78 @@
-import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-} from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
+import React, { useState, useEffect, useRef } from "react";
+import { View, Text, TouchableOpacity, Animated } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-import Button from "../../components/button";
-import Modal from "../../components/modal";
-import InputField from "../../components/input";
-import ValueTypeModal from "../../components/valueTypeModal";
-import { builderSchema, FormKeys } from "../../utils/zodSchema";
-import { ZodError } from "zod";
-import { useRoute } from "@react-navigation/native";
-import type { RouteProp } from "@react-navigation/native";
-import type { Promotion } from "../../types/types";
-import type { RootStackParamList } from "../../../App"; // adjust path
-import { useUpdatePromotionMutation } from "../../api/client";
 import { useTheme } from "../../utils/usetheme";
-import { useCreatePromotionMutation } from "../../api/client";
-import type { CreatePromotionInput, PromoType } from "../../types/types";
+
+import Step1Basic from "./step1";
+import Step2Value from "./step2";
+import Step3Schedule from "./step3";
+import Step4Review from "./step4";
+
+import { builderSchema, FormKeys } from "../../utils/zodSchema";
+import Toast from "react-native-toast-message";
+import { Easing } from "react-native";
+
+import {
+  useCreatePromotionMutation,
+  useUpdatePromotionMutation,
+} from "../../api/client";
+
+import type {
+  CreatePromotionInput,
+  PromoStatus,
+  Promotion,
+} from "../../types/types";
+
+import type {
+  RouteProp,
+  NavigationProp,
+} from "@react-navigation/native";
+
+import { useNavigation, useRoute } from "@react-navigation/native";
+import type { RootStackParamList } from "../../../App";
 
 export default function BuilderScreen() {
   const { theme } = useTheme();
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const route = useRoute<RouteProp<RootStackParamList, "Builder">>();
+  const editingPromo: Promotion | undefined = route.params?.promo;
+  const [createPromotion] = useCreatePromotionMutation();
+  const [updatePromotion] = useUpdatePromotionMutation();
+  const [step, setStep] = useState(1);
+  const [direction, setDirection] = useState<"forward" | "back">("forward");
+  const translateX = useRef(new Animated.Value(0)).current;
+  const opacity = useRef(new Animated.Value(1)).current;
 
-  // API
-  const [createPromotion, { isLoading }] = useCreatePromotionMutation();
+  const animate = () => {
+    translateX.setValue(direction === "forward" ? 400 : -400);
+    opacity.setValue(0);
+    Animated.parallel([
+      Animated.timing(translateX, {
+        toValue: 0,
+        duration: 1000,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        useNativeDriver: true,
+      }),
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 750,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start();
+  };
 
-  // PROMO TYPE
-  const [promoType, setPromoType] = useState<"discount" | "coupon">("discount");
 
-  // MODALS
-  const [dropdownVisible, setDropdownVisible] = useState(false);
-  const [confirmVisible, setConfirmVisible] = useState(false);
-  const [showPicker, setShowPicker] = useState<
-    null | { key: FormKeys; mode: "date" | "time" }
-  >(null);
+  useEffect(() => {
+    animate();
+  }, [step]);
 
-  // FORM STATE
-  const [form, setForm] = useState<Record<FormKeys, any>>({
+  type BuilderFormState = Record<FormKeys, any> & {
+    promoType?: "discount" | "coupon";
+  };
+
+  const [form, setForm] = useState<BuilderFormState>({
+    promoType: "discount",
     name: "",
     description: "",
     valueType: "percentage",
@@ -54,454 +86,214 @@ export default function BuilderScreen() {
     couponCode: "",
   });
 
-  // ERRORS
-  const [errors, setErrors] = useState<Partial<Record<FormKeys, string>>>({});
+  const onChange = (k: string | FormKeys, v: any) => {
+    setForm((prev) => ({ ...prev, [k]: v }));
+  };
 
-  // AUTO GENERATE COUPON CODE WHEN SWITCHING TYPE
   useEffect(() => {
-    if (promoType === "coupon") {
-      regenerateCode();
-    }
-  }, [promoType]);
-
-  const regenerateCode = () => {
-    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
-    setForm((p) => ({ ...p, couponCode: code }));
-  };
-
-const validateField = (key: FormKeys, value: any) => {
-  try {
-    builderSchema.shape[key].parse(value);
-    setErrors((e) => ({ ...e, [key]: "" }));
-  } catch (error) {
-    const err = error as ZodError;
-    const msg = err.errors?.[0]?.message ?? "Invalid";
-    setErrors((e) => ({ ...e, [key]: msg }));
-  }
-};
-
-const handleChange = (key: string, value: any) => {
-  if ((builderSchema.shape as any)[key]) {
-    setForm((p) => ({ ...p, [key]: value }));
-    validateField(key as FormKeys, value);
-  }
-};
-
-
-  // --- VALUE TYPE MAPPER UI → BACKEND ---
-  const mapValueType = (v: string): PromoType =>
-    v === "flat" ? "fixed" : (v as PromoType);
-
-  // --- CODE GENERATOR FOR DISCOUNT PROMOS ---
-  const getCode = () => {
-    if (promoType === "coupon") return form.couponCode;
-    return Math.random().toString(36).substring(2, 8).toUpperCase();
-  };
-
-  // --- BUILD PAYLOAD FOR API ---
-  const buildPayload = (): CreatePromotionInput => {
-    const start = new Date(
-      `${form.startDate.toDateString()} ${form.startTime.toTimeString()}`
-    );
-
-    const end =
-      form.endDate && form.endTime
-        ? new Date(
-            `${form.endDate.toDateString()} ${form.endTime.toTimeString()}`
-          )
-        : start;
-
-    return {
-      code: getCode(),
-      title: form.name,
-      description: form.description || null,
-      type: mapValueType(form.valueType),
-      value: form.value,
-      start_datetime: start.toISOString(),
-      end_datetime: end.toISOString(),
-      status: "active",
-      usage_limit: Number(form.usageLimit) || null,
-      usage_count: 0,
-      min_order_value: Number(form.minCost) || null,
-    };
-  };
-
-  // --- CONFIRM BUTTON (BEFORE API CALL) ---
-  const confirmSave = () => {
-    try {
-      builderSchema.parse(form);
-      setConfirmVisible(true);
-    } catch (err: any) {
-      const fieldErrors: any = {};
-      err.errors.forEach((e: any) => (fieldErrors[e.path[0]] = e.message));
-      setErrors(fieldErrors);
-    }
-  };
-
-  // --- FINAL API CALL ---
-  const saveToDB = async () => {
-  try {
-    const payload = buildPayload();
-
     if (editingPromo) {
-      await updatePromotion({ id: editingPromo.id, data: payload }).unwrap();
+      setForm({
+        promoType: editingPromo.code ? "coupon" : "discount",
+        name: editingPromo.title,
+        description: editingPromo.description ?? "",
+        valueType:
+          editingPromo.type === "fixed"
+            ? "flat"
+            : editingPromo.type === "percentage"
+              ? "percentage"
+              : "item",
+        value: editingPromo.value,
+        minCost: editingPromo.min_order_value?.toString() ?? "",
+        usageLimit: editingPromo.usage_limit?.toString() ?? "",
+        startDate: new Date(editingPromo.start_datetime),
+        startTime: new Date(editingPromo.start_datetime),
+        endDate: new Date(editingPromo.end_datetime),
+        endTime: new Date(editingPromo.end_datetime),
+        couponCode: editingPromo.code ?? "",
+      });
+    }
+  }, [editingPromo]);
+
+  const validateStep = () => {
+    try {
+      if (step === 1) {
+        builderSchema
+          .pick({
+            name: true,
+            description: true,
+            couponCode: true,
+          })
+          .parse(form);
+      }
+      if (step === 2) {
+        builderSchema
+          .pick({
+            valueType: true,
+            value: true,
+            minCost: true,
+            usageLimit: true,
+          })
+          .parse(form);
+      }
+      if (step === 3) {
+        builderSchema
+          .pick({
+            startDate: true,
+            startTime: true,
+            endDate: true,
+            endTime: true,
+          })
+          .parse(form);
+      }
+      return true;
+    } catch (err: any) {
+      Toast.show({
+        type: "error",
+        text1: "Missing Fields",
+        text2: err.errors?.[0]?.message ?? "Please check your entries",
+      });
+      return false;
+    }
+  };
+
+  const next = () => {
+    if (!validateStep()) return;
+    setDirection("forward");
+    setStep((s) => s + 1);
+  };
+
+  const back = () => {
+    if (step === 1) {
+      navigation.goBack();
     } else {
-      await createPromotion(payload).unwrap();
+      setDirection("back");
+      setStep((s) => s - 1);
     }
-
-    setConfirmVisible(false);
-  } catch (err) {
-    console.log("Failed:", err);
-  }
-};
-
-
-  // --- DATE/TIME PICKER ---
-  const openPicker = (key: FormKeys, mode: "date" | "time") => {
-    setShowPicker({ key, mode });
   };
 
-  const handlePickerChange = (e: any, selected?: Date) => {
-    if (!selected) {
-      setShowPicker(null);
-      return;
+  const submitFinal = async () => {
+    try {
+      const start = new Date(
+        `${form.startDate.toDateString()} ${form.startTime.toTimeString()}`
+      );
+      const end = new Date(
+        `${form.endDate.toDateString()} ${form.endTime.toTimeString()}`
+      );
+
+      const payload: CreatePromotionInput = {
+        code: form.couponCode || undefined,
+        title: form.name,
+        description: form.description || null,
+        type: form.valueType === "flat" ? "fixed" : form.valueType,
+        value: form.value,
+        start_datetime: start.toISOString(),
+        end_datetime: end.toISOString(),
+        status: "active" as PromoStatus,
+        usage_limit: Number(form.usageLimit) || null,
+        usage_count: 0,
+        min_order_value: Number(form.minCost) || null,
+      };
+
+      if (editingPromo) {
+        await updatePromotion({ id: editingPromo.id, data: payload }).unwrap();
+      } else {
+        await createPromotion(payload).unwrap();
+      }
+
+      Toast.show({
+        type: "success",
+        text1: "Promotion Saved",
+      });
+
+      navigation.navigate("Dashboard");
+    } catch (err: any) {
+      Toast.show({
+        type: "error",
+        text1: "Failed",
+        text2: "Could not save promotion",
+      });
     }
-    handleChange(showPicker!.key, selected);
-    setShowPicker(null);
   };
-const [updatePromotion] = useUpdatePromotionMutation();
 
-  const route = useRoute<RouteProp<RootStackParamList, "Builder">>();
-const editingPromo: Promotion | undefined = route.params?.promo;
-
-useEffect(() => {
-  if (editingPromo) {
-    setPromoType(editingPromo.code ? "coupon" : "discount");
-
-    setForm({
-      name: editingPromo.title,
-      description: editingPromo.description ?? "",
-      valueType:
-        editingPromo.type === "fixed"
-          ? "flat"
-          : editingPromo.type === "percentage"
-          ? "percentage"
-          : "item",
-      value: editingPromo.value,
-      minCost: editingPromo.min_order_value?.toString() ?? "",
-      usageLimit: editingPromo.usage_limit?.toString() ?? "",
-      startDate: new Date(editingPromo.start_datetime),
-      startTime: new Date(editingPromo.start_datetime),
-      endDate: new Date(editingPromo.end_datetime),
-      endTime: new Date(editingPromo.end_datetime),
-      couponCode: editingPromo.code,
-    });
-  }
-}, [editingPromo]);
-
+  const renderStep = () => {
+    switch (step) {
+      case 1:
+        return <Step1Basic form={form} onChange={onChange} next={next} back={back} />;
+      case 2:
+        return <Step2Value form={form} onChange={onChange} next={next} back={back} />;
+      case 3:
+        return <Step3Schedule form={form} onChange={onChange} next={next} back={back} />;
+      case 4:
+        return <Step4Review form={form} submitFinal={submitFinal} back={back} />;
+      default:
+        return null;
+    }
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 20, paddingBottom: 200 }}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          paddingHorizontal: 16,
+          paddingVertical: 12,
+          borderBottomWidth: 1,
+          borderBottomColor: theme.border,
+        }}
       >
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Text style={{ fontSize: 22, color: theme.text }}>←</Text>
+        </TouchableOpacity>
+
         <Text
           style={{
-            fontSize: 22,
-            fontWeight: "700",
-            marginBottom: 10,
+            flex: 1,
+            textAlign: "center",
             color: theme.text,
+            fontSize: 20,
+            fontWeight: "700",
+            marginRight: 22,
           }}
         >
-          Create New Promotion
+          Create Promotion
         </Text>
+      </View>
 
-        {/* PROMO TYPE TOGGLE */}
-        <View style={{ flexDirection: "row", gap: 10, marginBottom: 10 }}>
-          {["discount", "coupon"].map((t) => (
-            <TouchableOpacity
-              key={t}
-              onPress={() => setPromoType(t as any)}
-              style={{
-                flex: 1,
-                paddingVertical: 14,
-                borderRadius: 10,
-                borderWidth: 1,
-                borderColor: theme.border,
-                alignItems: "center",
-                backgroundColor: promoType === t ? theme.accent : theme.card,
-              }}
-            >
-              <Text
-                style={{
-                  color: promoType === t ? theme.buttonText : theme.text,
-                  fontWeight: "600",
-                }}
-              >
-                {t === "discount" ? "Discount" : "Coupon"}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* FORM INPUTS */}
-        <InputField
-          label="Name (required)"
-          field="name"
-          value={form.name}
-          error={errors.name}
-          onChange={handleChange}
-        />
-
-        <InputField
-          label="Description"
-          field="description"
-          value={form.description}
-          error={errors.description}
-          onChange={handleChange}
-        />
-
-        {/* VALUE TYPE DROPDOWN */}
-        <View style={{ marginTop: 18 }}>
-          <Text
-            style={{
-              fontSize: 15,
-              fontWeight: "600",
-              marginBottom: 6,
-              color: theme.text,
-            }}
-          >
-            Value Type *
-          </Text>
-
-          <TouchableOpacity
-            style={{
-              borderWidth: 1,
-              borderColor: theme.border,
-              padding: 12,
-              borderRadius: 10,
-              justifyContent: "center",
-            }}
-            onPress={() => setDropdownVisible(true)}
-          >
-            <Text style={{ color: theme.text }}>
-              {form.valueType === "percentage"
-                ? "Percentage (%)"
-                : form.valueType === "flat"
-                ? "Flat Amount (₹)"
-                : "Free Item"}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <InputField
-          label="Value/Item Detail *"
-          field="value"
-          value={form.value}
-          error={errors.value}
-          onChange={handleChange}
-        />
-
-        {/* COST + USAGE LIMIT ROW */}
-        <View style={{ flexDirection: "row", gap: 12 }}>
-          <View style={{ flex: 1 }}>
-            <InputField
-              label="Minimum Cost *"
-              field="minCost"
-              value={form.minCost}
-              error={errors.minCost}
-              keyboardType="numeric"
-              onChange={handleChange}
-            />
-          </View>
-
-          <View style={{ flex: 1 }}>
-            <InputField
-              label="Usage Limit *"
-              field="usageLimit"
-              value={form.usageLimit}
-              error={errors.usageLimit}
-              keyboardType="numeric"
-              onChange={handleChange}
-            />
-          </View>
-        </View>
-
-        {/* COUPON CODE */}
-        {promoType === "coupon" && (
-          <View style={{ marginTop: 18 }}>
-            <Text
-              style={{
-                fontSize: 15,
-                fontWeight: "600",
-                marginBottom: 6,
-                color: theme.text,
-              }}
-            >
-              Coupon Code *
-            </Text>
-
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <View style={{ flex: 1 }}>
-                <InputField
-                  label=""
-                  field="couponCode"
-                  value={form.couponCode}
-                  error={errors.couponCode}
-                  onChange={() => {}}
-                />
-              </View>
-
-              <TouchableOpacity
-                onPress={regenerateCode}
-                style={{
-                  width: 44,
-                  height: 44,
-                  marginLeft: 8,
-                  backgroundColor: theme.card,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderColor: theme.border,
-                }}
-              >
-                <Text style={{ color: theme.text, fontSize: 18 }}>↻</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-
-        {/* DATE ROW */}
-        <View style={{ flexDirection: "row", gap: 12, marginTop: 20 }}>
-          <TouchableOpacity
-            onPress={() => openPicker("startDate", "date")}
-            style={{
-              flex: 1,
-              borderWidth: 1,
-              borderColor: theme.border,
-              padding: 12,
-              borderRadius: 10,
-            }}
-          >
-            <Text style={{ color: theme.text }}>
-              {form.startDate
-                ? form.startDate.toLocaleDateString("en-GB")
-                : "Start Date"}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => openPicker("endDate", "date")}
-            style={{
-              flex: 1,
-              borderWidth: 1,
-              borderColor: theme.border,
-              padding: 12,
-              borderRadius: 10,
-            }}
-          >
-            <Text style={{ color: theme.text }}>
-              {form.endDate
-                ? form.endDate.toLocaleDateString("en-GB")
-                : "End Date"}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* TIME ROW */}
-        <View style={{ flexDirection: "row", gap: 12, marginTop: 20 }}>
-          <TouchableOpacity
-            onPress={() => openPicker("startTime", "time")}
-            style={{
-              flex: 1,
-              borderWidth: 1,
-              borderColor: theme.border,
-              padding: 12,
-              borderRadius: 10,
-            }}
-          >
-            <Text style={{ color: theme.text }}>
-              {form.startTime
-                ? form.startTime.toLocaleTimeString("en-GB", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })
-                : "Start Time"}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => openPicker("endTime", "time")}
-            style={{
-              flex: 1,
-              borderWidth: 1,
-              borderColor: theme.border,
-              padding: 12,
-              borderRadius: 10,
-            }}
-          >
-            <Text style={{ color: theme.text }}>
-              {form.endTime
-                ? form.endTime.toLocaleTimeString("en-GB", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })
-                : "End Time"}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <Button title={isLoading ? "Saving..." : "Save Promotion"} onPress={confirmSave} />
-      </ScrollView>
-
-      {/* DATETIME PICKER */}
-      {showPicker && (
-        <DateTimePicker
-          value={new Date()}
-          mode={showPicker.mode}
-          onChange={handlePickerChange}
-        />
-      )}
-
-      {/* VALUE TYPE DROPDOWN */}
-      <ValueTypeModal
-        visible={dropdownVisible}
-        onClose={() => setDropdownVisible(false)}
-        onSelect={(value) => handleChange("valueType", value)}
-      />
-
-      {/* CONFIRM MODAL */}
-      <Modal visible={confirmVisible} onClose={() => setConfirmVisible(false)}>
-        <Text style={{ color: theme.text, fontSize: 18, fontWeight: "700" }}>
-          Confirm Promotion
+      <View
+        style={{
+          paddingVertical: 10,
+          backgroundColor: theme.card,
+          borderBottomWidth: 1,
+          borderBottomColor: theme.border,
+          alignItems: "center",
+        }}
+      >
+        <Text style={{ color: theme.text, fontWeight: "600" }}>
+          Step {step} of 4
         </Text>
+      </View>
 
-        <Text style={{ marginTop: 10, color: theme.text }}>Name: {form.name}</Text>
-        <Text style={{ color: theme.text }}>Description: {form.description}</Text>
-        <Text style={{ color: theme.text }}>
-          Value: {form.value} ({form.valueType})
-        </Text>
-        <Text style={{ color: theme.text }}>Min Cost: {form.minCost}</Text>
-        <Text style={{ color: theme.text }}>Usage Limit: {form.usageLimit}</Text>
-
-        {promoType === "coupon" && (
-          <Text style={{ color: theme.text }}>Coupon Code: {form.couponCode}</Text>
-        )}
-
-        <Button title="Confirm" onPress={saveToDB} />
-
-        <Button
-          title="Cancel"
-          onPress={() => setConfirmVisible(false)}
+      <View style={{ flex: 1 }}>
+        <View
           style={{
-            backgroundColor: theme.card,
-            borderWidth: 1,
-            borderColor: theme.border,
+            flex: 1,
+            width: "100%",
+            maxWidth: 600,
+            alignSelf: "center",
+            overflow: "hidden",
           }}
-        />
-      </Modal>
+        >
+          <Animated.View
+            style={{
+              flex: 1,
+              transform: [{ translateX }],
+            }}
+          >
+            {renderStep()}
+          </Animated.View>
+        </View>
+      </View>
     </SafeAreaView>
   );
 }

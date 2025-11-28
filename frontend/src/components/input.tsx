@@ -8,13 +8,14 @@ import Animated, {
   withTiming,
   interpolate,
 } from "react-native-reanimated";
+import { FormKeys } from "../utils/zodSchema";
 
-interface Props {
+type Props = {
   label: string;
   value: any;
-  field: string;
   error?: string;
-  onChange: (field: string, value: any) => void;
+  field: string | FormKeys
+  onChange: (field: string | FormKeys, value: any) => void
   keyboardType?: any;
 }
 
@@ -29,7 +30,6 @@ export default function InputField({
   const { theme } = useTheme();
   const hasError = !!error;
   const [focused, setFocused] = useState(false);
-
   const float = useSharedValue(value ? 1 : 0);
   useEffect(() => {
     float.value = withTiming(value ? 1 : 0, { duration: 180 });
@@ -40,6 +40,7 @@ export default function InputField({
     const scale = interpolate(float.value, [0, 1], [1, 0.75]);
     const opacity = interpolate(float.value, [0, 1], [0.5, 1]);
 
+    
     return {
       transform: [{ translateY }, { scale }],
       opacity,

@@ -3,13 +3,12 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Modal from "./modal";
 import { useTheme } from "../utils/usetheme";
 
-interface Props {
+type Props = {
   visible: boolean;
   title: string;
   message: string;
   confirmLabel?: string;
   cancelLabel?: string;
-
   onCancel: () => void;
   onConfirm: () => void;
 }

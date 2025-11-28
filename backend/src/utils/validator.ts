@@ -14,10 +14,11 @@ const promoBaseSchema = z.object({
   end_datetime: z.coerce.date(),
   status: PromoStatusEnum.optional(),
   usage_limit: z.number().int().positive().nullable().optional(),
+  usage_count: z.number().int().nonnegative().optional(),
 })
 
 const createPromotionBodySchema = promoBaseSchema.extend({
-  code: z.string().min(1),
+  code: z.string().min(1).nullable().optional(),
 })
 
 const updatePromotionBodySchema = promoBaseSchema

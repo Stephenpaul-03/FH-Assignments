@@ -4,7 +4,7 @@ import Slider from "@react-native-community/slider";
 import Modal from "./modal";
 import { useTheme } from "../utils/usetheme";
 
-interface PageSizeModalProps {
+type PageSizeModalProps = {
   visible: boolean;
   onClose: () => void;
   onSelect: (size: number) => void;
@@ -16,7 +16,7 @@ export default function PageSizeModal({
   visible,
   onClose,
   onSelect,
-  selectedSize = 3,
+  selectedSize = null,
   options = [3, 5, 10, 20, 50],
 }: PageSizeModalProps) {
   const { theme } = useTheme();
@@ -53,20 +53,15 @@ export default function PageSizeModal({
   return (
     <Modal visible={visible} onClose={onClose} boxStyle={{ padding: 10 }}>
       <View style={{ padding: 10 }}>
-
-        {/* HEADER */}
         <Text style={{ color: theme.text, fontSize: 18, fontWeight: "700", marginBottom: 18 }}>
           Items Per Page
         </Text>
-
-        {/* CURRENT VALUE ABOVE THUMB */}
         <View style={{ alignItems: "center", marginBottom: 10 }}>
           <Text style={{ color: theme.accent, fontSize: 20, fontWeight: "700" }}>
             {currentValue}
           </Text>
         </View>
 
-        {/* SLIDER */}
         <Slider
           style={{ width: "100%", height: 40 }}
           minimumValue={0}
@@ -80,7 +75,6 @@ export default function PageSizeModal({
           thumbTintColor={theme.accent}
         />
 
-        {/* LABELS BELOW SLIDER */}
         <View
           style={{
             flexDirection: "row",
@@ -96,7 +90,6 @@ export default function PageSizeModal({
           ))}
         </View>
 
-        {/* ACTION ROW */}
         <View
           style={{
             marginTop: 28,
@@ -105,17 +98,14 @@ export default function PageSizeModal({
             paddingHorizontal: 4,
           }}
         >
-          {/* CLEAR */}
           <TouchableOpacity onPress={clear} style={{
               paddingVertical: 10,
               paddingHorizontal: 20,
               borderRadius: 10,
               backgroundColor: theme.accent,
             }}>
-            <Text style={{ color: theme.background, fontSize: 15 }}>Clear</Text>
+            <Text style={{ color: theme.background, fontSize: 15, fontWeight:700 }}>Clear</Text>
           </TouchableOpacity>
-
-          {/* APPLY */}
           <TouchableOpacity
             onPress={apply}
             style={{
@@ -125,7 +115,7 @@ export default function PageSizeModal({
               backgroundColor: theme.accent,
             }}
           >
-            <Text style={{ color: theme.background, fontWeight: "700" }}>Apply</Text>
+            <Text style={{ color: theme.background, fontSize: 15, fontWeight: "700" }}>Apply</Text>
           </TouchableOpacity>
         </View>
       </View>

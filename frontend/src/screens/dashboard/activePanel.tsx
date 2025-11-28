@@ -9,14 +9,11 @@ import { Promotion } from '../../types/types';
 interface ActivePanelProps {
   open: boolean;
   onToggleOpen: () => void;
-
   promotions: Promotion[];
   pageData: Promotion[];
   total: number;
-
   page: number;
   setPage: (n: number) => void;
-
   pageSize: number;
   onOpenPageSizeModal: () => void;
   onOpenDetails: (promo: Promotion) => void;
@@ -27,11 +24,9 @@ interface ActivePanelProps {
 export default function ActivePanel({
   open,
   onToggleOpen,
-
   promotions,
   pageData,
   total,
-
   page,
   setPage,
   onOpenDetails,

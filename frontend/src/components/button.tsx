@@ -4,12 +4,10 @@ import {
   Text,
   StyleSheet,
   ViewStyle,
-  Platform,
 } from "react-native";
-
 import { useTheme } from "../utils/usetheme";
 
-interface Props {
+type Props = {
   title: string;
   onPress: () => void;
   style?: ViewStyle;

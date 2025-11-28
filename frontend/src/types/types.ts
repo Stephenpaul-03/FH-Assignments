@@ -3,7 +3,7 @@ export type PromoType = 'percentage' | 'fixed' | 'item';
 
 export interface Promotion {
   id: string;
-  code: string;
+  code?: string | null
   title: string;
   description?: string | null;
   type: PromoType;
@@ -20,7 +20,7 @@ export interface Promotion {
 }
 
 export interface CreatePromotionInput {
-  code: string;
+  code?: string;
   title: string;
   description?: string | null;
   type: PromoType;

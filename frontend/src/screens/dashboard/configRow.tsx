@@ -1,20 +1,16 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, TouchableOpacity, Animated, ViewStyle } from "react-native";
 import { useTheme } from "../../utils/usetheme";
-
-import InputField from "../../components/input"; // ← your animated floating input
+import InputField from "../../components/input";
 
 interface ConfigRowProps {
   searchQuery: string;
-  onChangeSearch: (q: string) => void;
-
-  onOpenFilter: () => void; // now the ONLY button
-  onOpenSort: () => void;   // not used anymore (kept for compatibility)
-
   filterType: string | null;
   sortOption: string | null;
   sortDirection: "asc" | "desc" | null;
-
+  onChangeSearch: (q: string) => void;
+  onOpenFilter: () => void;
+  onOpenSort: () => void;
   onRemoveFilter: () => void;
   onRemoveSort: () => void;
   onRemoveDirection: () => void;
@@ -22,14 +18,11 @@ interface ConfigRowProps {
 
 export default function ConfigRow({
   searchQuery,
-  onChangeSearch,
-
-  onOpenFilter, // this will open your unified modal
-  onOpenSort,   // legacy
   filterType,
   sortOption,
   sortDirection,
-
+  onChangeSearch,
+  onOpenFilter,
   onRemoveFilter,
   onRemoveSort,
   onRemoveDirection,
@@ -59,7 +52,6 @@ export default function ConfigRow({
     justifyContent: "center",
   } as ViewStyle;
 
-  /* CHIP COMPONENT */
   const FilterChip = ({
     label,
     onRemove,
@@ -86,7 +78,6 @@ export default function ConfigRow({
 
   return (
     <>
-      {/* Search + single action button */}
       <View
         style={{
           flexDirection: "row",
@@ -96,8 +87,7 @@ export default function ConfigRow({
           marginBottom: 10,
         }}
       >
-        {/* 🔥 Floating label input replacing the old TextInput */}
-        <View style={{ flex:1}}>
+        <View style={{ flex: 1 }}>
           <InputField
             label="Search promotions"
             value={searchQuery}
@@ -105,8 +95,6 @@ export default function ConfigRow({
             onChange={(f, v) => onChangeSearch(v)}
           />
         </View>
-
-        {/* 🔥 Single action button */}
         <TouchableOpacity
           style={{
             paddingHorizontal: 16,
@@ -124,8 +112,6 @@ export default function ConfigRow({
           </Text>
         </TouchableOpacity>
       </View>
-
-      {/* Chip Row */}
       <Animated.View style={chipRowStyle}>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           {filterType && (

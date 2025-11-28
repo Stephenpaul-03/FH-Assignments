@@ -14,7 +14,7 @@ import { useTheme } from "../utils/usetheme";
 import { BlurView } from '@react-native-community/blur';
 
 
-interface Props {
+type Props = {
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
@@ -23,8 +23,7 @@ interface Props {
 
 export default function Modal({ visible, onClose, children, boxStyle }: Props) {
   const { theme, isDark } = useTheme();
-
-
+  
   const isTextLight = (() => {
     const hex = theme.text.replace("#", "");
     const r = parseInt(hex.substring(0, 2), 16);

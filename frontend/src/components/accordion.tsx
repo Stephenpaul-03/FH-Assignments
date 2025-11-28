@@ -6,11 +6,12 @@ import Animated, {
   FadeOut,
   useAnimatedStyle,
   withTiming,
+  LinearTransition,
 } from "react-native-reanimated";
 import { useTheme } from "../utils/usetheme";
 import { ChevronRight } from "lucide-react-native";
 
-interface AccordionProps {
+type AccordionProps = {
   title: string;
   open: boolean;
   onPress: () => void;
@@ -41,13 +42,12 @@ export default function Accordion({
 
   return (
     <Animated.View
-      layout={Layout.springify()}
+      layout={LinearTransition.springify()}
       style={[
         styles.card,
         { backgroundColor: theme.card },
       ]}
     >
-      {/* HEADER */}
       <TouchableOpacity style={styles.header} onPress={onPress}>
         <View style={styles.left}>
           <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
@@ -66,7 +66,6 @@ export default function Accordion({
         </Animated.View>
       </TouchableOpacity>
 
-      {/* BODY */}
       {open && (
         <Animated.View
           layout={Layout.springify()}
@@ -74,7 +73,7 @@ export default function Accordion({
           exiting={FadeOut.duration(150)}
           style={[
             styles.body,
-            isEmpty && styles.emptyBody, // special empty state
+            isEmpty && styles.emptyBody,
           ]}
         >
           {isEmpty ? (
@@ -131,9 +130,8 @@ const styles = StyleSheet.create({
     paddingLeft: 6,
   },
 
-  // Added: empty state with centered + tall height
   emptyBody: {
-    height: 120, // about 2x typical row height
+    height: 120,
     justifyContent: "center",
     alignItems: "center",
     paddingLeft: 0,

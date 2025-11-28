@@ -1,21 +1,18 @@
 import React from 'react';
-import { View, Text } from 'react-native';
-import Accordion from '../../components/accordion'; // adjust import path
+import Accordion from '../../components/accordion';
 import Item from '../../components/item';
-import PaginationControls from '../../components/paginationControls'; // you will create this later
+import PaginationControls from '../../components/paginationControls';
 import { useTheme } from '../../utils/usetheme';
 import { Promotion } from '../../types/types';
+
 interface InactivePanelProps {
   open: boolean;
   onToggleOpen: () => void;
-
   promotions: Promotion[];
   pageData: Promotion[];
   total: number;
-
   page: number;
   setPage: (n: number) => void;
-
   pageSize: number;
   onOpenPageSizeModal: () => void;
   onOpenDetails: (promo: Promotion) => void;
@@ -26,14 +23,11 @@ interface InactivePanelProps {
 export default function InactivePanel({
   open,
   onToggleOpen,
-
   promotions,
   pageData,
   total,
-
   page,
   setPage,
-
   pageSize,
   onOpenPageSizeModal,
   onOpenDetails,

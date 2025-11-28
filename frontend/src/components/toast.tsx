@@ -26,7 +26,6 @@ export function showToast({
 
 function ThemedToastRenderer({ Component, props }: any) {
   const { theme } = useTheme();
-
   const accent =
     accentColors[props.type as keyof typeof accentColors] ??
     accentColors.info;

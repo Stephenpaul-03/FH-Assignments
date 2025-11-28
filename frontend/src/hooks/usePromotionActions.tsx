@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Promotion } from "../types/types";
 
-interface UpdateStatusArgs {
+type UpdateStatusArgs = {
   id: string;
   data: {
     status: "active" | "inactive";
   };
 }
 
-interface UsePromotionActionsArgs {
+type UsePromotionActionsArgs = {
   updateStatus: (args: UpdateStatusArgs) => any;
   deletePromo: (id: string) => any;
 }
@@ -17,16 +17,11 @@ export function usePromotionActions({
   updateStatus,
   deletePromo,
 }: UsePromotionActionsArgs) {
-  // dialog visibility
   const [confirmVisible, setConfirmVisible] = useState<boolean>(false);
   const [confirmToggleVisible, setConfirmToggleVisible] = useState<boolean>(false);
-
-  // pending actions
   const [pendingDelete, setPendingDelete] = useState<Promotion | null>(null);
   const [pendingToggle, setPendingToggle] = useState<Promotion | null>(null);
   const [pendingNextValue, setPendingNextValue] = useState<boolean | null>(null);
-
-  // toggle dialog message
   const [toggleDialog, setToggleDialog] = useState<{
     title: string;
     message: string;
@@ -35,9 +30,6 @@ export function usePromotionActions({
     message: "",
   });
 
-  /*---------------------------------------------------
-    DELETE HANDLING
-  ---------------------------------------------------*/
   const handleDeletePress = (promo: Promotion) => {
     setPendingDelete(promo);
     setConfirmVisible(true);
@@ -50,11 +42,8 @@ export function usePromotionActions({
     setPendingDelete(null);
   };
 
-  /*---------------------------------------------------
-    ACTIVE / INACTIVE TOGGLE HANDLING
-  ---------------------------------------------------*/
   const handleTogglePress = (promo: Promotion, nextVal: boolean) => {
-    if (promo.status === "expired") return; // can't toggle expired
+    if (promo.status === "expired") return;
 
     setPendingToggle(promo);
     setPendingNextValue(nextVal);
@@ -86,20 +75,12 @@ export function usePromotionActions({
     setPendingNextValue(null);
   };
 
-  /*---------------------------------------------------
-    RETURN API
-  ---------------------------------------------------*/
   return {
-    // visibility states
     confirmVisible,
-    setConfirmVisible,
     confirmToggleVisible,
-    setConfirmToggleVisible,
-
-    // dialog content
     toggleDialog,
-
-    // handlers
+    setConfirmVisible,
+    setConfirmToggleVisible,
     handleDeletePress,
     confirmDelete,
     handleTogglePress,

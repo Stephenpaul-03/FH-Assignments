@@ -1,7 +1,7 @@
 -- CreateTable
 CREATE TABLE `promotions` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `code` VARCHAR(191) NOT NULL,
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `code` VARCHAR(191) NULL,
     `title` VARCHAR(191) NOT NULL,
     `description` TEXT NULL,
     `type` ENUM('percentage', 'fixed', 'item') NOT NULL,

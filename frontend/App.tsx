@@ -21,29 +21,15 @@ import { Promotion } from './src/types/types';
 import Toast from 'react-native-toast-message';
 import { toastConfig } from './src/components/toast';
 
-
-// -------------------------------------------------------------
-// 1. Define your typed navigation routes
-// -------------------------------------------------------------
 export type RootStackParamList = {
   Dashboard: undefined;
   Builder: { promo?: Promotion } | undefined;
 };
 
-
-// Create typed Stack
 const Stack = createStackNavigator<RootStackParamList>();
 
-
-// -------------------------------------------------------------
-// 2. Main App Navigator
-// -------------------------------------------------------------
 function AppNavigator() {
   const { theme, isDark } = useTheme();
-
-  // -------------------------------------------------------------
-  // Fix: NavigationContainer expects a "Theme" that includes fonts
-  // -------------------------------------------------------------
   const customTheme: NavTheme = {
     dark: isDark,
     colors: {
@@ -53,9 +39,9 @@ function AppNavigator() {
       text: theme.text,
       border: theme.border,
       primary: theme.accent,
-      notification: DefaultTheme.colors.notification, // required
+      notification: DefaultTheme.colors.notification,
     },
-    fonts: DefaultTheme.fonts, // <--- missing from your original
+    fonts: DefaultTheme.fonts,
   };
 
   return (
@@ -89,11 +75,6 @@ function AppNavigator() {
   );
 }
 
-
-
-// -------------------------------------------------------------
-// 3. Export App
-// -------------------------------------------------------------
 export default function App() {
   return (
     <Provider store={store}>

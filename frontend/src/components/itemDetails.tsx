@@ -6,7 +6,7 @@ import { useNavigation } from "@react-navigation/native";
 import type { StackNavigationProp } from "@react-navigation/stack";
 import type { RootStackParamList } from "../../App";
 
-interface Props {
+type Props = {
   promo: Promotion;
 }
 
@@ -38,27 +38,20 @@ export default function PromotionDetails({ promo }: Props) {
     return `${promo.value}`;
   };
 
+  const usedText =
+    promo.usage_count === 1
+      ? "1 time"
+      : `${promo.usage_count} ${promo.usage_count === 0 ? "time" : "times"}`;
+
+  // When clicking edit → close modal → navigate
+  const handleEdit = () => {
+
+      navigation.navigate("Builder", { promo });
+
+  };
+
   return (
     <View>
-
-      {/* ⭐ EDIT BUTTON MOVED TO TOP RIGHT (hidden if expired) */}
-      {!["expired"].includes(promo.status) && (
-        <TouchableOpacity
-          onPress={() => navigation.navigate("Builder", { promo })}
-          style={{
-            position: "absolute",
-            right: 4,
-            top: 4,
-            backgroundColor: theme.accent,
-            paddingVertical: 6,
-            paddingHorizontal: 14,
-            borderRadius: 8,
-            zIndex: 20,
-          }}
-        >
-          <Text style={{ color: theme.buttonText, fontWeight: "700" }}>Edit</Text>
-        </TouchableOpacity>
-      )}
 
       {/* TITLE */}
       <Text style={[styles.title, { color: theme.text }]}>{promo.title}</Text>
@@ -70,11 +63,29 @@ export default function PromotionDetails({ promo }: Props) {
         </Text>
       ) : null}
 
+      {/* FULL WIDTH EDIT BUTTON */}
+      {!["expired"].includes(promo.status) && (
+        <TouchableOpacity
+          onPress={handleEdit}
+          style={{
+            backgroundColor: theme.accent,
+            paddingVertical: 12,
+            borderRadius: 10,
+            marginBottom: 16,
+            width: "100%",
+            alignItems: "center",
+          }}
+        >
+          <Text style={{ color: theme.buttonText, fontWeight: "700" }}>
+            Edit Promotion
+          </Text>
+        </TouchableOpacity>
+      )}
+
       {/* MAIN DETAILS TABLE */}
       <View style={[styles.tableBox, { borderColor: theme.border }]}>
         <Row label="Code" value={promo.code} theme={theme} index={0} />
 
-        {/* ⭐ TYPE in Title Case */}
         <Row
           label="Type"
           value={toTitleCase(promo.type)}
@@ -82,7 +93,6 @@ export default function PromotionDetails({ promo }: Props) {
           index={1}
         />
 
-        {/* STATUS */}
         <StatusRow promo={promo} theme={theme} index={2} />
 
         <Row label="Value" value={formatValue()} theme={theme} index={3} />
@@ -100,7 +110,7 @@ export default function PromotionDetails({ promo }: Props) {
         />
         <Row
           label="Used"
-          value={`${promo.usage_count} times`}
+          value={usedText}
           theme={theme}
           index={6}
         />
@@ -154,19 +164,18 @@ function Row({ label, value, theme, index }: any) {
     </View>
   );
 }
+
 type PromoStatus = "active" | "inactive" | "expired";
 
 function StatusRow({ promo, theme, index }: any) {
- const statusColors: Record<PromoStatus, string> = {
-  active: "#22c55e",
-  inactive: "#f59e0b",
-  expired: "#ef4444",
-};
-
+  const statusColors: Record<PromoStatus, string> = {
+    active: "#22c55e",
+    inactive: "#f59e0b",
+    expired: "#ef4444",
+  };
 
   const toTitleCase = (txt: string) =>
     txt.charAt(0).toUpperCase() + txt.slice(1);
-
 
   return (
     <View
@@ -180,10 +189,12 @@ function StatusRow({ promo, theme, index }: any) {
     >
       <Text style={[styles.label, { color: theme.muted }]}>Status</Text>
 
-      {/* ⭐ FIXED SPACING: prevent wrap */}
       <View style={styles.statusBox}>
         <View
-          style={[styles.dot, { backgroundColor: statusColors[promo.status as PromoStatus] }]}
+          style={[
+            styles.dot,
+            { backgroundColor: statusColors[promo.status as PromoStatus] },
+          ]}
         />
         <Text
           style={[
@@ -192,14 +203,21 @@ function StatusRow({ promo, theme, index }: any) {
           ]}
           numberOfLines={1}
         >
-           {toTitleCase(promo.status)}
+          {toTitleCase(promo.status)}
         </Text>
       </View>
     </View>
   );
 }
 
-function DoubleRow({ leftLabel, leftValue, rightLabel, rightValue, theme, index }: any) {
+function DoubleRow({
+  leftLabel,
+  leftValue,
+  rightLabel,
+  rightValue,
+  theme,
+  index,
+}: any) {
   return (
     <View
       style={[
@@ -211,12 +229,11 @@ function DoubleRow({ leftLabel, leftValue, rightLabel, rightValue, theme, index 
       ]}
     >
       <View style={{ flex: 1, alignItems: "flex-start" }}>
-        {/* ⭐ MOVED CONTENT TO FLEX-START */}
         <Text style={[styles.label, { color: theme.muted }]}>{leftLabel}</Text>
         <Text style={[styles.value, { color: theme.text }]}>{leftValue}</Text>
       </View>
 
-      <View style={{ flex: 1, alignItems: "flex-start" }}>
+      <View style={{ flex: 1, alignItems: "flex-end" }}>
         <Text style={[styles.label, { color: theme.muted }]}>{rightLabel}</Text>
         <Text style={[styles.value, { color: theme.text }]}>{rightValue}</Text>
       </View>
@@ -259,7 +276,6 @@ const styles = StyleSheet.create({
   value: {
     fontSize: 14,
     fontWeight: "600",
-    maxWidth: "60%",
   },
   statusBox: {
     flexDirection: "row",

@@ -31,12 +31,21 @@ export default function LoadingScreen({
   }
 
   if (isError) {
-    return (
-      <Text style={{ color: theme.text, paddingHorizontal: 20, marginTop: 10 }}>
+  return (
+    <View
+      style={{
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        paddingHorizontal: 20,
+      }}
+    >
+      <Text style={{ color: theme.text, textAlign: "center" }}>
         {errorMessage}
       </Text>
-    );
-  }
+    </View>
+  );
+}
 
   return null;
 }

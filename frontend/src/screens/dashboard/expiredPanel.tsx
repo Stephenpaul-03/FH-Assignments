@@ -1,25 +1,20 @@
 import React from 'react';
-import { View, Text } from 'react-native';
-import Accordion from '../../components/accordion'; // adjust import path
+import Accordion from '../../components/accordion';
 import Item from '../../components/item';
-import PaginationControls from '../../components/paginationControls'; // you will create this later
+import PaginationControls from '../../components/paginationControls';
 import { useTheme } from '../../utils/usetheme';
 import { Promotion } from '../../types/types';
 
 interface ExpiredPanelProps {
   open: boolean;
   onToggleOpen: () => void;
-
   promotions: Promotion[];
   pageData: Promotion[];
   total: number;
-
   page: number;
   setPage: (n: number) => void;
-
   pageSize: number;
   onOpenPageSizeModal: () => void;
-
   onOpenDetails: (promo: Promotion) => void;
   onDelete: (promo: Promotion) => void;
 }
@@ -27,18 +22,14 @@ interface ExpiredPanelProps {
 export default function ExpiredPanel({
   open,
   onToggleOpen,
-
   promotions,
   pageData,
   total,
-
   page,
   setPage,
-
   onOpenDetails,
   pageSize,
   onOpenPageSizeModal,
-
   onDelete,
 }: ExpiredPanelProps) {
   const { theme } = useTheme();

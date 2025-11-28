@@ -7,22 +7,27 @@ import Animated, {
   withRepeat,
   withTiming,
   interpolate,
+  Easing,
 } from "react-native-reanimated";
 
-/* Shared diagonal shimmer */
 function useDiagonalShimmer() {
-  const shimmer = useSharedValue(-1);
-
-  shimmer.value = withRepeat(
-    withTiming(1, { duration: 1300 }),
-    -1,
-    false
-  );
+  const shimmer = useSharedValue(0);
+  
+  React.useEffect(() => {
+    shimmer.value = withRepeat(
+      withTiming(1, { 
+        duration: 1500,
+        easing: Easing.ease 
+      }),
+      -1,
+      false
+    );
+  }, []);
 
   const shimmerStyle = useAnimatedStyle(() => ({
     transform: [
       {
-        translateX: interpolate(shimmer.value, [-1, 1], [-150, 150]),
+        translateX: interpolate(shimmer.value, [0, 1], [-300, 300]),
       },
     ],
   }));
@@ -30,7 +35,6 @@ function useDiagonalShimmer() {
   return shimmerStyle;
 }
 
-/* Bar Component */
 function SkeletonBar({ height, theme, style }: any) {
   const shimmerStyle = useDiagonalShimmer();
 
@@ -46,17 +50,17 @@ function SkeletonBar({ height, theme, style }: any) {
         style,
       ]}
     >
-      {/* Diagonal shimmer slice */}
       <Animated.View
         style={[
           {
             position: "absolute",
-            width: "60%",
-            height: "200%",
-            top: "-50%",
-            left: "-50%",
-            backgroundColor: theme.muted + "33",
-            transform: [{ rotate: "45deg" }],
+            width: "40%",
+            height: "300%",
+            top: "-100%",
+            left: "0%",
+            backgroundColor: theme.muted,
+            opacity: 0.5,
+            transform: [{ rotate: "20deg" }],
           },
           shimmerStyle,
         ]}
@@ -65,7 +69,6 @@ function SkeletonBar({ height, theme, style }: any) {
   );
 }
 
-/* DEFAULT EXPORT (Open Skeleton) */
 export default function SkeletonAccordion() {
   const { theme } = useTheme();
 
@@ -79,7 +82,6 @@ export default function SkeletonAccordion() {
   );
 }
 
-/* CLOSED */
 export function SkeletonAccordionClosed() {
   const { theme } = useTheme();
 

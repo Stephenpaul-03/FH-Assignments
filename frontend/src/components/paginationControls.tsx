@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useTheme } from '../utils/usetheme';
 
-interface PaginationControlsProps {
+type PaginationControlsProps = {
   page: number;
   setPage: (n: number) => void;
   total: number;
@@ -39,7 +39,6 @@ export default function PaginationControls({
         paddingVertical: 10,
       }}
     >
-      {/* Previous */}
       <TouchableOpacity
         onPress={goPrev}
         disabled={isFirst}
@@ -50,11 +49,11 @@ export default function PaginationControls({
           paddingVertical: 12,
           borderRadius: 20,
           borderWidth: 1,
-          borderColor: theme.border,
+          borderColor: theme.accent,
           opacity: isFirst ? 0.4 : 1,
         }}
       >
-        <ChevronLeft size={14} color={theme.text} />
+        <ChevronLeft size={14} color={theme.accent} />
       </TouchableOpacity>
 
       <TouchableOpacity onPress={onOpenPageSizeModal}>
@@ -68,7 +67,6 @@ export default function PaginationControls({
         </View>
       </TouchableOpacity>
 
-      {/* Next */}
       <TouchableOpacity
         onPress={goNext}
         disabled={isLast}
@@ -79,11 +77,11 @@ export default function PaginationControls({
           paddingVertical: 12,
           borderRadius: 20,
           borderWidth: 1,
-          borderColor: theme.border,
+          borderColor: theme.accent,
           opacity: isLast ? 0.4 : 1,
         }}
       >
-        <ChevronRight size={14} color={theme.text}/>
+        <ChevronRight size={14} color={theme.accent}/>
       </TouchableOpacity>
     </View>
   );

@@ -1,15 +1,20 @@
-import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
-import Modal from "./modal";
+import React, { useEffect, useState, useRef } from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Animated,
+  Pressable,
+  StyleSheet,
+} from "react-native";
 import { useTheme } from "../utils/usetheme";
+import { BlurView } from "@react-native-community/blur";
+import SegmentGroup, { SegmentOption } from "./segmentGroup";
 
 type SortOption = "title" | "value" | "start" | "end" | null;
 type FilterType = "percentage" | "fixed" | "item" | null;
-
-interface FilterSortModalProps {
-  visible: boolean;
-  onClose: () => void;
-
+type Props = {
+  open: boolean;
   selectedType: FilterType;
   sortOption: SortOption;
   sortDirection: "asc" | "desc" | null;
@@ -19,71 +24,70 @@ interface FilterSortModalProps {
     option: SortOption;
     direction: "asc" | "desc" | null;
   }) => void;
+  onClose: () => void;
 }
 
-export default function FilterSortModal({
-  visible,
-  onClose,
+export default function FilterSortPanel({
+  open,
   selectedType,
   sortOption,
   sortDirection,
   onApply,
-}: FilterSortModalProps) {
-  const { theme } = useTheme();
-
+  onClose,
+}: Props) {
+  const { theme, isDark } = useTheme();
+  const [contentHeight, setContentHeight] = useState<number | null>(null);
+  const animatedHeight = useRef(new Animated.Value(0)).current;
+  const fade = useRef(new Animated.Value(0)).current;
   const [tempType, setTempType] = useState<FilterType>(selectedType);
   const [tempOption, setTempOption] = useState<SortOption>(sortOption);
   const [tempDirection, setTempDirection] =
     useState<"asc" | "desc" | null>(sortDirection);
 
+  const filterOptions: SegmentOption[] = [
+    { key: "percentage", label: "Percentage" },
+    { key: "fixed", label: "Fixed" },
+    { key: "item", label: "Item" },
+  ];
+
+  const sortOptions: SegmentOption[] = [
+    { key: "title", label: "Title" },
+    { key: "value", label: "Value" },
+    { key: "start", label: "Start Date" },
+    { key: "end", label: "End Date" },
+  ];
+
+  const directionOptions: SegmentOption[] = [
+    { key: "asc", label: "Ascending" },
+    { key: "desc", label: "Descending" },
+  ];
+
+  const animatePanel = (toValue: number) => {
+    Animated.parallel([
+      Animated.timing(animatedHeight, {
+        toValue,
+        duration: 220,
+        useNativeDriver: false,
+      }),
+      Animated.timing(fade, {
+        toValue: toValue > 0 ? 1 : 0,
+        duration: 180,
+        useNativeDriver: false,
+      }),
+    ]).start();
+  };
+
   useEffect(() => {
-    if (visible) {
+    if (open) {
       setTempType(selectedType);
       setTempOption(sortOption);
       setTempDirection(sortDirection);
+
+      if (contentHeight !== null) animatePanel(contentHeight);
+    } else {
+      animatePanel(0);
     }
-  }, [visible]);
-
-  const types: FilterType[] = ["percentage", "fixed", "item"];
-  const options: SortOption[] = ["title", "value", "start", "end"];
-  const directions = ["asc", "desc"] as const;
-
-  const toTitleCase = (s: string) =>
-    s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
-
-  // More square buttons
-  const BoxButton = ({
-    label,
-    active,
-    onPress,
-  }: {
-    label: string;
-    active: boolean;
-    onPress: () => void;
-  }) => (
-    <TouchableOpacity
-      onPress={onPress}
-      style={{
-        paddingVertical: 10,
-        paddingHorizontal: 14,
-        borderRadius: 10,
-        borderWidth: 1,
-        borderColor: active ? theme.accent : theme.border,
-        backgroundColor: active ? `${theme.accent}22` : theme.card,
-        marginBottom: 10,
-        marginRight: 10,
-      }}
-    >
-      <Text
-        style={{
-          color: active ? theme.accent : theme.text,
-          fontWeight: active ? "700" : "500",
-        }}
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
-  );
+  }, [open, contentHeight]);
 
   const handleApply = () => {
     onApply({
@@ -94,126 +98,141 @@ export default function FilterSortModal({
     onClose();
   };
 
-  return (
-    <Modal visible={visible} onClose={onClose} boxStyle={{ padding: 10 }}>
-      <View style={{ padding: 8 }}>
+  const handleClear = () => {
+    setTempType(null);
+    setTempOption(null);
+    setTempDirection(null);
+  };
 
-        {/* FILTER SECTION */}
-        <Text
-          style={{
-            color: theme.text,
-            fontSize: 18,
-            fontWeight: "700",
-            marginBottom: 12,
-          }}
-        >
-          Filter by Type
-        </Text>
+  const Content = (
+    <View style={{ padding: 16 }}>
+      <Text style={styles.sectionHeader(theme)}>Filter by Type</Text>
+      <SegmentGroup
+        options={filterOptions}
+        value={tempType}
+        onChange={(v) => setTempType(v as FilterType)}
+      />
 
-        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {types.map((t) => (
-            <BoxButton
-              key={t}
-              label={toTitleCase(t!)}
-              active={tempType === t}
-              onPress={() => setTempType(t)}
-            />
-          ))}
-        </View>
+      <Text style={[styles.sectionHeader(theme), { marginTop: 14 }]}>
+        Sort By
+      </Text>
+      <SegmentGroup
+        options={sortOptions}
+        value={tempOption}
+        onChange={(v) => setTempOption(v as SortOption)}
+      />
 
-        {/* SPACER */}
-        <View style={{ height: 20 }} />
+      <Text style={[styles.sectionHeader(theme), { marginTop: 14 }]}>
+        Direction
+      </Text>
+      <SegmentGroup
+        options={directionOptions}
+        value={tempDirection}
+        onChange={(v) => setTempDirection(v as "asc" | "desc")}
+      />
 
-        {/* SORT SECTION */}
-        <Text
-          style={{
-            color: theme.text,
-            fontSize: 18,
-            fontWeight: "700",
-            marginBottom: 12,
-          }}
-        >
-          Sort By
-        </Text>
-
-        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {options.map((opt) => (
-            <BoxButton
-              key={opt}
-              label={toTitleCase(opt!)}
-              active={tempOption === opt}
-              onPress={() => setTempOption(opt)}
-            />
-          ))}
-        </View>
-
-        {/* SPACER */}
-        <View style={{ height: 20 }} />
-
-        {/* DIRECTION SECTION */}
-        <Text
-          style={{
-            color: theme.text,
-            fontSize: 18,
-            fontWeight: "700",
-            marginBottom: 12,
-          }}
-        >
-          Direction
-        </Text>
-
-        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {directions.map((dir) => (
-            <BoxButton
-              key={dir}
-              label={dir === "asc" ? "Ascending" : "Descending"}
-              active={tempDirection === dir}
-              onPress={() => setTempDirection(dir)}
-            />
-          ))}
-        </View>
-
-        {/* CLEAR ROW */}
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "flex-start",
-            marginTop: 18,
-            marginBottom: 8,
-          }}
-        >
-          <TouchableOpacity onPress={() => setTempType(null)}>
-            <Text style={{ color: theme.muted, marginRight: 20 }}>
-              Clear Filter
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => {
-              setTempOption(null);
-              setTempDirection(null);
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          marginTop: 20,
+        }}
+      >
+        <TouchableOpacity onPress={handleClear}>
+          <Text
+            style={{
+              color: theme.muted,
+              fontWeight: "600" as const,
             }}
           >
-            <Text style={{ color: theme.muted }}>Clear Sort</Text>
-          </TouchableOpacity>
-        </View>
+            Clear
+          </Text>
+        </TouchableOpacity>
 
-        {/* APPLY BUTTON */}
         <TouchableOpacity
           onPress={handleApply}
           style={{
-            marginTop: 8,
-            paddingVertical: 12,
-            borderRadius: 10,
+            paddingVertical: 10,
+            paddingHorizontal: 20,
             backgroundColor: theme.accent,
-            alignItems: "center",
+            borderRadius: 10,
           }}
         >
-          <Text style={{ color: theme.background, fontWeight: "700" }}>
+          <Text
+            style={{
+              color: theme.background,
+              fontWeight: "700" as const,
+            }}
+          >
             Apply
           </Text>
         </TouchableOpacity>
       </View>
-    </Modal>
+    </View>
+  );
+
+  return (
+    <>
+      {open && (
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              opacity: fade,
+              zIndex: 9999,
+              elevation: 20,
+            },
+          ]}
+          pointerEvents={open ? "auto" : "none"}
+        >
+          <Pressable onPress={onClose} style={{ flex: 1 }}>
+            <BlurView
+              style={StyleSheet.absoluteFill}
+              blurType={isDark ? "dark" : "light"}
+              blurAmount={3}
+              reducedTransparencyFallbackColor={
+                isDark ? "#00000088" : "#ffffff88"
+              }
+            />
+          </Pressable>
+        </Animated.View>
+      )}
+      <Animated.View
+        style={{
+          overflow: "hidden",
+          marginHorizontal: 18,
+          marginTop: 10,
+          borderRadius: 16,
+          borderWidth: 1,
+          borderColor: theme.border,
+          backgroundColor: theme.card,
+          height: animatedHeight,
+          opacity: fade,
+          zIndex: 10000,
+          elevation: 20,
+        }}
+      >
+        {contentHeight === null && (
+          <View
+            style={{ position: "absolute", opacity: 0, left: 0, right: 0 }}
+            onLayout={(e) => {
+              const h = e.nativeEvent.layout.height;
+              setContentHeight(h);
+              if (open) animatePanel(h);
+            }}
+          >
+            {Content}
+          </View>
+        )}
+        {contentHeight !== null && Content}
+      </Animated.View>
+    </>
   );
 }
+
+const styles = {
+  sectionHeader: (theme: any) => ({
+    color: theme.text,
+    fontWeight: "700" as const,
+  }),
+};
