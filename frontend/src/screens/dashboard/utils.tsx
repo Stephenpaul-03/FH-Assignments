@@ -17,13 +17,23 @@ export function searchPromotions(promotions: Promotion[], query: string) {
 
 export function filterPromotions(
   promotions: Promotion[],
-  filter: { type?: string | null }
+  filter: { category?: string | null; type?: string | null }
 ) {
+  const targetCategory = filter.category?.toLowerCase() || null;
+  const targetType = filter.type?.toLowerCase() || null;
+
   return promotions.filter((p) => {
-    if (filter.type && p.type !== filter.type) return false;
+    const promoCategory = p.code ? "coupon" : "discount";
+    if (targetCategory && promoCategory !== targetCategory) {
+      return false;
+    }
+    if (targetType && p.type.toLowerCase() !== targetType) {
+      return false;
+    }
     return true;
   });
 }
+
 
 export function sortPromotions(
   promotions: Promotion[],

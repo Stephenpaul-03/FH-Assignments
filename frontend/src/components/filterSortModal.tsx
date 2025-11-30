@@ -13,22 +13,28 @@ import SegmentGroup, { SegmentOption } from "./segmentGroup";
 
 type SortOption = "title" | "value" | "start" | "end" | null;
 type FilterType = "percentage" | "fixed" | "item" | null;
+type PromoCategory = "coupon" | "discount" | null;
+
 type Props = {
   open: boolean;
+  selectedCategory: PromoCategory;
   selectedType: FilterType;
   sortOption: SortOption;
   sortDirection: "asc" | "desc" | null;
 
   onApply: (payload: {
+    category: PromoCategory;
     type: FilterType;
     option: SortOption;
     direction: "asc" | "desc" | null;
   }) => void;
+
   onClose: () => void;
-}
+};
 
 export default function FilterSortPanel({
   open,
+  selectedCategory,
   selectedType,
   sortOption,
   sortDirection,
@@ -36,13 +42,23 @@ export default function FilterSortPanel({
   onClose,
 }: Props) {
   const { theme, isDark } = useTheme();
+
   const [contentHeight, setContentHeight] = useState<number | null>(null);
   const animatedHeight = useRef(new Animated.Value(0)).current;
   const fade = useRef(new Animated.Value(0)).current;
+
+  const [tempCategory, setTempCategory] = useState<PromoCategory>(
+    selectedCategory
+  );
   const [tempType, setTempType] = useState<FilterType>(selectedType);
   const [tempOption, setTempOption] = useState<SortOption>(sortOption);
   const [tempDirection, setTempDirection] =
     useState<"asc" | "desc" | null>(sortDirection);
+
+  const categoryOptions: SegmentOption[] = [
+    { key: "coupon", label: "Coupon" },
+    { key: "discount", label: "Discount" },
+  ];
 
   const filterOptions: SegmentOption[] = [
     { key: "percentage", label: "Percentage" },
@@ -79,6 +95,7 @@ export default function FilterSortPanel({
 
   useEffect(() => {
     if (open) {
+      setTempCategory(selectedCategory);
       setTempType(selectedType);
       setTempOption(sortOption);
       setTempDirection(sortDirection);
@@ -91,6 +108,7 @@ export default function FilterSortPanel({
 
   const handleApply = () => {
     onApply({
+      category: tempCategory,
       type: tempType,
       option: tempOption,
       direction: tempDirection,
@@ -99,32 +117,36 @@ export default function FilterSortPanel({
   };
 
   const handleClear = () => {
+    setTempCategory(null);
     setTempType(null);
     setTempOption(null);
     setTempDirection(null);
   };
 
   const Content = (
-    <View style={{ padding: 16 }}>
-      <Text style={styles.sectionHeader(theme)}>Filter by Type</Text>
+    <View style={{ padding: 20 }}>
+      <Text style={{fontWeight:600}}>Promo Category</Text>
+      <SegmentGroup
+        options={categoryOptions}
+        value={tempCategory}
+        onChange={(v) => setTempCategory(v as PromoCategory)}
+      />
+
+      <Text style={{ marginTop: 14, fontWeight:600 }}>Filter by Type</Text>
       <SegmentGroup
         options={filterOptions}
         value={tempType}
         onChange={(v) => setTempType(v as FilterType)}
       />
 
-      <Text style={[styles.sectionHeader(theme), { marginTop: 14 }]}>
-        Sort By
-      </Text>
+      <Text style={{ marginTop: 14,fontWeight:600}}>Sort By</Text>
       <SegmentGroup
         options={sortOptions}
         value={tempOption}
         onChange={(v) => setTempOption(v as SortOption)}
       />
 
-      <Text style={[styles.sectionHeader(theme), { marginTop: 14 }]}>
-        Direction
-      </Text>
+      <Text style={{ marginTop: 14,fontWeight:600}}>Direction</Text>
       <SegmentGroup
         options={directionOptions}
         value={tempDirection}
@@ -135,14 +157,21 @@ export default function FilterSortPanel({
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
+          alignItems: "center",       
           marginTop: 20,
         }}
       >
-        <TouchableOpacity onPress={handleClear}>
+        <TouchableOpacity
+          onPress={handleClear}
+          style={{
+            justifyContent: "center",
+            paddingVertical: 10,
+          }}
+        >
           <Text
             style={{
               color: theme.muted,
-              fontWeight: "600" as const,
+              fontWeight: 600,
             }}
           >
             Clear
@@ -161,7 +190,7 @@ export default function FilterSortPanel({
           <Text
             style={{
               color: theme.background,
-              fontWeight: "700" as const,
+              fontWeight: 700,
             }}
           >
             Apply
@@ -177,11 +206,7 @@ export default function FilterSortPanel({
         <Animated.View
           style={[
             StyleSheet.absoluteFill,
-            {
-              opacity: fade,
-              zIndex: 9999,
-              elevation: 20,
-            },
+            { opacity: fade, zIndex: 9999, elevation: 20 },
           ]}
           pointerEvents={open ? "auto" : "none"}
         >
@@ -197,12 +222,13 @@ export default function FilterSortPanel({
           </Pressable>
         </Animated.View>
       )}
+
       <Animated.View
         style={{
           overflow: "hidden",
           marginHorizontal: 18,
-          marginTop: 10,
-          borderRadius: 16,
+          marginVertical: 10,
+          borderRadius:20,
           borderWidth: 1,
           borderColor: theme.border,
           backgroundColor: theme.card,
@@ -224,6 +250,7 @@ export default function FilterSortPanel({
             {Content}
           </View>
         )}
+
         {contentHeight !== null && Content}
       </Animated.View>
     </>
@@ -233,6 +260,6 @@ export default function FilterSortPanel({
 const styles = {
   sectionHeader: (theme: any) => ({
     color: theme.text,
-    fontWeight: "700" as const,
+    fontWeight: 700,
   }),
 };

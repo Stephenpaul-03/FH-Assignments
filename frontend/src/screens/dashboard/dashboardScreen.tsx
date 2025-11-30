@@ -31,32 +31,47 @@ import { SortOption } from './utils';
 import { Promotion } from '../../types/types';
 import Modal from '../../components/modal';
 import PromotionDetails from '../../components/itemDetails';
-import FilterSortModal from '../../components/filterSortModal';
 import FilterSortPanel from '../../components/filterSortModal';
 
 export default function DashboardScreen() {
   const { theme } = useTheme();
+  type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
   const navigation = useNavigation<NavProp>();
+
   const { openActive, openInactive, openExpired, toggleAccordion } =
     useAccordion('active');
+
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
+
   const [pageSizeModal, setPageSizeModal] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState('');
-  type FilterType = "percentage" | "fixed" | "item" | null;
-  const [filter, setFilter] = useState<{ type: FilterType }>({ type: null });
+
+  type FilterType = 'percentage' | 'fixed' | 'item' | null;
+  type PromoCategory = 'coupon' | 'discount' | null;
+
+  const [filter, setFilter] = useState<{
+    category: PromoCategory;
+    type: FilterType;
+  }>({
+    category: null,
+    type: null,
+  });
+
   const [sortOption, setSortOption] = useState<SortOption>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc' | null>(
     null,
   );
+
   const [pageSize, setPageSize] = useState(3);
   const [pageActive, setPageActive] = useState(0);
   const [pageInactive, setPageInactive] = useState(0);
   const [pageExpired, setPageExpired] = useState(0);
+
   const [selectedItem, setSelectedItem] = useState<Promotion | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  type NavProp = StackNavigationProp<RootStackParamList, 'Dashboard'>;
 
   const {
     data: promotions,
@@ -65,12 +80,15 @@ export default function DashboardScreen() {
     isSuccess,
     refetch,
   } = useGetPromotionsQuery();
+
   const [updateStatus] = useUpdateStatusMutation();
   const [deletePromo] = useDeletePromotionMutation();
+
   const onOpenDetails = (promo: Promotion) => {
     setSelectedItem(promo);
     setDetailsOpen(true);
   };
+
   const {
     confirmVisible,
     setConfirmVisible,
@@ -82,11 +100,12 @@ export default function DashboardScreen() {
     handleTogglePress,
     confirmToggle,
   } = usePromotionActions({ updateStatus, deletePromo });
+
   useEffect(() => {
     setPageActive(0);
     setPageInactive(0);
     setPageExpired(0);
-  }, [searchQuery, filter.type, sortOption, sortDirection, pageSize]);
+  }, [searchQuery, filter.category, filter.type, sortOption, sortDirection, pageSize]);
 
   const {
     activePromos,
@@ -115,6 +134,7 @@ export default function DashboardScreen() {
       setRefreshing(false);
     }
   };
+
   const confirmToggleWithToast = async () => {
     await confirmToggle();
     showToast({
@@ -154,6 +174,7 @@ export default function DashboardScreen() {
           Promotions
         </Text>
       </View>
+
       <TouchableOpacity
         onPress={() => navigation.navigate('Builder')}
         style={{
@@ -177,15 +198,22 @@ export default function DashboardScreen() {
         searchQuery={searchQuery}
         onChangeSearch={setSearchQuery}
         onOpenFilter={() => setFilterOpen(true)}
-        onOpenSort={() => setSortOpen(true)}
+        category={filter.category}
         filterType={filter.type}
         sortOption={sortOption}
         sortDirection={sortDirection}
-        onRemoveFilter={() => setFilter({ type: null })}
+        onRemoveCategory={() =>
+          setFilter((prev) => ({ ...prev, category: null }))
+        }
+        onRemoveFilter={() =>
+          setFilter((prev) => ({ ...prev, type: null }))
+        }
         onRemoveSort={() => setSortOption(null)}
         onRemoveDirection={() => setSortDirection(null)}
       />
+
       <LoadingScreen isLoading={isLoading} isError={isError} />
+
       {isSuccess && (
         <ScrollView
           refreshControl={
@@ -266,11 +294,12 @@ export default function DashboardScreen() {
 
       <FilterSortPanel
         open={filterOpen || sortOpen}
+        selectedCategory={filter.category}
         selectedType={filter.type}
         sortOption={sortOption}
         sortDirection={sortDirection}
-        onApply={({ type, option, direction }) => {
-          setFilter({ type });
+        onApply={({ category, type, option, direction }) => {
+          setFilter({ category, type });
           setSortOption(option);
           setSortDirection(direction);
         }}

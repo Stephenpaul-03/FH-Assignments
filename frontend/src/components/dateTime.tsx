@@ -8,11 +8,34 @@ type Props = {
   value: Date | null;
   mode: "date" | "time";
   onSelect: (d: Date) => void;
-}
 
-export default function DateTimeField({ label, value, mode, onSelect }: Props) {
+  isStart?: boolean;           // NEW → for time validation
+  relatedValue?: Date | null;  // NEW → start time for end time validation
+};
+
+export default function DateTimeField({
+  label,
+  value,
+  mode,
+  onSelect,
+  isStart,
+  relatedValue,
+}: Props) {
   const { theme } = useTheme();
   const [open, setOpen] = useState(false);
+
+  // CALCULATE MIN TIME
+  let minimum = undefined;
+
+  if (mode === "time") {
+    if (isStart) {
+      // START TIME must be >= now
+      minimum = new Date();
+    } else if (relatedValue) {
+      // END TIME must be >= start time + 60 minutes
+      minimum = new Date(relatedValue.getTime() + 60 * 60 * 1000);
+    }
+  }
 
   return (
     <View style={{ marginBottom: 22 }}>
@@ -26,6 +49,7 @@ export default function DateTimeField({ label, value, mode, onSelect }: Props) {
       >
         {label}
       </Text>
+
       <TouchableOpacity
         onPress={() => setOpen(true)}
         style={{
@@ -35,16 +59,11 @@ export default function DateTimeField({ label, value, mode, onSelect }: Props) {
           paddingVertical: 14,
           paddingHorizontal: 12,
           borderRadius: 12,
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
         }}
       >
         <Text
           style={{
-            color: value
-              ? theme.text
-              : theme.text ?? theme.text + "88",
+            color: value ? theme.text : theme.text + "55",
             fontSize: 15,
           }}
         >
@@ -60,15 +79,16 @@ export default function DateTimeField({ label, value, mode, onSelect }: Props) {
             : "Select time"}
         </Text>
       </TouchableOpacity>
+
       {open && (
         <DateTimePicker
           value={value || new Date()}
           mode={mode}
           display="spinner"
-          minimumDate={mode === "date" ? new Date() : undefined}
-          onChange={(e, d) => {
+          minimumDate={mode === "date" ? new Date() : minimum}
+          onChange={(event, date) => {
             setOpen(false);
-            if (d) onSelect(d);
+            if (date) onSelect(date);
           }}
         />
       )}

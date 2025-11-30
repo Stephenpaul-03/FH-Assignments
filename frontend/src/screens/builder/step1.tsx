@@ -11,13 +11,23 @@ type Props = {
   next: () => void;
   back: () => void;
   errorMessage?: string;
-}
+  onClear?: () => void;
+};
 
-export default function Step1Basic({ form, onChange, next, back, errorMessage }: Props) {
+export default function Step1Basic({
+  form,
+  onChange,
+  next,
+  back,
+  errorMessage,
+  onClear,
+}: Props) {
   const { theme } = useTheme();
   const promoType = form.promoType ?? "discount";
+
   const couponOpacity = useRef(new Animated.Value(0)).current;
   const tooltipOpacity = useRef(new Animated.Value(0)).current;
+
   useEffect(() => {
     if (promoType === "coupon") {
       couponOpacity.setValue(0);
@@ -42,15 +52,15 @@ export default function Step1Basic({ form, onChange, next, back, errorMessage }:
     }).start();
   }, [errorMessage]);
 
-  const clearAll = () => {
-    onChange("name", "");
-    onChange("description", "");
-    onChange("couponCode", "");
-    onChange("promoType", "discount");
-  };
-
   return (
-    <View style={{ flex: 1, justifyContent: "space-between", paddingHorizontal: 24 }}>
+    <View
+      style={{
+        flex: 1,
+        paddingHorizontal: 24,
+        paddingTop: 16,
+        justifyContent: "space-between",
+      }}
+    >
       {errorMessage && (
         <Animated.View
           style={{
@@ -66,7 +76,8 @@ export default function Step1Basic({ form, onChange, next, back, errorMessage }:
           </Text>
         </Animated.View>
       )}
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+
+      <View style={{ flex: 1 }}>
         <Text
           style={{
             color: theme.text,
@@ -78,6 +89,7 @@ export default function Step1Basic({ form, onChange, next, back, errorMessage }:
         >
           What kind of promotion are we creating?
         </Text>
+
         <View style={{ flexDirection: "row", gap: 10, marginBottom: 30 }}>
           {["discount", "coupon"].map((t) => (
             <TouchableOpacity
@@ -107,19 +119,32 @@ export default function Step1Basic({ form, onChange, next, back, errorMessage }:
             </TouchableOpacity>
           ))}
         </View>
+
         <View style={{ width: "100%", marginBottom: 22 }}>
           <Text style={{ color: theme.text, fontSize: 16, marginBottom: 10, fontWeight: "600" }}>
             What do you want your promotion campaign to be called?
           </Text>
-          <InputField label="Name (required)" field="name" value={form.name} onChange={onChange} />
+          <InputField
+            label="Name (required)"
+            field="name"
+            value={form.name}
+            onChange={onChange}
+          />
         </View>
+
 
         <View style={{ width: "100%", marginBottom: 22 }}>
           <Text style={{ color: theme.text, fontSize: 16, marginBottom: 10, fontWeight: "600" }}>
             Give a short description of this promotion.
           </Text>
-          <InputField label="Description" field="description" value={form.description} onChange={onChange} />
+          <InputField
+            label="Description"
+            field="description"
+            value={form.description}
+            onChange={onChange}
+          />
         </View>
+
         {promoType === "coupon" && (
           <Animated.View
             style={{
@@ -139,19 +164,8 @@ export default function Step1Basic({ form, onChange, next, back, errorMessage }:
             />
           </Animated.View>
         )}
-        <TouchableOpacity onPress={clearAll} style={{ marginTop: 20 }}>
-          <Text
-            style={{
-              color: theme.accent,
-              fontSize: 14,
-              fontWeight: "600",
-              textDecorationLine: "underline",
-            }}
-          >
-            Clear All
-          </Text>
-        </TouchableOpacity>
       </View>
+
       <View style={{ flexDirection: "row", gap: 12, marginBottom: 10 }}>
         <Button
           title="Back"
@@ -163,7 +177,7 @@ export default function Step1Basic({ form, onChange, next, back, errorMessage }:
             borderColor: theme.border,
           }}
         />
-        <Button title="Next" onPress={next} style={{ flex: 1 }} />
+        <Button title="Next Step" onPress={next} style={{ flex: 1 }} />
       </View>
     </View>
   );

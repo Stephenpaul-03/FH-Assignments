@@ -113,7 +113,7 @@ export default function Step4Review({ form, back, submitFinal }: Props) {
       </View>
       <View style={{ flexDirection: "row", gap: 12, marginBottom: 10 }}>
         <Button
-          title="Back"
+          title="Previous Step"
           onPress={back}
           style={{
             flex: 1,

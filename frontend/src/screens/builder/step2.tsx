@@ -11,26 +11,23 @@ type Props = {
   onChange: (k: string | FormKeys, v: any) => void;
   next: () => void;
   back: () => void;
-}
+  onClear?: () => void; 
+};
 
-export default function Step2Value({ form, onChange, next, back }: Props) {
+export default function Step2Value({ form, onChange, next, back, onClear }: Props) {
   const { theme } = useTheme();
   const [dropdownVisible, setDropdownVisible] = React.useState(false);
 
-  const clearAll = () => {
-    onChange("valueType", "percentage");
-    onChange("value", "");
-    onChange("minCost", "");
-    onChange("usageLimit", "");
-  };
-
   return (
-    <View style={{ flex: 1, paddingHorizontal: 24, justifyContent: "space-between" }}>
-
-      {/* MAIN CENTERED CONTENT */}
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-
-        {/* Question */}
+    <View
+      style={{
+        flex: 1,
+        paddingHorizontal: 24,
+        paddingTop: 16,
+        justifyContent: "space-between",
+      }}
+    >
+      <View style={{ flex: 1 }}>
         <Text
           style={{
             color: theme.text,
@@ -43,14 +40,13 @@ export default function Step2Value({ form, onChange, next, back }: Props) {
           How much is this promotion worth?
         </Text>
 
-        {/* VALUE TYPE */}
-        <View style={{ width: "100%", marginBottom: 24 }}>
+        <View style={{ width: "100%", marginBottom: 22 }}>
           <Text
             style={{
               color: theme.text,
               marginBottom: 10,
               fontWeight: "600",
-              fontSize: 15,
+              fontSize: 16,
             }}
           >
             Value Type *
@@ -73,8 +69,7 @@ export default function Step2Value({ form, onChange, next, back }: Props) {
           />
         </View>
 
-        {/* VALUE */}
-        <View style={{ width: "100%", marginBottom: 24 }}>
+        <View style={{ width: "100%", marginBottom: 22 }}>
           <Text
             style={{
               color: theme.text,
@@ -94,8 +89,7 @@ export default function Step2Value({ form, onChange, next, back }: Props) {
           />
         </View>
 
-        {/* MINIMUM COST */}
-        <View style={{ width: "100%", marginBottom: 24 }}>
+        <View style={{ width: "100%", marginBottom: 22 }}>
           <Text
             style={{
               color: theme.text,
@@ -116,8 +110,7 @@ export default function Step2Value({ form, onChange, next, back }: Props) {
           />
         </View>
 
-        {/* USAGE LIMIT */}
-        <View style={{ width: "100%", marginBottom: 20 }}>
+        <View style={{ width: "100%", marginBottom: 10 }}>
           <Text
             style={{
               color: theme.text,
@@ -137,27 +130,11 @@ export default function Step2Value({ form, onChange, next, back }: Props) {
             onChange={onChange}
           />
         </View>
-
-        {/* CLEAR ALL TEXT */}
-        <TouchableOpacity onPress={clearAll} style={{ marginTop: 10 }}>
-          <Text
-            style={{
-              color: theme.accent,
-              fontSize: 14,
-              fontWeight: "600",
-              textDecorationLine: "underline",
-            }}
-          >
-            Clear All
-          </Text>
-        </TouchableOpacity>
-
       </View>
 
-      {/* BOTTOM BUTTONS */}
       <View style={{ flexDirection: "row", gap: 12, marginBottom: 10 }}>
         <Button
-          title="Back"
+          title="Previous Step"
           onPress={back}
           style={{
             flex: 1,
@@ -166,10 +143,9 @@ export default function Step2Value({ form, onChange, next, back }: Props) {
             borderColor: theme.border,
           }}
         />
-        <Button title="Next" onPress={next} style={{ flex: 1 }} />
+        <Button title="Next Step" onPress={next} style={{ flex: 1 }} />
       </View>
 
-      {/* VALUE TYPE MODAL */}
       <ValueTypeModal
         visible={dropdownVisible}
         onClose={() => setDropdownVisible(false)}
