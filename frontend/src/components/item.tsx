@@ -102,7 +102,7 @@ export default function Item({
           onPress={onDelete}
           style={[
             styles.deleteBadge,
-            { borderColor: theme.accent, backgroundColor: theme.accent + '22' },
+            { borderColor: theme.danger, backgroundColor: theme.danger + '22' },
           ]}
         >
           <Trash2 size={14} color={theme.accent} />

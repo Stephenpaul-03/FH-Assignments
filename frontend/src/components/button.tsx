@@ -30,7 +30,7 @@ export default function Button({ title, onPress, style }: Props) {
       onPress={onPress}
       activeOpacity={0.8}
     >
-      <Text style={[styles.text, { color: theme.buttonText }]}>
+      <Text style={[styles.text, { color: theme.text }]}>
         {title}
       </Text>
     </TouchableOpacity>

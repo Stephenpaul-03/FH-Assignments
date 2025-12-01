@@ -46,7 +46,7 @@ export default function ConfirmDialog({
             onPress={onConfirm}
             style={[styles.btn, { backgroundColor: theme.accent }]}
           >
-            <Text style={[styles.btnText, { color: theme.background }]}>
+            <Text style={[styles.btnText, { color: theme.text }]}>
               {confirmLabel}
             </Text>
           </TouchableOpacity>

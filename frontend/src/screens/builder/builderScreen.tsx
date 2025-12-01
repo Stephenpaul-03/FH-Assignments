@@ -44,24 +44,21 @@ export default function BuilderScreen() {
   const opacity = useRef(new Animated.Value(1)).current;
 
   const animate = () => {
-    translateX.setValue(direction === 'forward' ? 400 : -400);
-    opacity.setValue(0);
+  Animated.sequence([
+    Animated.timing(opacity, {
+      toValue: 0,
+      duration: 200,
+      useNativeDriver: true
+    }),
+    Animated.timing(opacity, {
+      toValue: 1,
+      duration: 500,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true
+    }),
+  ]).start();
+};
 
-    Animated.parallel([
-      Animated.timing(translateX, {
-        toValue: 0,
-        duration: 1000,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 750,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-    ]).start();
-  };
 
   useEffect(() => {
     animate();
