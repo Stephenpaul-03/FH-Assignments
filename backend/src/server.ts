@@ -10,7 +10,7 @@ import routes from "./routes"
 import { errorHandler } from "./error/handler"
 import { AppError } from "./error/formatter"
 import { ERROR_CODES } from "./error/codes"
-
+import { autoExpireMiddleware } from "./middlewares/expireCheck";
 import { appLogger, dbLogger } from "./utils/logger"
 
 dotenv.config()
@@ -23,7 +23,7 @@ app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 app.use(morgan("dev"))
-
+app.use(autoExpireMiddleware);
 app.get("/", (_req, res) => {
   res.json({
     status: "ok",

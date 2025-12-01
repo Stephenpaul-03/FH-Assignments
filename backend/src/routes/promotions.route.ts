@@ -34,6 +34,11 @@ router.patch("/:id/status", validateRequest(updateStatusSchema), updateStatus);
 router.get("/:id", getPromotion);
 router.put("/:id", validateRequest(updatePromotionSchema), updatePromotion);
 router.delete("/:id", deletePromotion);
-router.post("/validate", validateRequest(validatePromoSchema), validatePromo);
+router.post(
+  "/validate",
+  validateRequest(validatePromoSchema, { promoUsage: true }),
+  validatePromo
+);
+
 
 export default router;
