@@ -3,6 +3,7 @@ import { AppDispatch } from "../redux/store";
 import { setCategories, clearCategories } from "../redux/categoriesSlice";
 import { setItems, clearItems } from "../redux/itemsSlice";
 import { showToast } from "../components/toast";
+
 import localCategories from "./placeholderCategories.json";
 import localItems from "./placeholderItems.json";
 
@@ -33,18 +34,18 @@ export const getMenuData = async (
     dispatch(setItems(items));
 
     return { ok: true };
-  } catch (err) {
+  } catch {
     showToast({
       type: "error",
       title: "Offline Mode",
-      message: "Server unreachable. Loading local menu...",
+      message: "Server unavailable. Loading local menu...",
     });
 
     try {
       dispatch(setCategories(localCategories));
       dispatch(setItems(localItems));
       return { ok: true };
-    } catch (jsonError) {
+    } catch {
       dispatch(clearCategories());
       dispatch(clearItems());
 

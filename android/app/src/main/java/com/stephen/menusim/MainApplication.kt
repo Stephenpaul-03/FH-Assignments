@@ -1,4 +1,4 @@
-package com.myapp
+package com.stephen.menusim
 
 import android.app.Application
 import com.facebook.react.PackageList
