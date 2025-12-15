@@ -14,7 +14,7 @@ import { RootState, AppDispatch } from '../../redux/store';
 import { addToBasket } from '../../redux/basketSlice';
 import { useTheme } from '../../utils/usetheme';
 import { showToast } from '../../components/toast';
-import { getMenuData } from '../../utils/api';
+import { getMenuData } from '../../client/api';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Modal from '../../components/modal';
 import ItemDetails from '../../components/itemDetails';
