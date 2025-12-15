@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "moduleResolution": "node",
+    "target": "es2018",
+    "skipLibCheck": true
+  },
+  "include": ["src", "**/*.ts"]
+}
