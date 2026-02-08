@@ -1,0 +1,217 @@
+{
+  "info": {
+    "name": "Promotion Manager API - Full Test Suite",
+    "_postman_id": "c1b9a3a0-7777-4444-aaaa-000promo2025",
+    "description": "Complete test suite for Promotion Manager API including validation errors, status updates, error codes, and health checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+
+    {
+      "name": "Healthcheck - API Root",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/"
+      }
+    },
+
+    {
+      "name": "Healthcheck - DB",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/api/health/db"
+      }
+    },
+
+    {
+      "name": "Route Not Found (should return ERROR_CODES.ROUTE_NOT_FOUND)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/does-not-exist"
+      }
+    },
+
+    {
+      "name": "Get All Promotions (initial empty or with data)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/api/promotions"
+      }
+    },
+
+    {
+      "name": "Create Promotion - Valid",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:4000/api/promotions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"POSTMAN20\",\n  \"title\": \"20 off\",\n  \"description\": \"Promo test\",\n  \"type\": \"percentage\",\n  \"value\": \"20\",\n  \"min_order_value\": 200,\n  \"start_datetime\": \"2025-11-01T10:00:00.000Z\",\n  \"end_datetime\": \"2025-12-01T10:00:00.000Z\",\n  \"status\": \"active\",\n  \"usage_limit\": 2\n}"
+        }
+      }
+    },
+
+    {
+      "name": "Create Promotion - Duplicate Code (should return PROMO_CODE_EXISTS)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:4000/api/promotions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"POSTMAN20\",\n  \"title\": \"duplicate\",\n  \"type\": \"percentage\",\n  \"value\": \"20\",\n  \"start_datetime\": \"2025-11-01T10:00:00.000Z\",\n  \"end_datetime\": \"2025-12-01T10:00:00.000Z\"\n}"
+        }
+      }
+    },
+
+    {
+      "name": "Create Promotion - Validation Error",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:4000/api/promotions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"missing stuff\"\n}"
+        }
+      }
+    },
+
+    {
+      "name": "Get Promotion By ID - Valid",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/api/promotions/1"
+      }
+    },
+
+    {
+      "name": "Get Promotion By ID - Not Found (PROMO_NOT_FOUND)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/api/promotions/99999"
+      }
+    },
+
+    {
+      "name": "Update Promotion - Valid",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:4000/api/promotions/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Updated Promo Title\",\n  \"value\": \"30\"\n}"
+        }
+      }
+    },
+
+    {
+      "name": "Update Promotion - Invalid ENUM (VALIDATION_INVALID_ENUM)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:4000/api/promotions/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"type\": \"nonsense123\" }"
+        }
+      }
+    },
+
+    {
+      "name": "Update Status - Valid",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:4000/api/promotions/1/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"status\": \"inactive\" }"
+        }
+      }
+    },
+
+    {
+      "name": "Update Status - Invalid ENUM (INVALID_STATUS)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:4000/api/promotions/1/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"status\": \"banana\" }"
+        }
+      }
+    },
+
+    {
+      "name": "Update Status - Not Found (PROMO_NOT_FOUND)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:4000/api/promotions/99999/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"status\": \"active\" }"
+        }
+      }
+    },
+
+    {
+      "name": "Validate Promo - Valid Checkout",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:4000/api/promotions/validate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"POSTMAN20\",\n  \"cart_total\": 500\n}"
+        }
+      }
+    },
+
+    {
+      "name": "Validate Promo - Invalid Code (PROMO_INVALID)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:4000/api/promotions/validate",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"code\": \"FAKECODE123\", \"cart_total\": 200 }"
+        }
+      }
+    },
+
+    {
+      "name": "Validate Promo - Below Minimum (PROMO_MIN_ORDER_NOT_MET)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:4000/api/promotions/validate",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"code\": \"POSTMAN20\", \"cart_total\": 10 }"
+        }
+      }
+    },
+
+    {
+      "name": "Delete Promotion - Valid",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:4000/api/promotions/1"
+      }
+    },
+
+    {
+      "name": "Delete Promotion - Not Found (PROMO_NOT_FOUND)",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:4000/api/promotions/9999"
+      }
+    }
+  ]
+}

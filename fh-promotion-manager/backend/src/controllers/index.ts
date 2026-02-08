@@ -1,0 +1,7 @@
+export * from "./promotions/createPromotion.controller"
+export * from "./promotions/getPromotions.controller"
+export * from "./promotions/getPromotion.controller"
+export * from "./promotions/updatePromotion.controller"
+export * from "./promotions/deletePromotion.controller"
+export * from "./promotions/updateStatus.controller"
+export * from "./promotions/validatePromo.controller"

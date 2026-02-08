@@ -1,0 +1,7 @@
+export * from "./promotions/createPromotion.service"
+export * from "./promotions/getPromotions.service"
+export * from "./promotions/getPromotion.service"
+export * from "./promotions/updatePromotion.service"
+export * from "./promotions/updateStatus.service"
+export * from "./promotions/deletePromotions.service"
+export * from "./promotions/validatePromotions.service"
