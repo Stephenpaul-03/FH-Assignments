@@ -1,0 +1,272 @@
+{
+  "info": {
+    "_postman_id": "4383f0f2-29aa-4362-b5d4-79b48388fc3c",
+    "name": "CRUD-Sim API + Zod Validation Tests",
+    "schema": "https://schema.getpostman.com/json/collection//collection.json"
+  },
+  "item": [
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "GET /api/categories (success)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:4000/api/categories"
+          }
+        },
+        {
+          "name": "POST /api/categories (success)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:4000/api/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Starters\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "POST /api/categories (failure - missing name)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:4000/api/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "PUT /api/categories (success)",
+          "request": {
+            "method": "PUT",
+            "url": "http://localhost:4000/api/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"oldName\":\"Starters\", \"newName\":\"Meals\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "PUT /api/categories (failure - missing fields)",
+          "request": {
+            "method": "PUT",
+            "url": "http://localhost:4000/api/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"oldName\":\"x\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/categories/:name (success)",
+          "request": {
+            "method": "DELETE",
+            "url": "http://localhost:4000/api/categories/Meals"
+          }
+        },
+        {
+          "name": "DELETE /api/categories/:name (failure not found)",
+          "request": {
+            "method": "DELETE",
+            "url": "http://localhost:4000/api/categories/IDontExist"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Subcategories",
+      "item": [
+        {
+          "name": "POST /api/subcategories (success)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:4000/api/subcategories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category\": \"Drinks\", \"name\":\"Cold\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "POST /api/subcategories (failure - missing)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:4000/api/subcategories",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "PUT /api/subcategories (success)",
+          "request": {
+            "method": "PUT",
+            "url": "http://localhost:4000/api/subcategories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"category\": \"Drinks\", \"oldName\": \"Cold\", \"newName\": \"Chilled\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/subcategories/:category/:name (cascade)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "http://localhost:4000/api/subcategories/Drinks/Chilled?action=cascade",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "4000",
+              "path": ["api", "subcategories", "Drinks", "Chilled"],
+              "query": [{ "key": "action", "value": "cascade" }]
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/subcategories/:category/:name (failure)",
+          "request": {
+            "method": "DELETE",
+            "url": "http://localhost:4000/api/subcategories/Drinks/Nope"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ingredients",
+      "item": [
+        {
+          "name": "POST /api/ingredients (success)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:4000/api/ingredients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Salt\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "POST /api/ingredients (failure - missing name)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:4000/api/ingredients",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "PUT /api/ingredients (success)",
+          "request": {
+            "method": "PUT",
+            "url": "http://localhost:4000/api/ingredients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"oldName\": \"Salt\", \"newName\": \"Rock Salt\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/ingredients/:name (success)",
+          "request": {
+            "method": "DELETE",
+            "url": "http://localhost:4000/api/ingredients/Rock Salt"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Addons",
+      "item": [
+        {
+          "name": "POST /api/addons (success)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:4000/api/addons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Extra Cheese\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "POST /api/addons (failure - missing name)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:4000/api/addons",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/addons/:name (success)",
+          "request": {
+            "method": "DELETE",
+            "url": "http://localhost:4000/api/addons/Extra Cheese"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Items",
+      "item": [
+        {
+          "name": "POST /api/items (success)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:4000/api/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Coke\",\"description\":\"Cold drink\",\"cost\":50,\"category\":\"Drinks\",\"subcategory\":null,\"ingredients\":[],\"addons\":[]}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "POST /api/items (failure - missing fields)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:4000/api/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Coke\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "GET /api/items (success)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:4000/api/items"
+          }
+        },
+        {
+          "name": "GET /api/items/:id (failure - invalid)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:4000/api/items/notanumber"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Category {
+  id            Int            @id @default(autoincrement())
+  name          String         @unique
+  subcategories Subcategory[]
+  items         Item[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Subcategory {
+  id          Int        @id @default(autoincrement())
+  name        String
+  category    Category   @relation(fields: [categoryId], references: [id])
+  categoryId  Int
+  items       Item[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  @@unique([name, categoryId])
+}
+
+model Ingredient {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  items       ItemIngredient[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Addon {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  items       ItemAddon[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Item {
+  id            Int              @id @default(autoincrement())
+  name          String
+  description   String?
+  cost          Float
+  isVeg         Boolean          @default(true)
+  category      Category?        @relation(fields: [categoryId], references: [id])
+  categoryId    Int?
+  subcategory   Subcategory?     @relation(fields: [subcategoryId], references: [id])
+  subcategoryId Int?
+  ingredients   ItemIngredient[]
+  addons        ItemAddon[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+}
+
+model ItemIngredient {
+  itemId       Int
+  ingredientId Int
+  item         Item       @relation(fields: [itemId], references: [id])
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  @@id([itemId, ingredientId])
+}
+
+model ItemAddon {
+  itemId  Int
+  addonId Int
+  item    Item   @relation(fields: [itemId], references: [id])
+  addon   Addon  @relation(fields: [addonId], references: [id])
+  @@id([itemId, addonId])
+}
