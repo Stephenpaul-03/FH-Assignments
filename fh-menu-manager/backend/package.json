@@ -1,0 +1,56 @@
+{
+  "name": "crud-sim",
+  "version": "1.0.0",
+  "description": "A simple and interactive CRUD (Create, Read, Update, Delete) operations simulator built with Node.js.",
+  "main": "index.js",
+  "scripts": {
+    "db:push": "dotenv -e .env -- npx prisma db push",
+    "db:generate": "dotenv -e .env -- npx prisma generate",
+    "db:studio": "dotenv -e .env -- npx prisma studio",
+    "db:reset": "mysql -u root -p -e 'DROP DATABASE crud_sim; CREATE DATABASE crud_sim;' && npx dotenv -e .env -- npx prisma migrate deploy && mysql -u root -p crud_sim < dataset.sql",
+    "dev:server": "ts-node src/server.ts",
+    "dev:cli": "ts-node src/index.ts",
+  "test": "jest --runInBand"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Stephenpaul-03/CRUD-Sim.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Stephenpaul-03/CRUD-Sim/issues"
+  },
+  "homepage": "https://github.com/Stephenpaul-03/CRUD-Sim#readme",
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "inquirer": "^12.10.0",
+    "morgan": "^1.10.1",
+    "mysql2": "^3.15.3",
+    "prisma": "^6.19.0",
+    "ts-node": "^10.9.2",
+    "winston": "^3.18.3",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/body-parser": "^1.19.6",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.5",
+    "@types/jest": "^30.0.0",
+    "@types/lowdb": "^1.0.15",
+    "@types/morgan": "^1.9.10",
+    "@types/node": "^24.10.1",
+    "dotenv-cli": "^11.0.0",
+    "jest": "^30.2.0",
+    "ts-jest": "^29.4.5",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,124 @@
+[
+  {
+    "id": 1,
+    "name": "Beverages",
+    "subcategories": [
+      { "id": 1, "name": "Hot Drinks" },
+      { "id": 2, "name": "Cold Drinks" },
+      { "id": 26, "name": "Fresh Juices" },
+      { "id": 27, "name": "Smoothies" },
+      { "id": 28, "name": "Mocktails" }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Snacks",
+    "subcategories": [
+      { "id": 3, "name": "Chips" },
+      { "id": 4, "name": "Sandwiches" },
+      { "id": 29, "name": "Finger Foods" },
+      { "id": 30, "name": "Wraps" },
+      { "id": 31, "name": "Nuggets" }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Desserts",
+    "subcategories": [
+      { "id": 5, "name": "Cakes" },
+      { "id": 6, "name": "Ice Cream" },
+      { "id": 32, "name": "Pastries" },
+      { "id": 33, "name": "Puddings" },
+      { "id": 34, "name": "Cookies" }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Main Course",
+    "subcategories": [
+      { "id": 7, "name": "Indian" },
+      { "id": 8, "name": "Asian" },
+      { "id": 35, "name": "Italian" },
+      { "id": 36, "name": "Continental" },
+      { "id": 37, "name": "Mexican" }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Fast Food",
+    "subcategories": [
+      { "id": 9, "name": "Burgers" },
+      { "id": 10, "name": "Fries" },
+      { "id": 38, "name": "Pizza" },
+      { "id": 39, "name": "Hot Dogs" },
+      { "id": 40, "name": "Fried Chicken" }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Breakfast",
+    "subcategories": [
+      { "id": 11, "name": "Indian Breakfast" },
+      { "id": 12, "name": "English Breakfast" },
+      { "id": 41, "name": "Pancakes and Waffles" },
+      { "id": 42, "name": "Healthy Bowls" }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Seafood",
+    "subcategories": [
+      { "id": 13, "name": "Fish" },
+      { "id": 14, "name": "Prawns" },
+      { "id": 43, "name": "Crab" },
+      { "id": 44, "name": "Squid" }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Healthy",
+    "subcategories": [
+      { "id": 15, "name": "Salads" },
+      { "id": 16, "name": "Keto" },
+      { "id": 45, "name": "High Protein" },
+      { "id": 46, "name": "Low Calorie" }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Baked Goods",
+    "subcategories": [
+      { "id": 17, "name": "Bread" },
+      { "id": 18, "name": "Buns" },
+      { "id": 47, "name": "Croissants" },
+      { "id": 48, "name": "Muffins" }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Specials",
+    "subcategories": [
+      { "id": 19, "name": "Seasonal" },
+      { "id": 20, "name": "Chef Specials" },
+      { "id": 49, "name": "Festive" }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Sides",
+    "subcategories": [
+      { "id": 21, "name": "Dips" },
+      { "id": 22, "name": "Sauces" },
+      { "id": 50, "name": "Small Bites" }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Frozen",
+    "subcategories": [
+      { "id": 23, "name": "Frozen Meals" },
+      { "id": 24, "name": "Frozen Desserts" },
+      { "id": 51, "name": "Frozen Snacks" }
+    ]
+  }
+]
