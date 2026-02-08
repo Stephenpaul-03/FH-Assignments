@@ -1,0 +1,1325 @@
+[
+  {
+    "id": 1,
+    "name": "Espresso",
+    "description": "Strong black coffee shot.",
+    "cost": 55,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Hot Drinks",
+    "ingredients": ["Coffee Powder"],
+    "addons": ["Extra Sugar"]
+  },
+  {
+    "id": 2,
+    "name": "Cappuccino",
+    "description": "Creamy coffee with foam.",
+    "cost": 90,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Hot Drinks",
+    "ingredients": ["Milk", "Coffee Powder", "Sugar"],
+    "addons": ["Whipped Cream"]
+  },
+  {
+    "id": 3,
+    "name": "Iced Latte",
+    "description": "Cold refreshing coffee.",
+    "cost": 110,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Cold Drinks",
+    "ingredients": ["Milk", "Sugar", "Coffee Powder"],
+    "addons": ["Caramel Drizzle"]
+  },
+  {
+    "id": 4,
+    "name": "Masala Chips",
+    "description": "Crispy spiced chips.",
+    "cost": 45,
+    "isVeg": true,
+    "category": "Snacks",
+    "subcategory": "Chips",
+    "ingredients": ["Potato", "Spices"],
+    "addons": []
+  },
+  {
+    "id": 5,
+    "name": "Cheese Sandwich",
+    "description": "Toasted bread with cheese.",
+    "cost": 75,
+    "isVeg": true,
+    "category": "Snacks",
+    "subcategory": "Sandwiches",
+    "ingredients": ["Bread", "Cheese"],
+    "addons": ["Cheese Slice"]
+  },
+  {
+    "id": 6,
+    "name": "Veg Pakora",
+    "description": "Deep fried vegetable fritters.",
+    "cost": 50,
+    "isVeg": true,
+    "category": "Snacks",
+    "subcategory": "Pakoras",
+    "ingredients": ["Flour", "Onion"],
+    "addons": []
+  },
+  {
+    "id": 7,
+    "name": "Chocolate Cake",
+    "description": "Soft chocolate sponge cake.",
+    "cost": 130,
+    "isVeg": true,
+    "category": "Desserts",
+    "subcategory": "Cakes",
+    "ingredients": ["Chocolate", "Sugar"],
+    "addons": ["Chocolate Syrup"]
+  },
+  {
+    "id": 8,
+    "name": "Vanilla Ice Cream",
+    "description": "Classic vanilla scoop.",
+    "cost": 70,
+    "isVeg": true,
+    "category": "Desserts",
+    "subcategory": "Ice Cream",
+    "ingredients": ["Vanilla Essence"],
+    "addons": ["Caramel Drizzle"]
+  },
+  {
+    "id": 9,
+    "name": "Butter Chicken",
+    "description": "Creamy tomato chicken curry.",
+    "cost": 220,
+    "isVeg": false,
+    "category": "Main Course",
+    "subcategory": "Indian",
+    "ingredients": ["Chicken", "Tomato", "Butter"],
+    "addons": ["Garlic Dip"]
+  },
+  {
+    "id": 10,
+    "name": "Paneer Butter Masala",
+    "description": "Rich paneer curry.",
+    "cost": 190,
+    "isVeg": true,
+    "category": "Main Course",
+    "subcategory": "Indian",
+    "ingredients": ["Paneer", "Tomato", "Butter"],
+    "addons": []
+  },
+  {
+    "id": 11,
+    "name": "Veg Fried Rice",
+    "description": "Rice tossed with veggies.",
+    "cost": 150,
+    "isVeg": true,
+    "category": "Main Course",
+    "subcategory": "Asian",
+    "ingredients": ["Rice", "Carrot", "Beans"],
+    "addons": ["Peri-Peri Spice"]
+  },
+  {
+    "id": 12,
+    "name": "Chicken Fried Rice",
+    "description": "Rice with chicken chunks.",
+    "cost": 170,
+    "isVeg": false,
+    "category": "Main Course",
+    "subcategory": "Asian",
+    "ingredients": ["Rice", "Chicken"],
+    "addons": ["Hot Garlic Sauce"]
+  },
+  {
+    "id": 13,
+    "name": "Cheese Burger",
+    "description": "Beef patty with cheese.",
+    "cost": 180,
+    "isVeg": false,
+    "category": "Fast Food",
+    "subcategory": "Burgers",
+    "ingredients": ["Bread", "Beef Patty", "Cheese"],
+    "addons": ["Extra Cheese"]
+  },
+  {
+    "id": 14,
+    "name": "French Fries",
+    "description": "Crispy golden fries.",
+    "cost": 80,
+    "isVeg": true,
+    "category": "Fast Food",
+    "subcategory": "Fries",
+    "ingredients": ["Potato", "Salt"],
+    "addons": ["Peri-Peri Spice"]
+  },
+  {
+    "id": 15,
+    "name": "Grilled Fish",
+    "description": "Herb-marinated grilled fish.",
+    "cost": 230,
+    "isVeg": false,
+    "category": "Seafood",
+    "subcategory": "Grilled Seafood",
+    "ingredients": ["Fish Fillet", "Olive Oil"],
+    "addons": ["Extra Shrimp"]
+  },
+  {
+    "id": 16,
+    "name": "Berry Smoothie",
+    "description": "Fresh mixed berry blend.",
+    "cost": 120,
+    "isVeg": true,
+    "category": "Smoothies",
+    "subcategory": "Fruit Smoothies",
+    "ingredients": ["Mixed Berries", "Yogurt"],
+    "addons": ["Berry Topping"]
+  },
+  {
+    "id": 17,
+    "name": "Paneer Wrap",
+    "description": "Soft wrap with paneer filling.",
+    "cost": 130,
+    "isVeg": true,
+    "category": "Wraps",
+    "subcategory": "Veg Wraps",
+    "ingredients": ["Tortilla", "Paneer"],
+    "addons": ["Extra Paneer"]
+  },
+  {
+    "id": 18,
+    "name": "Chicken Wrap",
+    "description": "Grilled chicken wrap.",
+    "cost": 140,
+    "isVeg": false,
+    "category": "Wraps",
+    "subcategory": "Non-Veg Wraps",
+    "ingredients": ["Tortilla", "Chicken"],
+    "addons": ["Extra Chicken"]
+  },
+  {
+    "id": 19,
+    "name": "White Sauce Pasta",
+    "description": "Creamy alfredo pasta.",
+    "cost": 180,
+    "isVeg": true,
+    "category": "Pasta",
+    "subcategory": "White Sauce",
+    "ingredients": ["Pasta", "Cream"],
+    "addons": ["Extra Cheese"]
+  },
+  {
+    "id": 20,
+    "name": "Red Sauce Pasta",
+    "description": "Tangy tomato pasta.",
+    "cost": 170,
+    "isVeg": true,
+    "category": "Pasta",
+    "subcategory": "Red Sauce",
+    "ingredients": ["Pasta", "Tomato"],
+    "addons": ["Extra Veggies"]
+  },
+  {
+    "id": 21,
+    "name": "Hot Chocolate",
+    "description": "Rich creamy cocoa drink.",
+    "cost": 95,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Hot Drinks",
+    "ingredients": ["Milk", "Cocoa Powder", "Sugar"],
+    "addons": ["Whipped Cream"]
+  },
+  {
+    "id": 22,
+    "name": "Lemon Tea",
+    "description": "Warm lemon flavored tea.",
+    "cost": 50,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Hot Drinks",
+    "ingredients": ["Tea", "Lemon", "Sugar"],
+    "addons": []
+  },
+  {
+    "id": 23,
+    "name": "Cold Coffee",
+    "description": "Iced creamy coffee shake.",
+    "cost": 100,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Cold Drinks",
+    "ingredients": ["Milk", "Coffee", "Sugar"],
+    "addons": ["Ice Cream Scoop"]
+  },
+  {
+    "id": 24,
+    "name": "Virgin Mojito",
+    "description": "Minty lime carbonated drink.",
+    "cost": 110,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Cold Drinks",
+    "ingredients": ["Mint", "Lemon", "Soda"],
+    "addons": ["Extra Mint"]
+  },
+
+  {
+    "id": 25,
+    "name": "Fresh Orange Juice",
+    "description": "Pure hand-squeezed juice.",
+    "cost": 90,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Fresh Juices",
+    "ingredients": ["Orange"],
+    "addons": ["Sugar Syrup"]
+  },
+  {
+    "id": 26,
+    "name": "Watermelon Juice",
+    "description": "Refreshing summer drink.",
+    "cost": 80,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Fresh Juices",
+    "ingredients": ["Watermelon"],
+    "addons": []
+  },
+
+  {
+    "id": 27,
+    "name": "Mango Smoothie",
+    "description": "Thick mango yogurt blend.",
+    "cost": 130,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Smoothies",
+    "ingredients": ["Mango", "Yogurt"],
+    "addons": ["Chia Seeds"]
+  },
+  {
+    "id": 28,
+    "name": "Banana Smoothie",
+    "description": "Creamy banana shake.",
+    "cost": 110,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Smoothies",
+    "ingredients": ["Banana", "Milk"],
+    "addons": ["Protein Scoop"]
+  },
+
+  {
+    "id": 29,
+    "name": "Mint Cooler",
+    "description": "Refreshing mint mocktail.",
+    "cost": 95,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Mocktails",
+    "ingredients": ["Mint", "Sugar Syrup", "Soda"],
+    "addons": []
+  },
+  {
+    "id": 30,
+    "name": "Strawberry Punch",
+    "description": "Sweet strawberry blend.",
+    "cost": 120,
+    "isVeg": true,
+    "category": "Beverages",
+    "subcategory": "Mocktails",
+    "ingredients": ["Strawberry", "Lemon", "Syrup"],
+    "addons": ["Berry Topping"]
+  },
+  {
+    "id": 31,
+    "name": "Salted Chips",
+    "description": "Simple salted crispy chips.",
+    "cost": 40,
+    "isVeg": true,
+    "category": "Snacks",
+    "subcategory": "Chips",
+    "ingredients": ["Potato", "Salt"],
+    "addons": []
+  },
+  {
+    "id": 32,
+    "name": "Peri-Peri Chips",
+    "description": "Hot spiced chips.",
+    "cost": 50,
+    "isVeg": true,
+    "category": "Snacks",
+    "subcategory": "Chips",
+    "ingredients": ["Potato", "Spices"],
+    "addons": ["Extra Seasoning"]
+  },
+
+  {
+    "id": 33,
+    "name": "Veg Club Sandwich",
+    "description": "Layered sandwich with veggies.",
+    "cost": 90,
+    "isVeg": true,
+    "category": "Snacks",
+    "subcategory": "Sandwiches",
+    "ingredients": ["Bread", "Cucumber", "Tomato"],
+    "addons": ["Cheese Slice"]
+  },
+  {
+    "id": 34,
+    "name": "Chicken Sandwich",
+    "description": "Grilled chicken filling.",
+    "cost": 120,
+    "isVeg": false,
+    "category": "Snacks",
+    "subcategory": "Sandwiches",
+    "ingredients": ["Bread", "Chicken"],
+    "addons": ["Extra Chicken"]
+  },
+
+  {
+    "id": 35,
+    "name": "Spring Rolls",
+    "description": "Crispy veg rolls.",
+    "cost": 70,
+    "isVeg": true,
+    "category": "Snacks",
+    "subcategory": "Finger Foods",
+    "ingredients": ["Flour", "Veggies"],
+    "addons": []
+  },
+  {
+    "id": 36,
+    "name": "Chicken Popcorn",
+    "description": "Crispy chicken bites.",
+    "cost": 110,
+    "isVeg": false,
+    "category": "Snacks",
+    "subcategory": "Finger Foods",
+    "ingredients": ["Chicken", "Flour"],
+    "addons": ["Spicy Dip"]
+  },
+
+  {
+    "id": 37,
+    "name": "Veg Roll",
+    "description": "Veg stuffed wrap.",
+    "cost": 80,
+    "isVeg": true,
+    "category": "Snacks",
+    "subcategory": "Wraps",
+    "ingredients": ["Tortilla", "Veggies"],
+    "addons": []
+  },
+  {
+    "id": 38,
+    "name": "Chicken Roll",
+    "description": "Spicy chicken filling.",
+    "cost": 100,
+    "isVeg": false,
+    "category": "Snacks",
+    "subcategory": "Wraps",
+    "ingredients": ["Tortilla", "Chicken"],
+    "addons": ["Extra Chicken"]
+  },
+
+  {
+    "id": 39,
+    "name": "Veg Nuggets",
+    "description": "Golden fried veg bites.",
+    "cost": 70,
+    "isVeg": true,
+    "category": "Snacks",
+    "subcategory": "Nuggets",
+    "ingredients": ["Veg Mix", "Breadcrumbs"],
+    "addons": ["Cheese Dip"]
+  },
+  {
+    "id": 40,
+    "name": "Chicken Nuggets",
+    "description": "Classic chicken bites.",
+    "cost": 95,
+    "isVeg": false,
+    "category": "Snacks",
+    "subcategory": "Nuggets",
+    "ingredients": ["Chicken", "Breadcrumbs"],
+    "addons": []
+  },
+
+  {
+    "id": 41,
+    "name": "Red Velvet Cake",
+    "description": "Soft cream cheese cake.",
+    "cost": 150,
+    "isVeg": true,
+    "category": "Desserts",
+    "subcategory": "Cakes",
+    "ingredients": ["Cocoa", "Cream Cheese"],
+    "addons": ["Chocolate Syrup"]
+  },
+  {
+    "id": 42,
+    "name": "Black Forest Cake",
+    "description": "Chocolate cherry cake.",
+    "cost": 160,
+    "isVeg": true,
+    "category": "Desserts",
+    "subcategory": "Cakes",
+    "ingredients": ["Chocolate", "Cherry"],
+    "addons": []
+  },
+
+  {
+    "id": 43,
+    "name": "Chocolate Ice Cream",
+    "description": "Rich chocolate scoop.",
+    "cost": 80,
+    "isVeg": true,
+    "category": "Desserts",
+    "subcategory": "Ice Cream",
+    "ingredients": ["Cocoa", "Milk"],
+    "addons": ["Chocolate Syrup"]
+  },
+  {
+    "id": 44,
+    "name": "Mango Ice Cream",
+    "description": "Sweet mango scoop.",
+    "cost": 85,
+    "isVeg": true,
+    "category": "Desserts",
+    "subcategory": "Ice Cream",
+    "ingredients": ["Mango", "Milk"],
+    "addons": []
+  },
+
+  {
+    "id": 45,
+    "name": "Chocolate Pastry",
+    "description": "Soft chocolate slice.",
+    "cost": 60,
+    "isVeg": true,
+    "category": "Desserts",
+    "subcategory": "Pastries",
+    "ingredients": ["Chocolate", "Flour"],
+    "addons": []
+  },
+  {
+    "id": 46,
+    "name": "Strawberry Pastry",
+    "description": "Light strawberry pastry.",
+    "cost": 60,
+    "isVeg": true,
+    "category": "Desserts",
+    "subcategory": "Pastries",
+    "ingredients": ["Strawberry", "Cream"],
+    "addons": []
+  },
+
+  {
+    "id": 47,
+    "name": "Caramel Pudding",
+    "description": "Soft caramel dessert.",
+    "cost": 70,
+    "isVeg": true,
+    "category": "Desserts",
+    "subcategory": "Puddings",
+    "ingredients": ["Milk", "Sugar"],
+    "addons": []
+  },
+  {
+    "id": 48,
+    "name": "Bread Pudding",
+    "description": "Bread baked custard.",
+    "cost": 75,
+    "isVeg": true,
+    "category": "Desserts",
+    "subcategory": "Puddings",
+    "ingredients": ["Bread", "Milk"],
+    "addons": []
+  },
+
+  {
+    "id": 49,
+    "name": "Chocolate Chip Cookie",
+    "description": "Classic soft cookie.",
+    "cost": 40,
+    "isVeg": true,
+    "category": "Desserts",
+    "subcategory": "Cookies",
+    "ingredients": ["Chocolate Chips", "Flour"],
+    "addons": []
+  },
+  {
+    "id": 50,
+    "name": "Butter Cookie",
+    "description": "Crispy buttery cookie.",
+    "cost": 35,
+    "isVeg": true,
+    "category": "Desserts",
+    "subcategory": "Cookies",
+    "ingredients": ["Butter", "Flour"],
+    "addons": []
+  },
+  {
+    "id": 51,
+    "name": "Margherita Pasta",
+    "description": "Italian pasta with basil and cheese.",
+    "cost": 170,
+    "isVeg": true,
+    "category": "Main Course",
+    "subcategory": "Italian",
+    "ingredients": ["Pasta", "Tomato", "Basil"],
+    "addons": ["Extra Cheese"]
+  },
+  {
+    "id": 52,
+    "name": "Chicken Alfredo Pasta",
+    "description": "Creamy Alfredo with grilled chicken.",
+    "cost": 210,
+    "isVeg": false,
+    "category": "Main Course",
+    "subcategory": "Italian",
+    "ingredients": ["Pasta", "Chicken", "Cream"],
+    "addons": ["Garlic Bread"]
+  },
+
+  {
+    "id": 53,
+    "name": "Grilled Veg Platter",
+    "description": "Assorted grilled vegetables.",
+    "cost": 180,
+    "isVeg": true,
+    "category": "Main Course",
+    "subcategory": "Continental",
+    "ingredients": ["Bell Peppers", "Zucchini"],
+    "addons": ["Herb Dip"]
+  },
+  {
+    "id": 54,
+    "name": "Grilled Chicken Steak",
+    "description": "Chicken steak with herbs.",
+    "cost": 240,
+    "isVeg": false,
+    "category": "Main Course",
+    "subcategory": "Continental",
+    "ingredients": ["Chicken Breast", "Butter"],
+    "addons": ["Mashed Potatoes"]
+  },
+
+  {
+    "id": 55,
+    "name": "Veg Quesadilla",
+    "description": "Cheesy Mexican tortilla.",
+    "cost": 150,
+    "isVeg": true,
+    "category": "Main Course",
+    "subcategory": "Mexican",
+    "ingredients": ["Tortilla", "Cheese", "Veggies"],
+    "addons": ["Extra Cheese"]
+  },
+  {
+    "id": 56,
+    "name": "Chicken Burrito",
+    "description": "Stuffed Mexican burrito.",
+    "cost": 190,
+    "isVeg": false,
+    "category": "Main Course",
+    "subcategory": "Mexican",
+    "ingredients": ["Rice", "Chicken", "Beans"],
+    "addons": ["Salsa"]
+  },
+
+  {
+    "id": 57,
+    "name": "Cheese Pizza",
+    "description": "Classic cheesy pizza.",
+    "cost": 180,
+    "isVeg": true,
+    "category": "Fast Food",
+    "subcategory": "Pizza",
+    "ingredients": ["Dough", "Cheese"],
+    "addons": ["Extra Cheese"]
+  },
+  {
+    "id": 58,
+    "name": "Chicken Pepperoni Pizza",
+    "description": "Pepperoni loaded pizza.",
+    "cost": 240,
+    "isVeg": false,
+    "category": "Fast Food",
+    "subcategory": "Pizza",
+    "ingredients": ["Dough", "Chicken Pepperoni"],
+    "addons": ["Extra Pepperoni"]
+  },
+
+  {
+    "id": 59,
+    "name": "Classic Hot Dog",
+    "description": "Sausage in soft bun.",
+    "cost": 120,
+    "isVeg": false,
+    "category": "Fast Food",
+    "subcategory": "Hot Dogs",
+    "ingredients": ["Sausage", "Bread"],
+    "addons": ["Extra Mustard"]
+  },
+  {
+    "id": 60,
+    "name": "Veg Hot Dog",
+    "description": "Veg sausage alternative.",
+    "cost": 110,
+    "isVeg": true,
+    "category": "Fast Food",
+    "subcategory": "Hot Dogs",
+    "ingredients": ["Veg Sausage", "Bread"],
+    "addons": []
+  },
+
+  {
+    "id": 61,
+    "name": "Crispy Chicken Bucket",
+    "description": "Deep fried chicken pieces.",
+    "cost": 220,
+    "isVeg": false,
+    "category": "Fast Food",
+    "subcategory": "Fried Chicken",
+    "ingredients": ["Chicken", "Flour"],
+    "addons": ["Peri-Peri Spice"]
+  },
+  {
+    "id": 62,
+    "name": "Spicy Chicken Wings",
+    "description": "Hot wings coated with spice.",
+    "cost": 180,
+    "isVeg": false,
+    "category": "Fast Food",
+    "subcategory": "Fried Chicken",
+    "ingredients": ["Chicken Wings", "Spices"],
+    "addons": ["Ranch Dip"]
+  },
+
+  {
+    "id": 63,
+    "name": "Idli Sambar",
+    "description": "Soft idlis with sambar.",
+    "cost": 60,
+    "isVeg": true,
+    "category": "Breakfast",
+    "subcategory": "Indian Breakfast",
+    "ingredients": ["Rice Batter", "Dal"],
+    "addons": ["Extra Chutney"]
+  },
+  {
+    "id": 64,
+    "name": "Masala Dosa",
+    "description": "Stuffed crispy dosa.",
+    "cost": 80,
+    "isVeg": true,
+    "category": "Breakfast",
+    "subcategory": "Indian Breakfast",
+    "ingredients": ["Rice Batter", "Potato"],
+    "addons": ["Extra Sambar"]
+  },
+
+  {
+    "id": 65,
+    "name": "Pancake Stack",
+    "description": "Fluffy pancakes with syrup.",
+    "cost": 120,
+    "isVeg": true,
+    "category": "Breakfast",
+    "subcategory": "English Breakfast",
+    "ingredients": ["Flour", "Milk"],
+    "addons": ["Maple Syrup"]
+  },
+  {
+    "id": 66,
+    "name": "Omelette Toast",
+    "description": "Omelette served on toast.",
+    "cost": 90,
+    "isVeg": false,
+    "category": "Breakfast",
+    "subcategory": "English Breakfast",
+    "ingredients": ["Eggs", "Bread"],
+    "addons": ["Extra Cheese"]
+  },
+
+  {
+    "id": 67,
+    "name": "Chocolate Waffle",
+    "description": "Crispy waffle with chocolate.",
+    "cost": 140,
+    "isVeg": true,
+    "category": "Breakfast",
+    "subcategory": "Pancakes and Waffles",
+    "ingredients": ["Flour", "Chocolate"],
+    "addons": ["Chocolate Syrup"]
+  },
+  {
+    "id": 68,
+    "name": "Berry Pancakes",
+    "description": "Pancakes topped with berries.",
+    "cost": 150,
+    "isVeg": true,
+    "category": "Breakfast",
+    "subcategory": "Pancakes and Waffles",
+    "ingredients": ["Flour", "Berries"],
+    "addons": ["Whipped Cream"]
+  },
+
+  {
+    "id": 69,
+    "name": "Granola Yogurt Bowl",
+    "description": "Granola layered with yogurt.",
+    "cost": 130,
+    "isVeg": true,
+    "category": "Breakfast",
+    "subcategory": "Healthy Bowls",
+    "ingredients": ["Granola", "Yogurt"],
+    "addons": ["Honey Drizzle"]
+  },
+  {
+    "id": 70,
+    "name": "Fruit Oatmeal",
+    "description": "Warm oats with fruits.",
+    "cost": 90,
+    "isVeg": true,
+    "category": "Breakfast",
+    "subcategory": "Healthy Bowls",
+    "ingredients": ["Oats", "Milk", "Fruits"],
+    "addons": []
+  },
+
+  {
+    "id": 71,
+    "name": "Fish Curry",
+    "description": "Traditional spicy curry.",
+    "cost": 210,
+    "isVeg": false,
+    "category": "Seafood",
+    "subcategory": "Fish",
+    "ingredients": ["Fish", "Spices"],
+    "addons": ["Extra Gravy"]
+  },
+  {
+    "id": 72,
+    "name": "Fish Fry",
+    "description": "Crispy fried fish.",
+    "cost": 190,
+    "isVeg": false,
+    "category": "Seafood",
+    "subcategory": "Fish",
+    "ingredients": ["Fish", "Flour"],
+    "addons": []
+  },
+
+  {
+    "id": 73,
+    "name": "Prawn Masala",
+    "description": "Spicy prawn curry.",
+    "cost": 260,
+    "isVeg": false,
+    "category": "Seafood",
+    "subcategory": "Prawns",
+    "ingredients": ["Prawns", "Tomato"],
+    "addons": []
+  },
+  {
+    "id": 74,
+    "name": "Prawn Fry",
+    "description": "Crispy fried prawns.",
+    "cost": 240,
+    "isVeg": false,
+    "category": "Seafood",
+    "subcategory": "Prawns",
+    "ingredients": ["Prawns", "Spices"],
+    "addons": ["Garlic Dip"]
+  },
+
+  {
+    "id": 75,
+    "name": "Crab Curry",
+    "description": "Thick crab gravy.",
+    "cost": 320,
+    "isVeg": false,
+    "category": "Seafood",
+    "subcategory": "Crab",
+    "ingredients": ["Crab", "Spices"],
+    "addons": []
+  },
+  {
+    "id": 76,
+    "name": "Butter Garlic Crab",
+    "description": "Garlic sautéed crab.",
+    "cost": 350,
+    "isVeg": false,
+    "category": "Seafood",
+    "subcategory": "Crab",
+    "ingredients": ["Crab", "Garlic", "Butter"],
+    "addons": []
+  },
+
+  {
+    "id": 77,
+    "name": "Squid Fry",
+    "description": "Crispy fried squid.",
+    "cost": 220,
+    "isVeg": false,
+    "category": "Seafood",
+    "subcategory": "Squid",
+    "ingredients": ["Squid", "Flour"],
+    "addons": []
+  },
+  {
+    "id": 78,
+    "name": "Squid Masala",
+    "description": "Spicy squid gravy.",
+    "cost": 240,
+    "isVeg": false,
+    "category": "Seafood",
+    "subcategory": "Squid",
+    "ingredients": ["Squid", "Spices"],
+    "addons": ["Extra Gravy"]
+  },
+  {
+    "id": 79,
+    "name": "Greek Salad",
+    "description": "Fresh veggies with feta.",
+    "cost": 140,
+    "isVeg": true,
+    "category": "Healthy",
+    "subcategory": "Salads",
+    "ingredients": ["Cucumber", "Tomato", "Feta"],
+    "addons": ["Olives"]
+  },
+  {
+    "id": 80,
+    "name": "Caesar Salad",
+    "description": "Crispy lettuce with dressing.",
+    "cost": 150,
+    "isVeg": false,
+    "category": "Healthy",
+    "subcategory": "Salads",
+    "ingredients": ["Chicken", "Lettuce", "Cheese"],
+    "addons": ["Extra Dressing"]
+  },
+  {
+    "id": 81,
+    "name": "Keto Chicken Bowl",
+    "description": "Low carb chicken meal.",
+    "cost": 180,
+    "isVeg": false,
+    "category": "Healthy",
+    "subcategory": "Keto",
+    "ingredients": ["Chicken", "Butter", "Veggies"],
+    "addons": []
+  },
+  {
+    "id": 82,
+    "name": "Keto Veg Bowl",
+    "description": "Low carb veg mix.",
+    "cost": 150,
+    "isVeg": true,
+    "category": "Healthy",
+    "subcategory": "Keto",
+    "ingredients": ["Paneer", "Spinach"],
+    "addons": []
+  },
+  {
+    "id": 83,
+    "name": "Grilled Chicken Plate",
+    "description": "High protein grilled chicken.",
+    "cost": 200,
+    "isVeg": false,
+    "category": "Healthy",
+    "subcategory": "High Protein",
+    "ingredients": ["Chicken Breast", "Olive Oil"],
+    "addons": ["Extra Chicken"]
+  },
+  {
+    "id": 84,
+    "name": "Paneer Protein Salad",
+    "description": "Protein rich paneer bowl.",
+    "cost": 160,
+    "isVeg": true,
+    "category": "Healthy",
+    "subcategory": "High Protein",
+    "ingredients": ["Paneer", "Lettuce"],
+    "addons": []
+  },
+  {
+    "id": 85,
+    "name": "Low Calorie Veg Soup",
+    "description": "Light vegetable soup.",
+    "cost": 90,
+    "isVeg": true,
+    "category": "Healthy",
+    "subcategory": "Low Calorie",
+    "ingredients": ["Veggies", "Water"],
+    "addons": []
+  },
+  {
+    "id": 86,
+    "name": "Low Cal Smoothie",
+    "description": "Sugar free smoothie.",
+    "cost": 110,
+    "isVeg": true,
+    "category": "Healthy",
+    "subcategory": "Low Calorie",
+    "ingredients": ["Berries", "Water"],
+    "addons": []
+  },
+  {
+    "id": 87,
+    "name": "Garlic Bread Loaf",
+    "description": "Freshly baked garlic bread.",
+    "cost": 70,
+    "isVeg": true,
+    "category": "Baked Goods",
+    "subcategory": "Bread",
+    "ingredients": ["Flour", "Garlic"],
+    "addons": []
+  },
+  {
+    "id": 88,
+    "name": "Milk Bread",
+    "description": "Soft milk infused bread.",
+    "cost": 50,
+    "isVeg": true,
+    "category": "Baked Goods",
+    "subcategory": "Bread",
+    "ingredients": ["Milk", "Flour"],
+    "addons": []
+  },
+  {
+    "id": 89,
+    "name": "Stuffed Bun",
+    "description": "Bun with flavorful stuffing.",
+    "cost": 60,
+    "isVeg": true,
+    "category": "Baked Goods",
+    "subcategory": "Buns",
+    "ingredients": ["Flour", "Veg Filling"],
+    "addons": []
+  },
+  {
+    "id": 90,
+    "name": "Chicken Bun",
+    "description": "Soft bun with chicken.",
+    "cost": 70,
+    "isVeg": false,
+    "category": "Baked Goods",
+    "subcategory": "Buns",
+    "ingredients": ["Flour", "Chicken"],
+    "addons": []
+  },
+  {
+    "id": 91,
+    "name": "Butter Croissant",
+    "description": "Flaky buttery croissant.",
+    "cost": 80,
+    "isVeg": true,
+    "category": "Baked Goods",
+    "subcategory": "Croissants",
+    "ingredients": ["Butter", "Flour"],
+    "addons": []
+  },
+  {
+    "id": 92,
+    "name": "Chocolate Croissant",
+    "description": "Croissant filled with chocolate.",
+    "cost": 90,
+    "isVeg": true,
+    "category": "Baked Goods",
+    "subcategory": "Croissants",
+    "ingredients": ["Chocolate", "Flour"],
+    "addons": []
+  },
+  {
+    "id": 93,
+    "name": "Blueberry Muffin",
+    "description": "Soft muffin with blueberries.",
+    "cost": 70,
+    "isVeg": true,
+    "category": "Baked Goods",
+    "subcategory": "Muffins",
+    "ingredients": ["Flour", "Blueberries"],
+    "addons": []
+  },
+  {
+    "id": 94,
+    "name": "Choco Chip Muffin",
+    "description": "Muffin loaded with chocolate chips.",
+    "cost": 70,
+    "isVeg": true,
+    "category": "Baked Goods",
+    "subcategory": "Muffins",
+    "ingredients": ["Flour", "Chocolate Chips"],
+    "addons": []
+  },
+  {
+    "id": 95,
+    "name": "Seasonal Special Thali",
+    "description": "Chef curated seasonal meal.",
+    "cost": 200,
+    "isVeg": true,
+    "category": "Specials",
+    "subcategory": "Seasonal",
+    "ingredients": ["Veggies", "Rice"],
+    "addons": []
+  },
+  {
+    "id": 96,
+    "name": "Winter Hot Pot",
+    "description": "Warm stew for winters.",
+    "cost": 220,
+    "isVeg": false,
+    "category": "Specials",
+    "subcategory": "Seasonal",
+    "ingredients": ["Chicken", "Broth"],
+    "addons": []
+  },
+  {
+    "id": 97,
+    "name": "Chef Signature Curry",
+    "description": "Exclusive chef made curry.",
+    "cost": 240,
+    "isVeg": false,
+    "category": "Specials",
+    "subcategory": "Chef Specials",
+    "ingredients": ["Chicken", "Spices"],
+    "addons": ["Extra Gravy"]
+  },
+  {
+    "id": 98,
+    "name": "Veg Chef Platter",
+    "description": "Curated vegetarian combo.",
+    "cost": 190,
+    "isVeg": true,
+    "category": "Specials",
+    "subcategory": "Chef Specials",
+    "ingredients": ["Veggies", "Paneer"],
+    "addons": []
+  },
+  {
+    "id": 99,
+    "name": "Festive Sweet Box",
+    "description": "Collection of festive sweets.",
+    "cost": 150,
+    "isVeg": true,
+    "category": "Specials",
+    "subcategory": "Festive",
+    "ingredients": ["Sugar", "Flour"],
+    "addons": []
+  },
+  {
+    "id": 100,
+    "name": "Festive Savory Platter",
+    "description": "Crunchy festive snacks.",
+    "cost": 150,
+    "isVeg": true,
+    "category": "Specials",
+    "subcategory": "Festive",
+    "ingredients": ["Spices", "Flour"],
+    "addons": []
+  },
+  {
+    "id": 101,
+    "name": "Mint Dip",
+    "description": "Refreshing mint chutney.",
+    "cost": 20,
+    "isVeg": true,
+    "category": "Sides",
+    "subcategory": "Dips",
+    "ingredients": ["Mint", "Lemon"],
+    "addons": []
+  },
+  {
+    "id": 102,
+    "name": "Cheese Dip",
+    "description": "Creamy cheese dip.",
+    "cost": 30,
+    "isVeg": true,
+    "category": "Sides",
+    "subcategory": "Dips",
+    "ingredients": ["Cheese", "Milk"],
+    "addons": []
+  },
+  {
+    "id": 103,
+    "name": "BBQ Sauce",
+    "description": "Smoky barbeque sauce.",
+    "cost": 25,
+    "isVeg": true,
+    "category": "Sides",
+    "subcategory": "Sauces",
+    "ingredients": ["Tomato", "Spices"],
+    "addons": []
+  },
+  {
+    "id": 104,
+    "name": "Garlic Sauce",
+    "description": "Rich garlic infused sauce.",
+    "cost": 25,
+    "isVeg": true,
+    "category": "Sides",
+    "subcategory": "Sauces",
+    "ingredients": ["Garlic", "Butter"],
+    "addons": []
+  },
+  {
+    "id": 105,
+    "name": "Veg Cutlet",
+    "description": "Crispy veg cutlet.",
+    "cost": 40,
+    "isVeg": true,
+    "category": "Sides",
+    "subcategory": "Small Bites",
+    "ingredients": ["Potato", "Veggies"],
+    "addons": []
+  },
+  {
+    "id": 106,
+    "name": "Corn Cheese Balls",
+    "description": "Crispy cheesy corn bites.",
+    "cost": 50,
+    "isVeg": true,
+    "category": "Sides",
+    "subcategory": "Small Bites",
+    "ingredients": ["Corn", "Cheese"],
+    "addons": []
+  },
+  {
+    "id": 107,
+    "name": "Frozen Paratha",
+    "description": "Ready to heat layered paratha.",
+    "cost": 60,
+    "isVeg": true,
+    "category": "Frozen",
+    "subcategory": "Frozen Meals",
+    "ingredients": ["Flour", "Butter"],
+    "addons": []
+  },
+  {
+    "id": 108,
+    "name": "Frozen Pasta",
+    "description": "Ready to heat pasta.",
+    "cost": 80,
+    "isVeg": true,
+    "category": "Frozen",
+    "subcategory": "Frozen Meals",
+    "ingredients": ["Pasta", "Sauce"],
+    "addons": []
+  },
+  {
+    "id": 109,
+    "name": "Frozen Ice Cream Cup",
+    "description": "Mini frozen dessert cup.",
+    "cost": 35,
+    "isVeg": true,
+    "category": "Frozen",
+    "subcategory": "Frozen Desserts",
+    "ingredients": ["Milk", "Sugar"],
+    "addons": []
+  },
+  {
+    "id": 110,
+    "name": "Frozen Kulfi",
+    "description": "Traditional frozen kulfi.",
+    "cost": 40,
+    "isVeg": true,
+    "category": "Frozen",
+    "subcategory": "Frozen Desserts",
+    "ingredients": ["Milk", "Cardamom"],
+    "addons": []
+  },
+  {
+    "id": 111,
+    "name": "Frozen Nuggets Pack",
+    "description": "Ready to fry veg nuggets.",
+    "cost": 90,
+    "isVeg": true,
+    "category": "Frozen",
+    "subcategory": "Frozen Snacks",
+    "ingredients": ["Veg Mix", "Breadcrumbs"],
+    "addons": []
+  },
+  {
+    "id": 112,
+    "name": "Frozen Fries Pack",
+    "description": "Ready to fry potato fries.",
+    "cost": 80,
+    "isVeg": true,
+    "category": "Frozen",
+    "subcategory": "Frozen Snacks",
+    "ingredients": ["Potato"],
+    "addons": []
+  },
+  {
+    "id": 113,
+    "name": "Garden Veg Salad",
+    "description": "Fresh mixed vegetables.",
+    "cost": 100,
+    "isVeg": true,
+    "category": "Salads",
+    "subcategory": "Veg Salads",
+    "ingredients": ["Tomato", "Cucumber", "Carrot"],
+    "addons": []
+  },
+  {
+    "id": 114,
+    "name": "Crispy Lettuce Salad",
+    "description": "Light refreshing salad.",
+    "cost": 95,
+    "isVeg": true,
+    "category": "Salads",
+    "subcategory": "Veg Salads",
+    "ingredients": ["Lettuce", "Olive Oil"],
+    "addons": []
+  },
+  {
+    "id": 115,
+    "name": "Chicken Garden Salad",
+    "description": "Chicken loaded mixed salad.",
+    "cost": 140,
+    "isVeg": false,
+    "category": "Salads",
+    "subcategory": "Non Veg Salads",
+    "ingredients": ["Chicken", "Lettuce"],
+    "addons": []
+  },
+  {
+    "id": 116,
+    "name": "Egg Veggie Salad",
+    "description": "Boiled egg with greens.",
+    "cost": 120,
+    "isVeg": false,
+    "category": "Salads",
+    "subcategory": "Non Veg Salads",
+    "ingredients": ["Egg", "Veggies"],
+    "addons": []
+  },
+  {
+    "id": 117,
+    "name": "Fruit Bowl",
+    "description": "Mixed seasonal fruits.",
+    "cost": 90,
+    "isVeg": true,
+    "category": "Salads",
+    "subcategory": "Fruit Salads",
+    "ingredients": ["Apple", "Banana", "Grapes"],
+    "addons": []
+  },
+  {
+    "id": 118,
+    "name": "Honey Fruit Mix",
+    "description": "Fruit bowl topped with honey.",
+    "cost": 110,
+    "isVeg": true,
+    "category": "Salads",
+    "subcategory": "Fruit Salads",
+    "ingredients": ["Fruits", "Honey"],
+    "addons": []
+  }
+]
